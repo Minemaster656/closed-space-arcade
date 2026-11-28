@@ -56,7 +56,7 @@ const PRESETS := {
         "lifetime": 1.2, "fade": 0.25, "priority": 2, "cooldown": 0.06,
         "sparks": 10, "debris": 4, "debris_tex": &"metal", "smoke": 4,
         "flash": 1, "speed": 1.25, "scale": 0.9, "shake": 0.18,
-        "screen_flash": 0.05, "sound": &"explosion_enemy", "sound_volume": -1.0,
+        "sound": &"explosion_enemy", "sound_volume": -1.0,
     },
     &"explosion_player": {
         "lifetime": 1.25, "fade": 0.25, "priority": 3, "cooldown": 0.0,
