@@ -57,6 +57,30 @@ func setup(
 	add_child(buffs)
 	buffs.setup(self)
 
+	# Регенерация: +1 ХП за каждого убитого врага (не астероида) за уровень.
+	GameState.enemy_destroyed.connect(_on_enemy_destroyed)
+
+
+func _exit_tree() -> void:
+	if GameState.enemy_destroyed.is_connected(_on_enemy_destroyed):
+		GameState.enemy_destroyed.disconnect(_on_enemy_destroyed)
+
+
+func _on_enemy_destroyed(_event: Dictionary) -> void:
+	if rocket == null:
+		return
+	var regen := GameState.get_regen_per_kill()
+	if regen > 0:
+		rocket.heal(float(regen))
+
+
+## Шанс получить на выбор 3 карточки вместо 2. Бонусы категории
+## «большой выбор» (мета-апгрейд + карта кометы) суммируются.
+func get_big_selection_chance() -> float:
+	var levels := GameState.get_upgrade_level(GameState.UPGRADE_BIG_SELECTION)
+	var stacks := get_card_count(&"big_selection_comet")
+	return float(levels + stacks) * 0.05
+
 
 ## Применяет карточку. Возвращает false, если достигнут лимит стаков.
 func apply_card(card: CardDef) -> bool:

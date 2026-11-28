@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/resources/card_def.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/upgrades/heal_oneshot.png" id="2_icon"]
+[ext_resource type="PackedScene" path="res://assets/prefabs/behaviors/heal_behavior.tscn" id="3_behavior"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"heal_up"
+title_key = "card_heal_title"
+description_key = "card_heal_desc"
+icon = ExtResource("2_icon")
+rarity = &"common"
+weight = 0.8
+repeat_falloff = 0.7
+max_stacks = 0
+tags = Array[StringName]([&"heal"])
+behaviors = Array[PackedScene]([ExtResource("3_behavior")])

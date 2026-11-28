@@ -44,6 +44,12 @@ upgrade_piercing_title,Piercing,Пробивание
 upgrade_piercing_desc,Penetrate +1 target. Max 1.,Пробитие +1 цели. Максимум 1.
 upgrade_more_metal_title,More metal,Больше металла
 upgrade_more_metal_desc,+25% metal. Max 1.,+25% металла. Максимум 1.
+upgrade_max_health_title,Max health,Максимальное здоровье
+upgrade_max_health_desc,+25% max health per level. Max 4.,+25% максимального здоровья за уровень. Максимум 4.
+upgrade_regeneration_title,Regeneration,Регенерация
+upgrade_regeneration_desc,+1 HP per enemy killed per level. Max 3.,+1 ХП за каждого убитого врага за уровень. Максимум 3.
+upgrade_big_selection_title,Big selection,Большой выбор
+upgrade_big_selection_desc,+5% chance for 3 cards on level up. Max 4.,+5% шанса на 3 карточки при прокачке за уровень. Максимум 4.
 ui_comet_hint,Collect the comet!,Собери комету!
 ui_reward_title,Choose a card,Выбери карточку
 card_laser_title,Laser,Лазер
@@ -60,6 +66,14 @@ card_projectile_speed_title,Projectile speed,Скорость снарядов
 card_projectile_speed_desc,Bullet speed +20%.,Скорость пуль +20%.
 card_overcharge_title,Overcharge,Перезаряд
 card_overcharge_desc,"Rare comet card: +2 damage and +15% bullet speed.","Редкая карта кометы: +2 урона и +15% скорости пуль."
+card_heal_title,Heal,Лечение
+card_heal_desc,Restore 10% of max health.,Восстанавливает 10% максимального здоровья.
+card_max_health_title,Max health,Максимальное здоровье
+card_max_health_desc,+25% max health. Keeps your health percentage.,+25% максимального здоровья. Сохраняет процент здоровья.
+card_heal_comet_title,Heal,Лечение
+card_heal_comet_desc,"Rare comet card: restore 25% of max health.","Редкая карта кометы: восстанавливает 25% максимального здоровья."
+card_big_selection_title,Big selection,Большой выбор
+card_big_selection_desc,"Rare comet card: +5% chance for 3 cards. Max 4.","Редкая карта кометы: +5% шанса на 3 карточки. Максимум 4."
 ui_location_title,Choose a location,Выбери локацию
 location_orbit_title,Orbit,Орбита
 location_orbit_desc,"A quiet orbit. Weave between asteroids and collect comets.","Спокойная орбита. Лавируй между астероидами и собирай кометы."

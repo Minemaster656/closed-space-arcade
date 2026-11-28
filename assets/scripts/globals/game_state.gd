@@ -47,6 +47,9 @@ const UPGRADE_FIRE_RATE: StringName = &"fire_rate"
 const UPGRADE_PROJECTILE_SPEED: StringName = &"projectile_speed"
 const UPGRADE_PIERCING: StringName = &"piercing"
 const UPGRADE_MORE_METAL: StringName = &"more_metal"
+const UPGRADE_MAX_HEALTH: StringName = &"max_health"
+const UPGRADE_REGENERATION: StringName = &"regeneration"
+const UPGRADE_BIG_SELECTION: StringName = &"big_selection"
 
 const UPGRADE_ORDER: Array[StringName] = [
 	UPGRADE_DAMAGE,
@@ -54,6 +57,9 @@ const UPGRADE_ORDER: Array[StringName] = [
 	UPGRADE_PROJECTILE_SPEED,
 	UPGRADE_PIERCING,
 	UPGRADE_MORE_METAL,
+	UPGRADE_MAX_HEALTH,
+	UPGRADE_REGENERATION,
+	UPGRADE_BIG_SELECTION,
 ]
 
 const UPGRADE_DEFS: Dictionary = {
@@ -62,6 +68,9 @@ const UPGRADE_DEFS: Dictionary = {
 	UPGRADE_PROJECTILE_SPEED: preload("res://assets/resources/upgrades/projectile_speed.tres"),
 	UPGRADE_PIERCING: preload("res://assets/resources/upgrades/piercing.tres"),
 	UPGRADE_MORE_METAL: preload("res://assets/resources/upgrades/more_metal.tres"),
+	UPGRADE_MAX_HEALTH: preload("res://assets/resources/upgrades/max_health.tres"),
+	UPGRADE_REGENERATION: preload("res://assets/resources/upgrades/regeneration.tres"),
+	UPGRADE_BIG_SELECTION: preload("res://assets/resources/upgrades/big_selection.tres"),
 }
 
 var metal: int = 0
@@ -297,6 +306,16 @@ func get_bullet_pierce() -> int:
 
 func get_metal_multiplier() -> float:
 	return 1.0 + 0.25 * float(get_upgrade_level(UPGRADE_MORE_METAL))
+
+
+## Множитель максимального здоровья от мета-апгрейда (складывается: +25% за уровень).
+func get_max_hp_multiplier() -> float:
+	return 1.0 + 0.25 * float(get_upgrade_level(UPGRADE_MAX_HEALTH))
+
+
+## Сколько ХП восстанавливается за каждого убитого врага (не астероида).
+func get_regen_per_kill() -> int:
+	return get_upgrade_level(UPGRADE_REGENERATION)
 
 
 func set_music_muted(value: bool) -> void:

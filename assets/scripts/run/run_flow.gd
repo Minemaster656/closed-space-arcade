@@ -179,7 +179,16 @@ func _restore_play() -> void:
 func _pick_offers(source: StringName) -> Array[CardDef]:
 	if _card_pool == null:
 		return []
-	var count := randi_range(_card_pool.min_offers, _card_pool.max_offers)
+	# Всегда 2 карточки. Бонус «большого выбора» может добавить третью:
+	# целые сотни шанса — гарантия, остаток — вероятность.
+	var count := 2
+	var chance := 0.0
+	if _context != null:
+		chance = _context.get_big_selection_chance()
+	var guaranteed := int(floor(chance))
+	var remainder := chance - float(guaranteed)
+	if guaranteed > 0 or randf() < remainder:
+		count += 1
 	return _card_pool.pick_offers(count, _context, source)
 
 

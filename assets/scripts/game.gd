@@ -62,6 +62,7 @@ func _apply_meta_upgrades() -> void:
     rocket.shoot_cooldown /= GameState.get_shoot_rate_multiplier()
     rocket.bullet_speed *= GameState.get_bullet_speed_multiplier()
     rocket.bullet_pierce += GameState.get_bullet_pierce()
+    rocket.set_max_hp(rocket.max_hp * GameState.get_max_hp_multiplier())
 
 
 func _setup_run() -> void:

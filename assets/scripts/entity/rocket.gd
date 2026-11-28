@@ -77,11 +77,19 @@ func set_max_hp(value: float) -> void:
 	var new_max := maxf(value, 1.0)
 	if is_equal_approx(new_max, max_hp):
 		return
-	var diff := new_max - max_hp
+	# Сохраняем процент здоровья: и при увеличении, и при уменьшении
+	# максимального ХП текущее здоровье масштабируется той же долей.
+	var ratio := hp / max_hp
 	max_hp = new_max
-	if diff > 0.0:
-		hp += diff
-	hp = clampf(hp, 0.0, max_hp)
+	hp = clampf(ratio * new_max, 0.0, max_hp)
+	health_changed.emit(hp, max_hp)
+
+
+## Восстанавливает здоровье, не превышая максимум. Мёртвая ракета не лечится.
+func heal(amount: float) -> void:
+	if amount <= 0.0 or _dead or _death_pending:
+		return
+	hp = minf(hp + amount, max_hp)
 	health_changed.emit(hp, max_hp)
 
 
