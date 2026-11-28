@@ -20,6 +20,8 @@ class_name EnemyType
 
 @export_group("Combat")
 @export var max_hp: float = 5.0
+## Урон по корпусу ракеты при столкновении.
+@export var contact_damage: float = 40.0
 @export var shoot_interval: float = 2.0
 @export var bullet_offset: float = 18.0
 

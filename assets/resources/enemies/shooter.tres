@@ -9,5 +9,6 @@ script = ExtResource("1_enemy_type")
 id = &"shooter"
 display_name = "Shooter"
 scene = ExtResource("2_scene")
+contact_damage = 40.0
 shard_type = ExtResource("3_shard")
 xp_value = 8

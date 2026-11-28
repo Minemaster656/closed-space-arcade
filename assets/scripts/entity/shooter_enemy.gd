@@ -106,6 +106,10 @@ func is_dead() -> bool:
 	return _dead
 
 
+func get_contact_damage() -> float:
+	return type.contact_damage if type != null else 0.0
+
+
 func take_damage(amount: float) -> void:
 	if _dead:
 		return

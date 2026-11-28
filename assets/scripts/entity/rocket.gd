@@ -2,9 +2,19 @@ extends Node2D
 class_name Rocket
 
 signal died
+signal health_changed(current: float, maximum: float)
 
 @export var pool: BulletPool
-@export var hp: float = 1
+
+@export_group("Health")
+@export var max_hp: float = 100.0
+## Время неуязвимости после попадания, чтобы несколько целей не снимали ХП за один кадр.
+@export var invulnerability_time: float = 0.4
+## Урон по умолчанию для источника из collision_damage без своего значения.
+@export var default_contact_damage: float = 10.0
+@export var damage_flash_color: Color = Color(1.0, 0.25, 0.25, 1.0)
+
+@export_group("Combat")
 @export var damage: float = 1
 @export var shoot_cooldown: float = 0.5
 @export var bullet_speed: float = 900.0
@@ -28,18 +38,26 @@ signal died
 @onready var _hurtbox: Area2D = $Hurtbox
 @onready var _finger_follower: FollowFinger2D = $FingerFollower
 
+var hp: float = 100.0
 var _shoot_timer: float = 0.0
 var _dead: bool = false
 var _death_pending: bool = false
+var _invulnerability_left: float = 0.0
+var _damage_flash_tween: Tween
 
 
 func _ready() -> void:
+	hp = max_hp
 	_hurtbox.area_entered.connect(_on_hurtbox_area_entered)
 	_sprite.strength = shake_strength_min
 	_finger_follower.speed_multiplier = move_speed_multiplier
+	health_changed.emit(hp, max_hp)
 
 
 func _process(delta: float) -> void:
+	if _invulnerability_left > 0.0:
+		_invulnerability_left = maxf(0.0, _invulnerability_left - delta)
+
 	if _dead or not auto_shoot or pool == null:
 		return
 
@@ -53,6 +71,18 @@ func _process(delta: float) -> void:
 
 func is_dead() -> bool:
 	return _dead
+
+
+func set_max_hp(value: float) -> void:
+	var new_max := maxf(value, 1.0)
+	if is_equal_approx(new_max, max_hp):
+		return
+	var diff := new_max - max_hp
+	max_hp = new_max
+	if diff > 0.0:
+		hp += diff
+	hp = clampf(hp, 0.0, max_hp)
+	health_changed.emit(hp, max_hp)
 
 
 ## Принудительное разрушение (например, выход в магазин из паузы).
@@ -120,27 +150,61 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
 		asteroid.collect()
 		return
 
+	var hit_damage := _contact_damage_of(area)
+
+	# Любой опасный астероид разбивается о корпус без обломков и дропа.
 	if asteroid != null:
 		asteroid.on_rocket_collision(self)
 
-	if area.is_in_group("collision_damage"):
-		var hit_damage := 1.0
-		if asteroid != null and asteroid.type != null:
-			hit_damage = asteroid.type.damage
-		var damage_event := {
-			"target": self,
-			"source": area,
-			"damage": hit_damage,
-			"position": global_position,
-			"prevented": false,
-		}
-		GameState.damage_taken.emit(damage_event)
-		if damage_event.get("prevented", false):
-			return
-		if OS.has_environment("ROCKET_TEST_NODEATH"):
-			return
+	if area.is_in_group("collision_damage") or hit_damage > 0.0:
+		_take_damage(hit_damage, area)
+
+	if area is EnemyBullet:
+		(area as EnemyBullet).hit()
+
+
+func _contact_damage_of(area: Area2D) -> float:
+	if area.has_method("get_contact_damage"):
+		return maxf(0.0, float(area.get_contact_damage()))
+	var asteroid := area as Asteroid
+	if asteroid != null and asteroid.type != null:
+		return maxf(0.0, asteroid.type.damage)
+	return default_contact_damage
+
+
+func _take_damage(amount: float, source: Area2D) -> void:
+	if amount <= 0.0 or _dead or _death_pending or _invulnerability_left > 0.0:
+		return
+
+	var damage_event := {
+		"target": self,
+		"source": source,
+		"damage": amount,
+		"position": global_position,
+		"prevented": false,
+	}
+	GameState.damage_taken.emit(damage_event)
+	if damage_event.get("prevented", false):
+		return
+	if OS.has_environment("ROCKET_TEST_NODEATH"):
+		return
+
+	hp = maxf(hp - amount, 0.0)
+	health_changed.emit(hp, max_hp)
+	_invulnerability_left = invulnerability_time
+	_flash_damage()
+
+	if hp <= 0.0:
 		_death_pending = true
 		_break_apart.call_deferred()
+
+
+func _flash_damage() -> void:
+	if _damage_flash_tween != null and _damage_flash_tween.is_valid():
+		_damage_flash_tween.kill()
+	modulate = damage_flash_color
+	_damage_flash_tween = create_tween()
+	_damage_flash_tween.tween_property(self, "modulate", Color.WHITE, 0.2)
 
 
 func _break_apart() -> void:
@@ -148,6 +212,8 @@ func _break_apart() -> void:
 		return
 	_death_pending = false
 	_dead = true
+	hp = 0.0
+	health_changed.emit(hp, max_hp)
 	died.emit()
 	set_process(false)
 	_hurtbox.set_deferred("monitoring", false)

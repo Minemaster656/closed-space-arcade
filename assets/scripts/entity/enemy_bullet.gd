@@ -6,6 +6,8 @@ class_name EnemyBullet
 signal disposed(who: Area2D)
 
 @export var speed: float = 380.0
+## Урон по корпусу ракеты.
+@export var damage: float = 10.0
 @export_range(0.0, 1.0, 0.01) var despawn_margin: float = 0.25
 
 var _dead: bool = false
@@ -28,6 +30,15 @@ func _process(delta: float) -> void:
 		return
 	global_position.y += speed * delta
 	_check_out_of_screen()
+
+
+func get_contact_damage() -> float:
+	return damage
+
+
+## Попадание по ракете: пуля возвращается в пул.
+func hit() -> void:
+	_dispose()
 
 
 func _check_out_of_screen() -> void:

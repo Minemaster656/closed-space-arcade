@@ -161,6 +161,10 @@ func is_harmful() -> bool:
     return not _dead and type != null and type.harmful and not type.collectible
 
 
+func get_contact_damage() -> float:
+    return type.damage if type != null else 0.0
+
+
 func is_collectible() -> bool:
     return not _dead and type != null and type.collectible
 

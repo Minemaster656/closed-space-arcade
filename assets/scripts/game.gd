@@ -19,6 +19,7 @@ const META_SCENE: String = "res://assets/scenes/meta_progression.tscn"
 @onready var ambient: CanvasModulate = $CanvasModulate
 @onready var score_label: Label = $UI/ScoreCounter
 @onready var xp_bar: RunXpBar = $UI/XPBar
+@onready var hp_bar: PlayerHpBar = $UI/PlayerHpBar
 @onready var buff_hud: BuffHud = $UI/BuffHud
 @onready var pause_button: Button = $UI/PauseButton
 @onready var start_platform: ColorRect = $StartPlatform
@@ -48,6 +49,7 @@ func _ready() -> void:
         follower.area = rect
     _apply_starfield(visible)
     rocket.died.connect(_on_rocket_died)
+    hp_bar.setup(rocket)
     ambient.color = ambient_color
     _apply_meta_upgrades()
     _setup_run()
