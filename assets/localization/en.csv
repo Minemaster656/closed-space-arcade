@@ -60,3 +60,8 @@ card_projectile_speed_title,Projectile speed,Скорость снарядов
 card_projectile_speed_desc,Bullet speed +20%.,Скорость пуль +20%.
 card_overcharge_title,Overcharge,Перезаряд
 card_overcharge_desc,"Rare comet card: +2 damage and +15% bullet speed.","Редкая карта кометы: +2 урона и +15% скорости пуль."
+ui_location_title,Choose a location,Выбери локацию
+location_orbit_title,Orbit,Орбита
+location_orbit_desc,"A quiet orbit. Weave between asteroids and collect comets.","Спокойная орбита. Лавируй между астероидами и собирай кометы."
+location_asteroid_belt_title,Asteroid Belt,Пояс астероидов
+location_asteroid_belt_desc,"A dense belt of rock and metal. More targets, more danger.","Плотный пояс камня и металла. Больше целей, больше опасности."

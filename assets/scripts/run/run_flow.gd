@@ -14,6 +14,7 @@ var state: int = State.PLAYING
 
 var _context: RunContext
 var _overlay: RewardOverlay
+var _location_overlay: LocationOverlay
 var _card_pool: CardPool
 var _reward_queue: Array[StringName] = []
 var _reward_active: bool = false
@@ -23,16 +24,22 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
-func setup(context: RunContext, overlay: RewardOverlay, card_pool: CardPool) -> void:
+func setup(context: RunContext, overlay: RewardOverlay, location_overlay: LocationOverlay, card_pool: CardPool) -> void:
 	_context = context
 	_overlay = overlay
+	_location_overlay = location_overlay
 	_card_pool = card_pool
 
 	if _overlay != null:
 		_overlay.card_selected.connect(_on_card_selected)
 		_overlay.closed.connect(_on_overlay_closed)
+	if _location_overlay != null:
+		_location_overlay.location_selected.connect(_on_location_selected)
+		_location_overlay.closed.connect(_on_location_overlay_closed)
 	if _context != null and _context.progression != null:
 		_context.progression.level_up.connect(on_level_up)
+	if _context != null and _context.asteroid_spawner != null:
+		_context.asteroid_spawner.location_completed.connect(on_location_completed)
 
 
 func on_comet_collected(_comet: Comet) -> void:
@@ -43,12 +50,19 @@ func on_level_up(_level: int) -> void:
 	_enqueue_reward(&"normal")
 
 
+## Последняя волна локации пройдена — предлагаем выбрать следующую локацию.
+func on_location_completed() -> void:
+	_enqueue_reward(&"location", true)
+
+
 func on_run_dead() -> void:
 	state = State.DEAD
 	_reward_queue.clear()
 	_reward_active = false
 	if _overlay != null:
 		_overlay.abort()
+	if _location_overlay != null:
+		_location_overlay.abort()
 
 
 func _enqueue_reward(source: StringName, priority: bool = false) -> void:
@@ -84,6 +98,14 @@ func _begin_reward() -> void:
 func _show_next_offer() -> void:
 	while not _reward_queue.is_empty():
 		var source: StringName = _reward_queue.pop_front()
+		if source == &"location":
+			var locations := _pick_location_offers()
+			if locations.is_empty():
+				continue
+			if _location_overlay == null:
+				break
+			_location_overlay.show_offers(locations)
+			return
 		var offers := _pick_offers(source)
 		if offers.is_empty():
 			continue
@@ -103,6 +125,22 @@ func _on_card_selected(card: CardDef) -> void:
 
 
 func _on_overlay_closed() -> void:
+	if state != State.REWARD:
+		return
+	if not _reward_queue.is_empty():
+		_show_next_offer()
+		return
+	_finish_reward()
+
+
+func _on_location_selected(location: LocationDef) -> void:
+	if state != State.REWARD:
+		return
+	if _context != null and _context.asteroid_spawner != null:
+		_context.asteroid_spawner.set_location(location)
+
+
+func _on_location_overlay_closed() -> void:
 	if state != State.REWARD:
 		return
 	if not _reward_queue.is_empty():
@@ -143,3 +181,26 @@ func _pick_offers(source: StringName) -> Array[CardDef]:
 		return []
 	var count := randi_range(_card_pool.min_offers, _card_pool.max_offers)
 	return _card_pool.pick_offers(count, _context, source)
+
+
+func _current_location() -> LocationDef:
+	if _context == null or _context.asteroid_spawner == null:
+		return null
+	return _context.asteroid_spawner.location
+
+
+## Выдаёт до трёх случайных вариантов следующей локации.
+func _pick_location_offers() -> Array[LocationDef]:
+	var current := _current_location()
+	if current == null:
+		return []
+	var pool: Array[LocationDef] = []
+	for loc in current.next_locations:
+		if loc != null:
+			pool.append(loc)
+	pool.shuffle()
+	var count := mini(3, pool.size())
+	var result: Array[LocationDef] = []
+	for i in count:
+		result.append(pool[i])
+	return result

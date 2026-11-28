@@ -7,7 +7,11 @@ class_name AsteroidSpawner
 ##
 ## Волны идут по дистанции: каждые length_meters активная волна сменяется,
 ## пока не дойдёт до последней. На границе волны спавнится её end_pool и
-## start_pool следующей волны. После последней волны игра продолжается.
+## start_pool следующей волны. После последней волны, если у локации есть
+## next_locations, испускается location_completed — игра показывает выбор
+## следующей локации. Если next_locations пуст, спавн в локации идёт вечно.
+
+signal location_completed
 
 @export var asteroid_pool: AsteroidPool
 @export var enemy_pool: EnemyPool
@@ -39,6 +43,10 @@ var _start_done: Array[bool] = []
 var _end_done: Array[bool] = []
 var _current_wave: int = 0
 var _built: bool = false
+## Дистанция начала активной локации: локальная дистанция = distance - base.
+var _location_base_distance: float = 0.0
+var _location_length: float = 0.0
+var _location_completed: bool = false
 
 
 func _ready() -> void:
@@ -69,6 +77,8 @@ func stop() -> void:
 ## Пересобирает границы волн. Вызывается при смене локации.
 func set_location(value: LocationDef) -> void:
 	location = value
+	_location_base_distance = distance
+	_location_completed = false
 	_rebuild_waves()
 
 
@@ -79,6 +89,7 @@ func _rebuild_waves() -> void:
 	_start_done.clear()
 	_end_done.clear()
 	_current_wave = 0
+	_location_length = 0.0
 	_built = location != null
 	if not _built:
 		return
@@ -94,6 +105,7 @@ func _rebuild_waves() -> void:
 		_wave_end.append(cursor)
 		_start_done.append(false)
 		_end_done.append(false)
+	_location_length = cursor
 	_built = not _waves.is_empty()
 
 
@@ -101,21 +113,27 @@ func _update_waves() -> void:
 	if not _built:
 		return
 
+	var local_distance := distance - _location_base_distance
 	for i in _waves.size():
-		if not _start_done[i] and distance >= _wave_start[i]:
+		if not _start_done[i] and local_distance >= _wave_start[i]:
 			_start_done[i] = true
 			_spawn_pool(_waves[i].start_pool)
-		if not _end_done[i] and distance >= _wave_end[i]:
+		if not _end_done[i] and local_distance >= _wave_end[i]:
 			_end_done[i] = true
 			_spawn_pool(_waves[i].end_pool)
 
-	_current_wave = _wave_index_for_distance()
+	_current_wave = _wave_index_for_distance(local_distance)
+
+	if not _location_completed and local_distance >= _location_length:
+		if location != null and not location.next_locations.is_empty():
+			_location_completed = true
+			location_completed.emit()
 
 
-func _wave_index_for_distance() -> int:
+func _wave_index_for_distance(local_distance: float) -> int:
 	var index := 0
 	for i in _wave_start.size():
-		if distance >= _wave_start[i]:
+		if local_distance >= _wave_start[i]:
 			index = i
 	return index
 

@@ -11,6 +11,8 @@
 [ext_resource type="Resource" uid="uid://6or38fycyiuj" path="res://assets/resources/asteroids/ice.tres" id="9_ice"]
 [ext_resource type="Resource" uid="uid://dfbu0i57ashgc" path="res://assets/resources/enemies/shooter.tres" id="10_shooter"]
 [ext_resource type="Resource" path="res://assets/resources/comets/comet.tres" id="11_comet"]
+[ext_resource type="Texture2D" uid="uid://01agrb0v6iey" path="res://assets/sprites/asteroids/asteroid_big_0.png" id="12_icon"]
+[ext_resource type="Resource" uid="uid://b5a1d0ub3ltx" path="res://assets/resources/locations/asteroid_belt.tres" id="13_belt"]
 
 [sub_resource type="Resource" id="Var_comet"]
 script = ExtResource("5_variant")
@@ -127,6 +129,10 @@ entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_14"), SubRe
 
 [resource]
 script = ExtResource("1_loc")
-id = &"first_location"
-display_name = "First Location"
+id = &"orbit"
+display_name = "Orbit"
+title_key = "location_orbit_title"
+description_key = "location_orbit_desc"
+icon = ExtResource("12_icon")
 waves = Array[ExtResource("2_wave")]([SubResource("Wave0"), SubResource("Wave1"), SubResource("Wave2")])
+next_locations = Array[ExtResource("1_loc")]([ExtResource("13_belt")])

@@ -12,6 +12,16 @@ class_name LocationDef
 @export_group("Identity")
 @export var id: StringName = &"location"
 @export var display_name: String = "Location"
+## Ключи локализации для карточки выбора локации.
+@export var title_key: String = ""
+@export_multiline var description_key: String = ""
+@export var icon: Texture2D
 
 @export_group("Waves")
 @export var waves: Array[WaveDef] = []
+
+@export_group("Progression")
+## Варианты локаций, которые могут последовать за этой. Когда последняя волна
+## локации пройдена, игра показывает выбор одной из них (как карточки перков).
+## Пустой список — локация финальная, забег продолжается в ней бесконечно.
+@export var next_locations: Array[LocationDef] = []

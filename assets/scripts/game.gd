@@ -24,6 +24,7 @@ const META_SCENE: String = "res://assets/scenes/meta_progression.tscn"
 @onready var pause_button: Button = $UI/PauseButton
 @onready var start_platform: ColorRect = $StartPlatform
 @onready var reward_overlay: RewardOverlay = $RewardOverlay
+@onready var location_overlay: LocationOverlay = $LocationOverlay
 @onready var pause_overlay: PauseOverlay = $PauseOverlay
 
 var run_context: RunContext
@@ -75,7 +76,7 @@ func _setup_run() -> void:
     run_flow = RunFlow.new()
     run_flow.name = "RunFlow"
     add_child(run_flow)
-    run_flow.setup(run_context, reward_overlay, card_pool)
+    run_flow.setup(run_context, reward_overlay, location_overlay, card_pool)
     comet_spawner.comet_collected.connect(run_flow.on_comet_collected)
 
 
