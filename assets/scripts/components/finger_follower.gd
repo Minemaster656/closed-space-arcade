@@ -16,27 +16,43 @@ var _touch_index := -1
 var _touch_mode := false
 var _target_global: Vector2
 
+
 func _ready() -> void:
 	if target == null:
 		target = get_parent() as Node2D
 		if target == null:
 			push_error("FollowFinger2D: target не задан и родитель не Node2D")
 			return
+	# На устройствах с тачем сразу считаем режим тач-ввода: иначе эмулированные
+	# из касания мышиные события успевают включить «клик-переключение» раньше,
+	# чем придёт ScreenTouch, и ракета не следует за пальцем при зажатии.
+	_touch_mode = DisplayServer.is_touchscreen_available()
 	_target_global = target.global_position
 	_apply_position(_target_global)
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventScreenTouch or event is InputEventScreenDrag:
-		_touch_mode = true
-	elif _touch_mode and (event is InputEventMouseButton or event is InputEventMouseMotion):
-		return
 
+## Касания обрабатываем в _input (до GUI), чтобы их не перехватывали
+## элементы интерфейса и эмуляция мыши. Работает и на web, и на нативном.
+func _input(event: InputEvent) -> void:
+	if not is_processing():
+		return
 	if event is InputEventScreenTouch:
+		_touch_mode = true
 		_on_press(event.pressed, _screen_to_world(event.position), event.index)
 	elif event is InputEventScreenDrag:
+		_touch_mode = true
 		if _dragging and event.index == _touch_index:
 			_set_target(_screen_to_world(event.position))
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_processing():
+		return
+	# Если уже был тач — эмулированные мышиные события игнорируем.
+	if _touch_mode and (event is InputEventMouseButton or event is InputEventMouseMotion):
+		return
+
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		# На ПК управление переключается кликом: первый клик включает
 		# следование за мышью, повторный — выключает.
 		if event.pressed:

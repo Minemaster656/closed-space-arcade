@@ -107,7 +107,7 @@ corner_radius_top_right = 12
 corner_radius_bottom_right = 12
 corner_radius_bottom_left = 12
 
-[node name="UpgradeRow" type="Control" unique_id=1348327167]
+[node name="UpgradeRow" type="MarginContainer" unique_id=1348327167]
 custom_minimum_size = Vector2(0, 112)
 layout_mode = 3
 anchors_preset = 0
