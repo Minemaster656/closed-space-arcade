@@ -17,6 +17,11 @@ var progression: RunProgression
 var card_counts: Dictionary = {}
 var _active_behavior_ids: Dictionary = {}
 
+## Процент щита, который даёт один уровень «генератора щита» за убитого врага.
+## Уровень = мета-апгрейд (макс. 3 в магазине) + стаки карточки (макс. 5 в забеге).
+const SHIELD_PER_KILL_PER_LEVEL: float = 10.0
+const SHIELD_GENERATOR_CARD: StringName = &"shield_generator"
+
 ## Показывали ли уже упругую подсказку у кометы в этом забеге.
 var hint_shown: bool = false
 
@@ -72,6 +77,12 @@ func _on_enemy_destroyed(_event: Dictionary) -> void:
 	var regen := GameState.get_regen_per_kill()
 	if regen > 0:
 		rocket.heal(float(regen))
+
+	# Генератор щита: процент щита за каждого убитого врага. Складываются
+	# мета-уровень и стаки карточки, как у восстановления за убийство.
+	var shield_levels := GameState.get_shield_generator_level() + get_card_count(SHIELD_GENERATOR_CARD)
+	if shield_levels > 0:
+		rocket.add_shield_percent(shield_levels * SHIELD_PER_KILL_PER_LEVEL)
 
 
 ## Шанс получить на выбор 3 карточки вместо 2. Бонусы категории

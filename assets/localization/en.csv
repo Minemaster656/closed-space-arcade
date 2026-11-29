@@ -50,6 +50,8 @@ upgrade_regeneration_title,Regeneration,Регенерация
 upgrade_regeneration_desc,+1 HP per enemy killed per level. Max 3.,+1 ХП за каждого убитого врага за уровень. Максимум 3.
 upgrade_big_selection_title,Big selection,Большой выбор
 upgrade_big_selection_desc,+5% chance for 3 cards on level up. Max 4.,+5% шанса на 3 карточки при прокачке за уровень. Максимум 4.
+upgrade_shield_generator_title,Shield generator,Генератор щита
+upgrade_shield_generator_desc,+10% shield per enemy killed per level. Max 3.,+10% щита за каждого убитого врага за уровень. Максимум 3.
 ui_comet_hint,Collect the comet!,Собери комету!
 ui_reward_title,Choose a card,Выбери карточку
 card_laser_title,Laser,Лазер
@@ -74,6 +76,10 @@ card_heal_comet_title,Heal,Лечение
 card_heal_comet_desc,"Rare comet card: restore 25% of max health.","Редкая карта кометы: восстанавливает 25% максимального здоровья."
 card_big_selection_title,Big selection,Большой выбор
 card_big_selection_desc,"Rare comet card: +5% chance for 3 cards. Max 4.","Редкая карта кометы: +5% шанса на 3 карточки. Максимум 4."
+card_shield_generator_title,Shield generator,Генератор щита
+card_shield_generator_desc,"+10% shield per enemy killed. Stacks with the upgrade. Max 5.","+10% щита за каждого убитого врага. Складывается с улучшением. Максимум 5."
+card_reflective_shield_title,Reflective shield,Отражающий щит
+card_reflective_shield_desc,"Rare comet card: every 60s the shield reflects projectiles for 5s per stack. Max 6.","Редкая карта кометы: каждые 60с щит отражает снаряды 5с за стак. Максимум 6."
 ui_location_title,Choose a location,Выбери локацию
 location_orbit_title,Orbit,Орбита
 location_orbit_desc,"A quiet orbit. Weave between asteroids and collect comets.","Спокойная орбита. Лавируй между астероидами и собирай кометы."

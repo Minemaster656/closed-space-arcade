@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="CardPool" load_steps=13 format=3]
+[gd_resource type="Resource" script_class="CardPool" load_steps=15 format=3]
 
 [ext_resource type="Script" path="res://assets/scripts/run/card_pool.gd" id="1_pool"]
 [ext_resource type="Script" path="res://assets/scripts/resources/card_def.gd" id="2_card_def"]
@@ -13,10 +13,12 @@
 [ext_resource type="Resource" path="res://assets/resources/cards/overcharge.tres" id="11_overcharge"]
 [ext_resource type="Resource" path="res://assets/resources/cards/heal_comet.tres" id="12_heal_comet"]
 [ext_resource type="Resource" path="res://assets/resources/cards/big_selection_comet.tres" id="13_big_selection"]
+[ext_resource type="Resource" path="res://assets/resources/cards/shield_generator.tres" id="14_shield_gen"]
+[ext_resource type="Resource" path="res://assets/resources/cards/reflective_shield.tres" id="15_reflective_shield"]
 
 [resource]
 script = ExtResource("1_pool")
-cards = Array[ExtResource("2_card_def")]([ExtResource("3_multishot"), ExtResource("4_damage"), ExtResource("5_fire_rate"), ExtResource("6_pierce"), ExtResource("7_speed"), ExtResource("8_heal"), ExtResource("9_max_hp")])
-comet_cards = Array[ExtResource("2_card_def")]([ExtResource("10_laser"), ExtResource("11_overcharge"), ExtResource("12_heal_comet"), ExtResource("13_big_selection")])
+cards = Array[ExtResource("2_card_def")]([ExtResource("3_multishot"), ExtResource("4_damage"), ExtResource("5_fire_rate"), ExtResource("6_pierce"), ExtResource("7_speed"), ExtResource("8_heal"), ExtResource("9_max_hp"), ExtResource("14_shield_gen")])
+comet_cards = Array[ExtResource("2_card_def")]([ExtResource("10_laser"), ExtResource("11_overcharge"), ExtResource("12_heal_comet"), ExtResource("13_big_selection"), ExtResource("15_reflective_shield")])
 min_offers = 2
 max_offers = 4

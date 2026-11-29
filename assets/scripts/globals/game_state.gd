@@ -321,6 +321,12 @@ func get_regen_per_kill() -> int:
     return get_upgrade_level(UPGRADE_REGENERATION)
 
 
+## Уровень мета-апгрейда «генератор щита»: сколько процентов щита даётся
+## за каждого убитого врага. Складывается со стаками карточки в забеге.
+func get_shield_generator_level() -> int:
+    return get_upgrade_level(UPGRADE_SHIELD_GENERATOR)
+
+
 func set_music_muted(value: bool) -> void:
     if music_muted == value:
         return

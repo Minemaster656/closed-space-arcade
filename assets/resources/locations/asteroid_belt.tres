@@ -12,6 +12,7 @@
 [ext_resource type="Resource" uid="uid://dfbu0i57ashgc" path="res://assets/resources/enemies/shooter.tres" id="10_shooter"]
 [ext_resource type="Resource" path="res://assets/resources/comets/comet.tres" id="11_comet"]
 [ext_resource type="Texture2D" uid="uid://ctqf1a0ubrub1" path="res://assets/sprites/asteroids/atlas1.png" id="12_icon"]
+[ext_resource type="Resource" path="res://assets/resources/enemies/shielded_shooter.tres" id="13_shielded"]
 
 [sub_resource type="Resource" id="Var_comet"]
 script = ExtResource("5_variant")
@@ -36,10 +37,29 @@ script = ExtResource("6_spawn_entry")
 spawn = ExtResource("8_medium")
 weight = 6.0
 
+[sub_resource type="Resource" id="SE_shielded_3"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("13_shielded")
+weight = 3.0
+
+[sub_resource type="Resource" id="Var_shielded"]
+script = ExtResource("5_variant")
+definition = ExtResource("13_shielded")
+
+[sub_resource type="Resource" id="PE_w0_start"]
+script = ExtResource("4_pool_entry")
+chance = 2.0
+group = Array[ExtResource("5_variant")]([SubResource("Var_shielded")])
+
+[sub_resource type="Resource" id="Pool_w0_start"]
+script = ExtResource("3_pool")
+entries = Array[ExtResource("4_pool_entry")]([SubResource("PE_w0_start")])
+
 [sub_resource type="Resource" id="Wave0"]
 script = ExtResource("2_wave")
+start_pool = SubResource("Pool_w0_start")
 end_pool = SubResource("Pool_w0_end")
-entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_10"), SubResource("SE_medium_6")])
+entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_10"), SubResource("SE_medium_6"), SubResource("SE_shielded_3")])
 
 [sub_resource type="Resource" id="Pool_w1_end"]
 script = ExtResource("3_pool")

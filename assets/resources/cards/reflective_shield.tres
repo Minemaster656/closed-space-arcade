@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/resources/card_def.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/reflective_shield.png" id="2_icon"]
+[ext_resource type="PackedScene" path="res://assets/prefabs/behaviors/reflective_shield_behavior.tscn" id="3_behavior"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"reflective_shield"
+title_key = "card_reflective_shield_title"
+description_key = "card_reflective_shield_desc"
+icon = ExtResource("2_icon")
+rarity = &"rare"
+weight = 0.8
+repeat_falloff = 0.8
+max_stacks = 6
+tags = Array[StringName]([&"shield", &"comet"])
+behaviors = Array[PackedScene]([ExtResource("3_behavior")])
