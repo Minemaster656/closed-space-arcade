@@ -32,6 +32,10 @@ func _process(delta: float) -> void:
 
 	if _active:
 		_active_left -= delta
+		# Держим щит полным на всё окно отражения: иначе запас щита
+		# колеблется у нуля, и свечение/полоска начинают мерцать.
+		if rocket.get_shield() < rocket.get_max_shield():
+			rocket.add_shield(rocket.get_max_shield())
 		if _active_left <= 0.0:
 			_set_reflective(rocket, false)
 

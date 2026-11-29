@@ -19,7 +19,7 @@ var _active_behavior_ids: Dictionary = {}
 
 ## Процент щита, который даёт один уровень «генератора щита» за убитого врага.
 ## Уровень = мета-апгрейд (макс. 3 в магазине) + стаки карточки (макс. 5 в забеге).
-const SHIELD_PER_KILL_PER_LEVEL: float = 10.0
+const SHIELD_PER_KILL_PER_LEVEL: float = 1.0
 const SHIELD_GENERATOR_CARD: StringName = &"shield_generator"
 
 ## Показывали ли уже упругую подсказку у кометы в этом забеге.
