@@ -30,6 +30,57 @@ corner_radius_bottom_left = 12
 shadow_color = Color(1, 0.78, 0.22, 0.45)
 shadow_size = 6
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_run_panel"]
+bg_color = Color(0.06, 0.16, 0.11, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.3, 0.78, 0.45, 1)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0, 0, 0, 0.3)
+shadow_size = 4
+shadow_offset = Vector2(0, 2)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_continue_normal"]
+bg_color = Color(0.16, 0.55, 0.32, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.4, 0.9, 0.55, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_continue_hover"]
+bg_color = Color(0.2, 0.66, 0.38, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5, 1, 0.62, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_continue_pressed"]
+bg_color = Color(0.12, 0.44, 0.26, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.35, 0.8, 0.48, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
 [node name="MetaProgression" type="Control" unique_id=2057652826]
 layout_mode = 3
 anchors_preset = 15
@@ -101,11 +152,77 @@ theme_override_font_sizes/font_size = 30
 text = "meta_shop_button"
 script = ExtResource("2_juicy")
 
-[node name="PlayButton" type="Button" parent="Pages/MainPage/Center/VBox" unique_id=1289127010]
-custom_minimum_size = Vector2(320, 64)
+[node name="RunPanel" type="PanelContainer" parent="Pages/MainPage/Center/VBox" unique_id=1289127010]
+custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 30
-text = "meta_play"
+theme_override_styles/panel = SubResource("StyleBoxFlat_run_panel")
+
+[node name="Margin" type="MarginContainer" parent="Pages/MainPage/Center/VBox/RunPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 18
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 18
+theme_override_constants/margin_bottom = 14
+
+[node name="VBox" type="VBoxContainer" parent="Pages/MainPage/Center/VBox/RunPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Header" type="HBoxContainer" parent="Pages/MainPage/Center/VBox/RunPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Header"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+expand_mode = 1
+stretch_mode = 5
+mouse_filter = 2
+
+[node name="Info" type="VBoxContainer" parent="Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Header/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.88, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 24
+text = "meta_run_start"
+horizontal_alignment = 1
+
+[node name="Distance" type="Label" parent="Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Header/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.73, 0.8, 0.9, 1)
+theme_override_font_sizes/font_size = 18
+text = ""
+horizontal_alignment = 1
+
+[node name="Buttons" type="HBoxContainer" parent="Pages/MainPage/Center/VBox/RunPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ContinueButton" type="Button" parent="Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Buttons"]
+custom_minimum_size = Vector2(190, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 1, 0.94, 1)
+theme_override_font_sizes/font_size = 24
+theme_override_styles/normal = SubResource("StyleBoxFlat_continue_normal")
+theme_override_styles/hover = SubResource("StyleBoxFlat_continue_hover")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_continue_pressed")
+text = "meta_run_start"
+script = ExtResource("2_juicy")
+
+[node name="DestroyButton" type="Button" parent="Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Buttons"]
+custom_minimum_size = Vector2(190, 60)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.78, 1)
+theme_override_font_sizes/font_size = 20
+text = "meta_run_destroy"
 script = ExtResource("2_juicy")
 
 [node name="ResetButton" type="Button" parent="Pages/MainPage/Center/VBox" unique_id=1002637675]
@@ -232,6 +349,12 @@ title = "meta_reset_title"
 ok_button_text = "meta_reset_ok"
 dialog_text = "meta_reset_confirm"
 cancel_button_text = "meta_reset_cancel"
+
+[node name="DestroyConfirm" type="ConfirmationDialog" parent="."]
+title = "meta_run_destroy_title"
+ok_button_text = "meta_run_destroy_ok"
+dialog_text = "meta_run_destroy_confirm"
+cancel_button_text = "meta_run_destroy_cancel"
 
 [node name="FxLayer" type="Control" parent="."]
 layout_mode = 1

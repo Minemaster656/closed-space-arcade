@@ -7,6 +7,9 @@ extends Control
 const GAME_SCENE: String = "res://assets/scenes/game.tscn"
 const PAGE_DURATION: float = 0.45
 
+## Стартовая локация нового забега (первая в цепочке).
+const START_LOCATION: String = "res://assets/resources/locations/orbit.tres"
+
 ## Префаб одной строки магазина. Можно заменить прямо в инспекторе.
 @export var upgrade_row_scene: PackedScene = preload("res://assets/prefabs/upgrade_row.tscn")
 const ROW_STAGGER: float = 0.05
@@ -29,9 +32,15 @@ const FLIGHT_DURATION: float = 0.52
 @onready var _title: Label = $Pages/MainPage/Center/VBox/Title
 @onready var _record: Label = $Pages/MainPage/Center/VBox/Record
 @onready var _shop_button: Button = $Pages/MainPage/Center/VBox/ShopButton
-@onready var _play_button: Button = $Pages/MainPage/Center/VBox/PlayButton
+@onready var _run_panel: PanelContainer = $Pages/MainPage/Center/VBox/RunPanel
+@onready var _run_icon: TextureRect = $Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Header/Icon
+@onready var _run_title: Label = $Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Header/Info/Title
+@onready var _run_distance: Label = $Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Header/Info/Distance
+@onready var _continue_button: Button = $Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Buttons/ContinueButton
+@onready var _destroy_button: Button = $Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Buttons/DestroyButton
 @onready var _reset_button: Button = $Pages/MainPage/Center/VBox/ResetButton
 @onready var _reset_confirm: ConfirmationDialog = $ResetConfirm
+@onready var _destroy_confirm: ConfirmationDialog = $DestroyConfirm
 @onready var _back_button: Button = $Pages/ShopPage/Margin/VBox/TopBar/BackButton
 @onready var _shop_title: Label = $Pages/ShopPage/Margin/VBox/TopBar/Title
 @onready var _purchase_bar: PanelContainer = $Pages/ShopPage/Margin/VBox/PurchaseBar
@@ -57,13 +66,16 @@ func _ready() -> void:
     _title.text = tr("meta_title")
     _shop_title.text = tr("meta_shop_title")
     _shop_button.text = tr("meta_shop_button")
-    _play_button.text = tr("meta_play")
     _reset_button.text = tr("meta_reset")
     _back_button.text = tr("meta_back")
     _reset_confirm.title = tr("meta_reset_title")
     _reset_confirm.dialog_text = tr("meta_reset_confirm")
     _reset_confirm.ok_button_text = tr("meta_reset_ok")
     _reset_confirm.cancel_button_text = tr("meta_reset_cancel")
+    _destroy_confirm.title = tr("meta_run_destroy_title")
+    _destroy_confirm.dialog_text = tr("meta_run_destroy_confirm")
+    _destroy_confirm.ok_button_text = tr("meta_run_destroy_ok")
+    _destroy_confirm.cancel_button_text = tr("meta_run_destroy_cancel")
     _update_record()
 
     # Стиль плашки копируем, чтобы плавно менять цвет именно у этого экземпляра.
@@ -72,7 +84,9 @@ func _ready() -> void:
         _purchase_bar.add_theme_stylebox_override("panel", _bar_style)
     _buy_icon = _buy_button.icon
 
-    _play_button.pressed.connect(_on_play_pressed)
+    _continue_button.pressed.connect(_on_play_pressed)
+    _destroy_button.pressed.connect(_on_destroy_pressed)
+    _destroy_confirm.confirmed.connect(_on_destroy_confirmed)
     _shop_button.pressed.connect(_open_shop)
     _reset_button.pressed.connect(_on_reset_pressed)
     _reset_confirm.confirmed.connect(_on_reset_confirmed)
@@ -94,6 +108,7 @@ func _ready() -> void:
     _rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _refresh_purchase_bar(false)
     _refresh_free_points(false)
+    _refresh_run_panel()
     _layout_pages()
     _play_entrance()
 
@@ -294,6 +309,7 @@ func _on_reset_pressed() -> void:
 func _on_reset_confirmed() -> void:
     GameState.reset_save()
     _update_record()
+    _refresh_run_panel()
 
 
 func _update_record() -> void:
@@ -394,3 +410,68 @@ func _kill_row_tweens() -> void:
 
 func _on_play_pressed() -> void:
     Transition.goto(GAME_SCENE, Transition.FADE_DURATION, Transition.FADE_DURATION, "fly")
+
+
+## Плашка текущего забега вместо кнопки запуска. Если забег есть — показывает
+## локацию, дистанцию и кнопки «продолжить»/«уничтожить корабль». Если забега
+## нет — предлагает начать новый с первой локации (орбита).
+func _refresh_run_panel() -> void:
+    var snapshot := GameState.get_run_snapshot()
+    var has_run := not snapshot.is_empty()
+
+    if has_run:
+        _run_title.text = tr("meta_run_current")
+        _continue_button.text = tr("meta_run_continue")
+        _destroy_button.visible = true
+        _run_distance.text = tr("meta_run_info") % [
+            _location_name_for(snapshot),
+            tr("meta_run_distance") % [
+                int(float(snapshot.get("distance", 0.0))),
+                tr("ui_meter"),
+            ],
+        ]
+        _run_icon.texture = _location_icon_for(snapshot)
+    else:
+        _run_title.text = tr("meta_run_start")
+        _continue_button.text = tr("meta_run_start")
+        _destroy_button.visible = false
+        _run_distance.text = tr("meta_run_info") % [
+            _location_name_for({}),
+            tr("meta_run_distance") % [0, tr("ui_meter")],
+        ]
+        _run_icon.texture = _location_icon_for({})
+
+    _run_icon.visible = _run_icon.texture != null
+
+
+## Иконка локации из снимка забега (по resource_path), иначе стартовая орбита.
+func _location_icon_for(snapshot: Dictionary) -> Texture2D:
+    var loc := _location_for(snapshot)
+    return loc.icon if loc != null else null
+
+
+## Название локации из снимка забега, иначе стартовой орбиты.
+func _location_name_for(snapshot: Dictionary) -> String:
+    var loc := _location_for(snapshot)
+    if loc == null:
+        return ""
+    return tr(loc.title_key) if not loc.title_key.is_empty() else loc.display_name
+
+
+## LocationDef из снимка забега (по resource_path), иначе стартовая орбита.
+func _location_for(snapshot: Dictionary) -> LocationDef:
+    var loc_path := String(snapshot.get("location", ""))
+    if not loc_path.is_empty():
+        var loc := load(loc_path) as LocationDef
+        if loc != null:
+            return loc
+    return load(START_LOCATION) as LocationDef
+
+
+func _on_destroy_pressed() -> void:
+    _destroy_confirm.popup_centered()
+
+
+func _on_destroy_confirmed() -> void:
+    GameState.clear_run_snapshot()
+    _refresh_run_panel()

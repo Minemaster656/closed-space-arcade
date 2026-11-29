@@ -29,6 +29,16 @@ meta_reset_cancel,Cancel,Отмена
 meta_next_point,Next upgrade point:,Следующее очко улучшений:
 meta_free_points,Free upgrade points: %d,Свободные очки улучшений: %d
 meta_all_maxed,All upgrades maxed,Все улучшения максимальны
+meta_run_start,Start run,Начать забег
+meta_run_current,Current run,Текущий забег
+meta_run_continue,Continue,Продолжить
+meta_run_distance,"Distance: %d%s","Дистанция: %d%s"
+meta_run_info,"%s • %s","%s • %s"
+meta_run_destroy,Destroy ship,Уничтожить корабль
+meta_run_destroy_title,Destroy ship?,Уничтожить корабль?
+meta_run_destroy_confirm,"The ship will be destroyed and the saved run will be deleted. Continue?","Корабль будет уничтожен, а сохранённый забег удалён. Продолжить?"
+meta_run_destroy_ok,Destroy,Уничтожить
+meta_run_destroy_cancel,Cancel,Отмена
 upgrade_level,Lv. %d,Ур. %d
 upgrade_level_limited,Lv. %d/%d,Ур. %d/%d
 upgrade_max,MAX,МАКС
