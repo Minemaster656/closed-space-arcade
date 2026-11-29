@@ -34,7 +34,14 @@ const SETTINGS_SECTION := "settings"
 ## Один ключ на весь прогресс. На вебе он читается и пишется только через
 ## Bridge.storage, чтобы Яндекс/Playgama могли хранить сохранение в облаке.
 const STORAGE_KEY := "closed_space_arcade_save"
-const SAVE_VERSION := 2
+const SAVE_VERSION := 3
+
+## Минимальный интервал между выгрузками сохранения в облако (Bridge.storage).
+## Частые локальные сохранения (металл, рекорд каждые 10 м) не спамят облако:
+## оно обновляется не чаще раза в CLOUD_MIN_INTERVAL секунд. Исключение —
+## явные моменты (сворачивание приложения, смерть, выход в магазин), которые
+## вызывают save(true) и обходят троттлинг.
+const CLOUD_MIN_INTERVAL: float = 30.0
 
 ## Цена следующего очка: ceil(BASE + GROWTH * n^EXPONENT),
 ## где n — количество уже купленных очков (свободные + распределённые).
@@ -86,6 +93,11 @@ var unlocked_cards: Dictionary = {}
 var music_muted: bool = false
 var sfx_muted: bool = false
 
+## Снимок текущего забега (дистанция, ракета, враги, карточки и т.д.).
+## Пустой словарь — забега нет. Сохраняется вместе с прогрессом и позволяет
+## продолжить забег после выхода в магазин или сворачивания приложения.
+var run_snapshot: Dictionary = {}
+
 ## Накопленная дробная часть бонуса металла, чтобы +10% не терялись на мелких дропах.
 var _metal_fraction: float = 0.0
 
@@ -95,6 +107,12 @@ var _web_storage: bool = false
 var _save_in_flight: bool = false
 var _save_pending: bool = false
 var _save_countdown: float = -1.0
+## Осталось секунд до следующей разрешённой выгрузки в облако.
+var _cloud_cooldown: float = 0.0
+## Есть невыгруженные изменения, ждущие облака.
+var _cloud_dirty: bool = false
+## Запрошено немедленное сохранение (обход троттлинга), ждёт завершения.
+var _immediate_pending: bool = false
 
 
 func _ready() -> void:
@@ -104,21 +122,27 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+    if _cloud_cooldown > 0.0:
+        _cloud_cooldown = maxf(0.0, _cloud_cooldown - delta)
+        if _cloud_cooldown <= 0.0 and _cloud_dirty and not _save_in_flight:
+            _try_upload_cloud()
+
     if _save_countdown < 0.0:
         return
     _save_countdown -= delta
     if _save_countdown <= 0.0:
         _save_countdown = -1.0
-        _flush_save()
+        save()
 
 
 func _notification(what: int) -> void:
     # Не теряем металл, если игрок свернул вкладку или закрыл игру сразу
     # после подобранного дропа, не дождавшись отложенного сохранения.
+    # Это явный момент — облако обновляем немедленно, без троттлинга.
     match what:
         NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, \
         NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST:
-            _flush_save()
+            save(true)
 
 
 func is_loaded() -> bool:
@@ -161,6 +185,7 @@ func reset_save() -> void:
     upgrade_levels.clear()
     upgrade_points = 0
     unlocked_cards.clear()
+    run_snapshot.clear()
     music_muted = keep_music_muted
     sfx_muted = keep_sfx_muted
 
@@ -183,6 +208,26 @@ func submit_distance(distance: float) -> void:
     record_distance = distance
     record_distance_changed.emit(record_distance)
     save()
+
+
+## Снимок текущего забега для продолжения после магазина/сворачивания.
+func get_run_snapshot() -> Dictionary:
+    return run_snapshot.duplicate(true)
+
+
+## Обновляет снимок забега. immediate=true — сохранить немедленно (магазин,
+## сворачивание), иначе облако обновится по троттлингу.
+func set_run_snapshot(data: Dictionary, immediate: bool = false) -> void:
+    run_snapshot = data.duplicate(true)
+    save(immediate)
+
+
+## Забывает забег (например, после смерти) и сразу сохраняет.
+func clear_run_snapshot() -> void:
+    if run_snapshot.is_empty():
+        return
+    run_snapshot.clear()
+    save(true)
 
 
 func get_upgrade_def(id: StringName) -> UpgradeDef:
@@ -348,9 +393,28 @@ func _update_record_metal(value: int) -> void:
     record_metal_changed.emit(record_metal)
 
 
-func save() -> void:
+## Сохраняет прогресс. Локальный файл пишется сразу (дёшево), а выгрузка в
+## облако (Bridge.storage) троттлится: не чаще CLOUD_MIN_INTERVAL секунд.
+## immediate=true обходит троттлинг — для явных моментов (сворачивание,
+## смерть, выход в магазин).
+func save(immediate: bool = false) -> void:
     _save_countdown = -1.0
-    _flush_save()
+    if not _loaded:
+        _save_pending = true
+        if immediate:
+            _immediate_pending = true
+        return
+
+    _save_local_save(_build_save_data())
+
+    if not _web_storage:
+        return
+
+    _cloud_dirty = true
+    if immediate:
+        _cloud_cooldown = 0.0
+        _immediate_pending = true
+    _try_upload_cloud()
 
 
 func queue_save(delay: float = 1.0) -> void:
@@ -361,6 +425,25 @@ func queue_save(delay: float = 1.0) -> void:
         _save_countdown = delay
     else:
         _save_countdown = maxf(_save_countdown, delay)
+
+
+## Пытается выгрузить сохранение в облако, если это разрешено троттлингом
+## и нет активного запроса. Немедленный запрос (_immediate_pending) бьёт
+## троттлинг, но не «запрос в полёте».
+func _try_upload_cloud() -> void:
+    if not _web_storage or _save_in_flight:
+        return
+    if _cloud_cooldown > 0.0 and not _immediate_pending:
+        return
+    if not _cloud_dirty and not _immediate_pending:
+        return
+
+    _save_in_flight = true
+    _cloud_dirty = false
+    _immediate_pending = false
+    _cloud_cooldown = CLOUD_MIN_INTERVAL
+    # В облако — только статистика, без снимка забега.
+    Bridge.storage.set(STORAGE_KEY, _build_save_data(false), _on_web_storage_saved)
 
 
 func load_save() -> void:
@@ -374,7 +457,7 @@ func load_save() -> void:
         _load_local_save()
 
 
-func _build_save_data() -> Dictionary:
+func _build_save_data(include_run: bool = true) -> Dictionary:
     var upgrades: Dictionary = {}
     for id in UPGRADE_ORDER:
         var level := get_upgrade_level(id)
@@ -386,7 +469,7 @@ func _build_save_data() -> Dictionary:
         if bool(unlocked_cards[id]):
             unlocks[String(id)] = true
 
-    return {
+    var data := {
         "version": SAVE_VERSION,
         "record_distance": record_distance,
         "metal": metal,
@@ -398,6 +481,10 @@ func _build_save_data() -> Dictionary:
         "music_muted": music_muted,
         "sfx_muted": sfx_muted,
     }
+    # Снимок забега хранится только локально: в облако уходит лишь статистика.
+    if include_run:
+        data["run"] = run_snapshot
+    return data
 
 
 func _apply_save_data(data: Dictionary) -> void:
@@ -408,6 +495,9 @@ func _apply_save_data(data: Dictionary) -> void:
     upgrade_points = maxi(int(data.get("upgrade_points", 0)), 0)
     music_muted = bool(data.get("music_muted", false))
     sfx_muted = bool(data.get("sfx_muted", false))
+
+    var run: Variant = data.get("run", {})
+    run_snapshot = run if typeof(run) == TYPE_DICTIONARY else {}
 
     upgrade_levels.clear()
     var upgrades: Variant = data.get("upgrade_levels", {})
@@ -445,7 +535,8 @@ func _mark_loaded() -> void:
     loaded.emit()
     if _save_pending:
         _save_pending = false
-        _flush_save()
+        save(_immediate_pending)
+        _immediate_pending = false
 
 
 func _on_web_storage_loaded(success: bool, data: Variant) -> void:
@@ -464,6 +555,8 @@ func _on_web_storage_loaded(success: bool, data: Variant) -> void:
             save_data = json.data
 
     _apply_save_data(save_data)
+    # Облако хранит только статистику; снимок забега читаем из локального файла.
+    run_snapshot = _load_local_run()
     _mark_loaded()
 
 
@@ -493,38 +586,39 @@ func _load_local_save() -> void:
                     unlocks[String(key)] = true
         data["unlocked_cards"] = unlocks
 
+        var run := _load_local_run()
+        if not run.is_empty():
+            data["run"] = run
+
     _apply_save_data(data)
     _mark_loaded()
 
 
-func _flush_save() -> void:
-    if not _loaded:
-        _save_pending = true
-        return
-    if _save_in_flight:
-        _save_pending = true
-        return
-
-    var data := _build_save_data()
-    if _web_storage:
-        _save_in_flight = true
-        Bridge.storage.set(STORAGE_KEY, data, _on_web_storage_saved)
-    else:
-        _save_local_save(data)
-        if _save_pending:
-            _save_pending = false
-            queue_save(0.1)
+## Читает снимок забега из локального файла (в облаке его нет).
+func _load_local_run() -> Dictionary:
+    var cfg := ConfigFile.new()
+    if cfg.load(SAVE_PATH) != OK:
+        return {}
+    var run_json := String(cfg.get_value(SAVE_SECTION, "run_json", ""))
+    if run_json.is_empty():
+        return {}
+    var json := JSON.new()
+    if json.parse(run_json) == OK and typeof(json.data) == TYPE_DICTIONARY:
+        return json.data
+    return {}
 
 
 func _on_web_storage_saved(success: bool) -> void:
     _save_in_flight = false
     if not success:
         push_warning("GameState: не удалось записать сохранение в Bridge.storage")
-        queue_save(2.0)
+        _cloud_dirty = true
+        _cloud_cooldown = minf(_cloud_cooldown, 2.0)
         return
-    if _save_pending:
-        _save_pending = false
-        _flush_save()
+    # Изменения, пришедшие во время запроса, выгрузим, когда позволит троттлинг
+    # (или сразу, если ждут немедленного сохранения).
+    if _cloud_dirty or _immediate_pending:
+        _try_upload_cloud()
 
 
 func _save_local_save(data: Dictionary) -> void:
@@ -547,6 +641,9 @@ func _save_local_save(data: Dictionary) -> void:
         for key in unlocks:
             if bool(unlocks[key]):
                 cfg.set_value(UNLOCKS_SECTION, String(key), true)
+
+    var run: Variant = data.get("run", {})
+    cfg.set_value(SAVE_SECTION, "run_json", JSON.stringify(run if typeof(run) == TYPE_DICTIONARY else {}))
     cfg.save(SAVE_PATH)
 
 

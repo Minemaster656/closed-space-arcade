@@ -83,3 +83,29 @@ func _on_enemy_despawned(who: Area2D) -> void:
 	enemy.park()
 	var available: Array = _ensure_pool(enemy.pool_scene)
 	available.append(enemy)
+
+
+## Снимок активных врагов для сохранения забега.
+func capture() -> Array:
+	var out: Array = []
+	for enemy in _active:
+		if enemy == null or enemy.is_dead() or enemy.type == null:
+			continue
+		out.append({
+			"type": enemy.type.resource_path,
+			"x": enemy.global_position.x,
+			"y": enemy.global_position.y,
+		})
+	return out
+
+
+## Восстанавливает врагов из снимка (после магазина/сворачивания).
+func restore(list: Array) -> void:
+	for item in list:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var type := load(String(item.get("type", ""))) as EnemyType
+		if type == null:
+			continue
+		var pos := Vector2(float(item.get("x", 0.0)), float(item.get("y", 0.0)))
+		spawn(type, pos)

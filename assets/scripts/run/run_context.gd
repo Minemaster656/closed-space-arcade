@@ -129,6 +129,51 @@ func get_card_count(id: StringName) -> int:
 	return int(card_counts.get(id, 0))
 
 
+## Восстанавливает выбранные в забеге карточки из снимка: восстанавливает
+## счётчики стаков, модификаторы характеристик и поведения.
+func restore_cards(counts: Dictionary) -> void:
+	card_counts.clear()
+	for key in counts:
+		var id := StringName(key)
+		var count := maxi(int(counts[key]), 0)
+		if count > 0:
+			card_counts[id] = count
+
+	for id in card_counts:
+		var card := _find_card(id)
+		if card == null:
+			continue
+		for modifier in card.modifiers:
+			stats.add_modifier(modifier)
+		for behavior_scene in card.behaviors:
+			if behavior_scene == null:
+				continue
+			var behavior := behavior_scene.instantiate()
+			if behavior is CardBehavior and behavior.behavior_id != &"":
+				if _active_behavior_ids.has(behavior.behavior_id):
+					behavior.free()
+					continue
+				_active_behavior_ids[behavior.behavior_id] = true
+			behavior_root.add_child(behavior)
+			if behavior is CardBehavior:
+				behavior.equip(self)
+
+	stats.recalculate()
+	_apply_stats()
+
+
+func _find_card(id: StringName) -> CardDef:
+	if card_pool == null:
+		return null
+	for card in card_pool.cards:
+		if card != null and card.id == id:
+			return card
+	for card in card_pool.comet_cards:
+		if card != null and card.id == id:
+			return card
+	return null
+
+
 func get_stat(stat: StringName, fallback: float = 0.0) -> float:
 	return stats.get_value(stat, fallback)
 

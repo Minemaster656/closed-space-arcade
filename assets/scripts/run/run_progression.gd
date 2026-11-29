@@ -26,6 +26,14 @@ func setup(context: RunContext) -> void:
 	xp_changed.emit(xp, xp_to_next, level)
 
 
+## Восстанавливает уровень/XP из снимка забега.
+func restore(level_value: int, xp_value: int) -> void:
+	level = maxi(level_value, 1)
+	xp = maxi(xp_value, 0)
+	xp_to_next = _xp_for_level(level)
+	xp_changed.emit(xp, xp_to_next, level)
+
+
 func add_xp(amount: int) -> void:
 	if amount <= 0:
 		return

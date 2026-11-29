@@ -88,6 +88,10 @@ func _ready() -> void:
     get_viewport().size_changed.connect(_on_viewport_resized)
 
     _build_rows()
+    # Rows — прямой ребёнок ScrollContainer. Если он перехватывает ввод,
+    # скролл на тач-устройствах (Android) не работает: drag не доходит до
+    # ScrollContainer. Делаем контейнер прозрачным для ввода.
+    _rows.mouse_filter = Control.MOUSE_FILTER_IGNORE
     _refresh_purchase_bar(false)
     _refresh_free_points(false)
     _layout_pages()

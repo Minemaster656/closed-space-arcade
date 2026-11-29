@@ -13,6 +13,7 @@ const META_SCENE: String = "res://assets/scenes/meta_progression.tscn"
 
 @onready var rocket: Rocket = $Rocket
 @onready var asteroid_pool: AsteroidPool = $Managers/AsteroidPool
+@onready var enemy_pool: EnemyPool = $Managers/EnemyPool
 @onready var asteroid_spawner: AsteroidSpawner = $Managers/AsteroidSpawner
 @onready var comet_spawner: CometSpawner = $Managers/CometSpawner
 @onready var starfield: GPUParticles2D = $Starfield
@@ -34,6 +35,10 @@ var _starfield_applied_size: Vector2 = Vector2.ZERO
 var _distance: float = 0.0
 var _launch_tween: Tween
 var _play_position: Vector2
+## Промежуточный шаг записи рекорда: сохраняем каждые 10 метров.
+var _record_bucket: int = 0
+## Забег завершается переходом в магазин — не реагируем на смерть/фокус.
+var _leaving: bool = false
 
 
 func _ready() -> void:
@@ -54,7 +59,13 @@ func _ready() -> void:
     ambient.color = ambient_color
     _apply_meta_upgrades()
     _setup_run()
-    _start_launch()
+    # Если есть снимок забега (выход в магазин/сворачивание) — продолжаем его,
+    # иначе запускаем новый забег со стартовой платформы.
+    var snapshot := GameState.get_run_snapshot()
+    if snapshot.is_empty():
+        _start_launch()
+    else:
+        _restore_run(snapshot)
 
 
 func _apply_meta_upgrades() -> void:
@@ -102,6 +113,8 @@ func _sync_starfield_size() -> void:
 
 
 func _process(_delta: float) -> void:
+    if _leaving:
+        return
     _sync_starfield_size()
 
     if not is_instance_valid(rocket) or rocket.is_dead():
@@ -132,6 +145,14 @@ func _process(_delta: float) -> void:
         score_label.text = tr("ui_distance") % [dist, meter]
     else:
         score_label.text = tr("ui_distance_progress") % [dist, meter, record]
+
+    # Рекорд пишем каждые 10 метров; вместе с ним обновляем снимок забега,
+    # чтобы облако/локаль всегда знали актуальную дистанцию.
+    var bucket := int(_distance / 10.0)
+    if bucket > _record_bucket:
+        _record_bucket = bucket
+        GameState.submit_distance(_distance)
+        GameState.set_run_snapshot(_capture_run())
 
 
 func _danger_multiplier(danger: float) -> float:
@@ -179,13 +200,15 @@ func _on_launch_finished() -> void:
 
 
 func _on_rocket_died() -> void:
+    if _leaving:
+        return
     PauseManager.abort()
     PlatformIntegration.gameplay_stopped()
     if run_flow != null:
         run_flow.on_run_dead()
     pause_button.disabled = true
     GameState.submit_distance(_distance)
-    GameState.save()
+    GameState.clear_run_snapshot()
     asteroid_spawner.stop()
     comet_spawner.stop()
     # Смерть — естественная пауза забега: показываем рекламу до магазина.
@@ -193,11 +216,91 @@ func _on_rocket_died() -> void:
     _begin_meta_progression()
 
 
+## Выход в магазин из паузы: не убиваем ракету, а сохраняем снимок забега
+## (дистанция, ракета, враги, карточки), чтобы продолжить его позже.
 func _on_exit_to_shop_requested() -> void:
+    if _leaving:
+        return
+    _leaving = true
     PlatformIntegration.gameplay_stopped()
     PauseManager.abort()
-    if is_instance_valid(rocket) and not rocket.is_dead():
-        rocket.force_death()
+    GameState.submit_distance(_distance)
+    GameState.set_run_snapshot(_capture_run(), true)
+    # Магазин — явный момент: облако обновляем сразу и показываем рекламу.
+    PlatformIntegration.show_interstitial()
+    Transition.goto(META_SCENE, Transition.FADE_DURATION, Transition.FADE_DURATION, "progression")
+
+
+## Снимок текущего забега для сохранения/продолжения.
+func _capture_run() -> Dictionary:
+    if run_context == null or rocket == null or rocket.is_dead():
+        return {}
+    var cards: Dictionary = {}
+    for key in run_context.card_counts:
+        cards[String(key)] = int(run_context.card_counts[key])
+    var loc_path := ""
+    if asteroid_spawner.location != null:
+        loc_path = asteroid_spawner.location.resource_path
+    return {
+        "version": 1,
+        "distance": _distance,
+        "rocket": {
+            "x": rocket.global_position.x,
+            "y": rocket.global_position.y,
+            "hp": rocket.hp,
+            "shield": rocket.get_shield(),
+            "shield_max": rocket.get_max_shield(),
+        },
+        "cards": cards,
+        "level": run_context.progression.level,
+        "xp": run_context.progression.xp,
+        "location": loc_path,
+        "base": asteroid_spawner.get_location_base_distance(),
+        "asteroids": asteroid_pool.capture(),
+        "enemies": enemy_pool.capture(),
+    }
+
+
+## Продолжает забег из снимка: дистанция, ракета, карточки, прогрессия,
+## локация и активные астероиды/враги.
+func _restore_run(snapshot: Dictionary) -> void:
+    _distance = float(snapshot.get("distance", 0.0))
+    _record_bucket = int(_distance / 10.0)
+    start_platform.visible = false
+
+    var cards: Variant = snapshot.get("cards", {})
+    run_context.restore_cards(cards if typeof(cards) == TYPE_DICTIONARY else {})
+    run_context.progression.restore(int(snapshot.get("level", 1)), int(snapshot.get("xp", 0)))
+
+    var r: Variant = snapshot.get("rocket", {})
+    var rdata: Dictionary = r if typeof(r) == TYPE_DICTIONARY else {}
+    var fallback := rocket.global_position
+    var pos := Vector2(float(rdata.get("x", fallback.x)), float(rdata.get("y", fallback.y)))
+    rocket.restore_state(
+        float(rdata.get("hp", rocket.max_hp)),
+        float(rdata.get("shield", 0.0)),
+        float(rdata.get("shield_max", 0.0)),
+        pos
+    )
+
+    var loc_path := String(snapshot.get("location", ""))
+    var loc: LocationDef = load(loc_path) as LocationDef if not loc_path.is_empty() else asteroid_spawner.location
+    asteroid_spawner.restore_progress(_distance, float(snapshot.get("base", 0.0)), loc)
+    asteroid_pool.speed_multiplier = 1.0
+
+    var asteroids: Variant = snapshot.get("asteroids", [])
+    asteroid_pool.restore(asteroids if typeof(asteroids) == TYPE_ARRAY else [])
+    var enemies: Variant = snapshot.get("enemies", [])
+    enemy_pool.restore(enemies if typeof(enemies) == TYPE_ARRAY else [])
+
+    rocket.auto_shoot = true
+    asteroid_spawner.enabled = true
+    comet_spawner.enabled = true
+    var follower := rocket.get_node_or_null("FingerFollower") as FollowFinger2D
+    if follower != null:
+        follower.set_process(true)
+    PlatformIntegration.mark_game_ready()
+    PlatformIntegration.gameplay_started()
 
 
 func _exit_tree() -> void:
@@ -207,6 +310,17 @@ func _exit_tree() -> void:
 
 func _on_pause_pressed() -> void:
     PauseManager.pause()
+
+
+## Явное сворачивание/закрытие приложения: сохраняем снимок забега немедленно,
+## чтобы при следующем запуске продолжить с актуальной дистанции.
+func _notification(what: int) -> void:
+    match what:
+        NOTIFICATION_APPLICATION_FOCUS_OUT, NOTIFICATION_WM_WINDOW_FOCUS_OUT, \
+        NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST:
+            if _leaving or run_context == null or rocket == null or rocket.is_dead():
+                return
+            GameState.set_run_snapshot(_capture_run(), true)
 
 
 func _begin_meta_progression() -> void:

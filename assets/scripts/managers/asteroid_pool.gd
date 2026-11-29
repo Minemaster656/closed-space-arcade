@@ -86,3 +86,33 @@ func _on_asteroid_despawned(who: Area2D) -> void:
 	asteroid.park()
 	var available: Array = _ensure_pool(asteroid.pool_scene)
 	available.append(asteroid)
+
+
+## Снимок активных астероидов для сохранения забега.
+func capture() -> Array:
+	var out: Array = []
+	for asteroid in _active:
+		if asteroid == null or asteroid.is_dead() or asteroid.type == null:
+			continue
+		out.append({
+			"type": asteroid.type.resource_path,
+			"x": asteroid.global_position.x,
+			"y": asteroid.global_position.y,
+			"dx": asteroid._direction.x,
+			"dy": asteroid._direction.y,
+			"speed": asteroid._speed,
+		})
+	return out
+
+
+## Восстанавливает астероиды из снимка (после магазина/сворачивания).
+func restore(list: Array) -> void:
+	for item in list:
+		if typeof(item) != TYPE_DICTIONARY:
+			continue
+		var type := load(String(item.get("type", ""))) as AsteroidType
+		if type == null:
+			continue
+		var dir := Vector2(float(item.get("dx", 0.0)), float(item.get("dy", 1.0)))
+		var pos := Vector2(float(item.get("x", 0.0)), float(item.get("y", 0.0)))
+		spawn(type, pos, dir, float(item.get("speed", 0.0)))

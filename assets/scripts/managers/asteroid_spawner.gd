@@ -82,6 +82,29 @@ func set_location(value: LocationDef) -> void:
 	_rebuild_waves()
 
 
+## Восстанавливает прогресс локации из снимка забега: дистанцию, базу локации
+## и отметки о пройденных волнах, чтобы не спавнить их заново.
+func restore_progress(dist: float, base_distance: float, loc: LocationDef) -> void:
+	location = loc
+	distance = dist
+	_location_base_distance = base_distance
+	_location_completed = false
+	_rebuild_waves()
+
+	var local_distance := distance - _location_base_distance
+	for i in _waves.size():
+		_start_done[i] = local_distance >= _wave_start[i]
+		_end_done[i] = local_distance >= _wave_end[i]
+	_current_wave = _wave_index_for_distance(local_distance)
+	# Не перевыдаём выбор локации сразу после восстановления.
+	_location_completed = local_distance >= _location_length
+
+
+## Дистанция, на которой началась текущая локация (для снимка забега).
+func get_location_base_distance() -> float:
+	return _location_base_distance
+
+
 func _rebuild_waves() -> void:
 	_waves.clear()
 	_wave_start.clear()

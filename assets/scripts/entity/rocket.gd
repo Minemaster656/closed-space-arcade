@@ -52,318 +52,330 @@ var _damage_flash_tween: Tween
 
 
 func _ready() -> void:
-	hp = max_hp
-	_hurtbox.area_entered.connect(_on_hurtbox_area_entered)
-	_sprite.strength = shake_strength_min
-	_finger_follower.speed_multiplier = move_speed_multiplier
-	_shield.changed.connect(_on_shield_changed)
-	_shield.reflective_changed.connect(_on_shield_reflective_changed)
-	_shield.setup(max_hp * shield_max_ratio, 0.0, false)
-	health_changed.emit(hp, max_hp)
+    hp = max_hp
+    _hurtbox.area_entered.connect(_on_hurtbox_area_entered)
+    _sprite.strength = shake_strength_min
+    _finger_follower.speed_multiplier = move_speed_multiplier
+    _shield.changed.connect(_on_shield_changed)
+    _shield.reflective_changed.connect(_on_shield_reflective_changed)
+    _shield.setup(max_hp * shield_max_ratio, 0.0, false)
+    health_changed.emit(hp, max_hp)
 
 
 func _process(delta: float) -> void:
-	if _invulnerability_left > 0.0:
-		_invulnerability_left = maxf(0.0, _invulnerability_left - delta)
+    if _invulnerability_left > 0.0:
+        _invulnerability_left = maxf(0.0, _invulnerability_left - delta)
 
-	if _dead or not auto_shoot or pool == null:
-		return
+    if _dead or not auto_shoot or pool == null:
+        return
 
-	_shoot_timer -= delta
-	if _shoot_timer > 0.0:
-		return
+    _shoot_timer -= delta
+    if _shoot_timer > 0.0:
+        return
 
-	_shoot()
-	_shoot_timer = shoot_cooldown
+    _shoot()
+    _shoot_timer = shoot_cooldown
 
 
 func is_dead() -> bool:
-	return _dead
+    return _dead
 
 
 func set_max_hp(value: float) -> void:
-	var new_max := maxf(value, 1.0)
-	if is_equal_approx(new_max, max_hp):
-		return
-	# Сохраняем процент здоровья: и при увеличении, и при уменьшении
-	# максимального ХП текущее здоровье масштабируется той же долей.
-	var ratio := hp / max_hp
-	max_hp = new_max
-	hp = clampf(ratio * new_max, 0.0, max_hp)
-	_shield.set_maximum(max_hp * shield_max_ratio, true)
-	health_changed.emit(hp, max_hp)
+    var new_max := maxf(value, 1.0)
+    if is_equal_approx(new_max, max_hp):
+        return
+    # Сохраняем процент здоровья: и при увеличении, и при уменьшении
+    # максимального ХП текущее здоровье масштабируется той же долей.
+    var ratio := hp / max_hp
+    max_hp = new_max
+    hp = clampf(ratio * new_max, 0.0, max_hp)
+    _shield.set_maximum(max_hp * shield_max_ratio, true)
+    health_changed.emit(hp, max_hp)
+
+
+## Восстанавливает состояние ракеты из снимка забега (магазин/сворачивание).
+func restore_state(new_hp: float, new_shield: float, new_shield_max: float, pos: Vector2) -> void:
+    global_position = pos
+    hp = clampf(new_hp, 0.0, max_hp)
+    var reflective := _shield.is_reflective()
+    if new_shield_max > 0.0:
+        _shield.setup(new_shield_max, new_shield, reflective)
+    else:
+        _shield.setup(0.0, 0.0, reflective)
+    health_changed.emit(hp, max_hp)
 
 
 ## Восстанавливает здоровье, не превышая максимум. Мёртвая ракета не лечится.
 func heal(amount: float) -> void:
-	if amount <= 0.0 or _dead or _death_pending:
-		return
-	hp = minf(hp + amount, max_hp)
-	health_changed.emit(hp, max_hp)
+    if amount <= 0.0 or _dead or _death_pending:
+        return
+    hp = minf(hp + amount, max_hp)
+    health_changed.emit(hp, max_hp)
 
 
 func get_shield() -> float:
-	return _shield.current if _shield != null else 0.0
+    return _shield.current if _shield != null else 0.0
 
 
 func get_max_shield() -> float:
-	return _shield.maximum if _shield != null else 0.0
+    return _shield.maximum if _shield != null else 0.0
 
 
 func add_shield(amount: float) -> void:
-	if amount <= 0.0 or _dead or _death_pending:
-		return
-	if _shield.maximum <= 0.0:
-		_shield.set_maximum(max_hp, false)
-	_shield.add(amount)
+    if amount <= 0.0 or _dead or _death_pending:
+        return
+    if _shield.maximum <= 0.0:
+        _shield.set_maximum(max_hp, false)
+    _shield.add(amount)
 
 
 ## Добавляет щит в процентах от его максимума (генератор щита).
 func add_shield_percent(percent: float) -> void:
-	if percent <= 0.0:
-		return
-	if _shield.maximum <= 0.0:
-		_shield.set_maximum(max_hp, false)
-	_shield.add(_shield.maximum * percent / 100.0)
+    if percent <= 0.0:
+        return
+    if _shield.maximum <= 0.0:
+        _shield.set_maximum(max_hp, false)
+    _shield.add(_shield.maximum * percent / 100.0)
 
 
 func set_shield_reflective(value: bool) -> void:
-	if _shield != null:
-		_shield.set_reflective(value)
+    if _shield != null:
+        _shield.set_reflective(value)
 
 
 func is_shield_reflective() -> bool:
-	return _shield != null and _shield.is_reflective()
+    return _shield != null and _shield.is_reflective()
 
 
 func _on_shield_changed(current: float, maximum: float) -> void:
-	shield_changed.emit(current, maximum)
+    shield_changed.emit(current, maximum)
 
 
 func _on_shield_reflective_changed(reflective: bool) -> void:
-	shield_reflective_changed.emit(reflective)
+    shield_reflective_changed.emit(reflective)
 
 
 ## Принудительное разрушение (например, выход в магазин из паузы).
 ## Визуально и по последствиям совпадает с обычной смертью от столкновения.
 func force_death() -> void:
-	if _dead or _death_pending:
-		return
-	_death_pending = true
-	_break_apart.call_deferred()
+    if _dead or _death_pending:
+        return
+    _death_pending = true
+    _break_apart.call_deferred()
 
 
 func set_danger(multiplier: float) -> void:
-	if _dead:
-		return
-	var base := lerpf(shake_strength_min, shake_strength_max, 0.5)
-	_sprite.strength = base * multiplier * 0.5
+    if _dead:
+        return
+    var base := lerpf(shake_strength_min, shake_strength_max, 0.5)
+    _sprite.strength = base * multiplier * 0.5
 
 
 func set_move_speed(multiplier: float) -> void:
-	move_speed_multiplier = clampf(multiplier, 0.05, 5.0)
-	if is_instance_valid(_finger_follower):
-		_finger_follower.speed_multiplier = move_speed_multiplier
+    move_speed_multiplier = clampf(multiplier, 0.05, 5.0)
+    if is_instance_valid(_finger_follower):
+        _finger_follower.speed_multiplier = move_speed_multiplier
 
 
 func _shoot() -> void:
-	var origin := _shoot_point.global_position
-	var direction := -_shoot_point.global_transform.y.normalized()
-	var shot := ShotContext.create(origin, direction)
-	GameState.shot_requested.emit({
-		"context": shot,
-		"rocket": self,
-	})
+    var origin := _shoot_point.global_position
+    var direction := -_shoot_point.global_transform.y.normalized()
+    var shot := ShotContext.create(origin, direction)
+    GameState.shot_requested.emit({
+        "context": shot,
+        "rocket": self,
+    })
 
-	for spec in shot.specs:
-		if spec == null:
-			continue
-		var bullet := pool.spawn(origin + spec.position_offset, spec.direction)
-		if bullet == null:
-			continue
+    for spec in shot.specs:
+        if spec == null:
+            continue
+        var bullet := pool.spawn(origin + spec.position_offset, spec.direction)
+        if bullet == null:
+            continue
 
-		bullet.speed = bullet_speed * spec.speed_multiplier
-		bullet.damage = damage * spec.damage_multiplier
-		bullet.pierce = bullet_pierce + spec.pierce_bonus
-		GameState.shot_fired.emit({
-			"rocket": self,
-			"bullet": bullet,
-			"position": origin + spec.position_offset,
-			"direction": spec.direction,
-			"damage": bullet.damage,
-			"pierce": bullet.pierce,
-		})
+        bullet.speed = bullet_speed * spec.speed_multiplier
+        bullet.damage = damage * spec.damage_multiplier
+        bullet.pierce = bullet_pierce + spec.pierce_bonus
+        GameState.shot_fired.emit({
+            "rocket": self,
+            "bullet": bullet,
+            "position": origin + spec.position_offset,
+            "direction": spec.direction,
+            "damage": bullet.damage,
+            "pierce": bullet.pierce,
+        })
 
 
 func _on_hurtbox_area_entered(area: Area2D) -> void:
-	if _dead or _death_pending:
-		return
+    if _dead or _death_pending:
+        return
 
-	var asteroid := area as Asteroid
+    var asteroid := area as Asteroid
 
-	if area.is_in_group("collectable") and area.has_method("collect"):
-		area.collect()
-		return
+    if area.is_in_group("collectable") and area.has_method("collect"):
+        area.collect()
+        return
 
-	if asteroid != null and asteroid.is_collectible():
-		asteroid.collect()
-		return
+    if asteroid != null and asteroid.is_collectible():
+        asteroid.collect()
+        return
 
-	var hit_damage := _contact_damage_of(area)
+    var hit_damage := _contact_damage_of(area)
 
-	# Любой опасный астероид разбивается о корпус без обломков и дропа.
-	if asteroid != null:
-		asteroid.on_rocket_collision(self)
+    # Любой опасный астероид разбивается о корпус без обломков и дропа.
+    if asteroid != null:
+        asteroid.on_rocket_collision(self)
 
-	if area is EnemyBullet and _try_reflect_enemy_bullet(area as EnemyBullet):
-		return
+    if area is EnemyBullet and _try_reflect_enemy_bullet(area as EnemyBullet):
+        return
 
-	if area.is_in_group("collision_damage") or hit_damage > 0.0:
-		_take_damage(hit_damage, area)
+    if area.is_in_group("collision_damage") or hit_damage > 0.0:
+        _take_damage(hit_damage, area)
 
-	if area is EnemyBullet:
-		(area as EnemyBullet).hit()
+    if area is EnemyBullet:
+        (area as EnemyBullet).hit()
 
 
 ## Фиолетовый щит игрока: вражеская пуля становится игровой и летит обратно.
 func _try_reflect_enemy_bullet(enemy_bullet: EnemyBullet) -> bool:
-	if not is_shield_reflective() or _shield == null or _shield.is_empty() or pool == null:
-		return false
+    if not is_shield_reflective() or _shield == null or _shield.is_empty() or pool == null:
+        return false
 
-	var direction := -enemy_bullet.direction
-	if direction == Vector2.ZERO:
-		direction = Vector2.UP
-	var reflected := pool.spawn(enemy_bullet.global_position, direction)
-	if reflected != null:
-		reflected.speed = maxf(bullet_speed, 700.0)
-		reflected.damage = maxf(enemy_bullet.damage, 10.0)
-		reflected.pierce = bullet_pierce
-		GameState.shot_fired.emit({
-			"rocket": self,
-			"bullet": reflected,
-			"position": enemy_bullet.global_position,
-			"direction": direction,
-			"damage": reflected.damage,
-			"pierce": reflected.pierce,
-		})
-	_shield.flash()
-	enemy_bullet.hit()
-	return true
+    var direction := -enemy_bullet.direction
+    if direction == Vector2.ZERO:
+        direction = Vector2.UP
+    var reflected := pool.spawn(enemy_bullet.global_position, direction)
+    if reflected != null:
+        reflected.speed = maxf(bullet_speed, 700.0)
+        reflected.damage = maxf(enemy_bullet.damage, 10.0)
+        reflected.pierce = bullet_pierce
+        GameState.shot_fired.emit({
+            "rocket": self,
+            "bullet": reflected,
+            "position": enemy_bullet.global_position,
+            "direction": direction,
+            "damage": reflected.damage,
+            "pierce": reflected.pierce,
+        })
+    _shield.flash()
+    enemy_bullet.hit()
+    return true
 
 
 func _contact_damage_of(area: Area2D) -> float:
-	if area.has_method("get_contact_damage"):
-		return maxf(0.0, float(area.get_contact_damage()))
-	var asteroid := area as Asteroid
-	if asteroid != null and asteroid.type != null:
-		return maxf(0.0, asteroid.type.damage)
-	return default_contact_damage
+    if area.has_method("get_contact_damage"):
+        return maxf(0.0, float(area.get_contact_damage()))
+    var asteroid := area as Asteroid
+    if asteroid != null and asteroid.type != null:
+        return maxf(0.0, asteroid.type.damage)
+    return default_contact_damage
 
 
 func _take_damage(amount: float, source: Area2D) -> void:
-	if amount <= 0.0 or _dead or _death_pending or _invulnerability_left > 0.0:
-		return
+    if amount <= 0.0 or _dead or _death_pending or _invulnerability_left > 0.0:
+        return
 
-	var damage_event := {
-		"target": self,
-		"source": source,
-		"damage": amount,
-		"position": global_position,
-		"prevented": false,
-	}
-	GameState.damage_taken.emit(damage_event)
-	if damage_event.get("prevented", false):
-		return
-	if OS.has_environment("ROCKET_TEST_NODEATH"):
-		return
+    var damage_event := {
+        "target": self,
+        "source": source,
+        "damage": amount,
+        "position": global_position,
+        "prevented": false,
+    }
+    GameState.damage_taken.emit(damage_event)
+    if damage_event.get("prevented", false):
+        return
+    if OS.has_environment("ROCKET_TEST_NODEATH"):
+        return
 
-	var remaining := amount
-	if _shield != null and not _shield.is_empty():
-		remaining = _shield.absorb(amount)
-		if remaining <= 0.0:
-			_invulnerability_left = invulnerability_time
-			_flash_damage()
-			return
+    var remaining := amount
+    if _shield != null and not _shield.is_empty():
+        remaining = _shield.absorb(amount)
+        if remaining <= 0.0:
+            _invulnerability_left = invulnerability_time
+            _flash_damage()
+            return
 
-	hp = maxf(hp - remaining, 0.0)
-	health_changed.emit(hp, max_hp)
-	_invulnerability_left = invulnerability_time
-	_flash_damage()
+    hp = maxf(hp - remaining, 0.0)
+    health_changed.emit(hp, max_hp)
+    _invulnerability_left = invulnerability_time
+    _flash_damage()
 
-	if hp <= 0.0:
-		_death_pending = true
-		_break_apart.call_deferred()
+    if hp <= 0.0:
+        _death_pending = true
+        _break_apart.call_deferred()
 
 
 func _flash_damage() -> void:
-	if _damage_flash_tween != null and _damage_flash_tween.is_valid():
-		_damage_flash_tween.kill()
-	modulate = damage_flash_color
-	_damage_flash_tween = create_tween()
-	_damage_flash_tween.tween_property(self, "modulate", Color.WHITE, 0.2)
+    if _damage_flash_tween != null and _damage_flash_tween.is_valid():
+        _damage_flash_tween.kill()
+    modulate = damage_flash_color
+    _damage_flash_tween = create_tween()
+    _damage_flash_tween.tween_property(self, "modulate", Color.WHITE, 0.2)
 
 
 func _break_apart() -> void:
-	if _dead:
-		return
-	_death_pending = false
-	_dead = true
-	hp = 0.0
-	health_changed.emit(hp, max_hp)
-	_shield.hide_shield()
-	died.emit()
-	set_process(false)
-	_hurtbox.set_deferred("monitoring", false)
-	_finger_follower.set_process(false)
-	_finger_follower.set_process_unhandled_input(false)
-	_sprite.set_process(false)
-	AudioManager.play_2d(&"explosion_player", global_position, break_sound_volume_db)
+    if _dead:
+        return
+    _death_pending = false
+    _dead = true
+    hp = 0.0
+    health_changed.emit(hp, max_hp)
+    _shield.hide_shield()
+    died.emit()
+    set_process(false)
+    _hurtbox.set_deferred("monitoring", false)
+    _finger_follower.set_process(false)
+    _finger_follower.set_process_unhandled_input(false)
+    _sprite.set_process(false)
+    AudioManager.play_2d(&"explosion_player", global_position, break_sound_volume_db)
 
-	var host := Utils.get_game_root()
-	if host == null:
-		host = get_parent()
+    var host := Utils.get_game_root()
+    if host == null:
+        host = get_parent()
 
-	var parts: Array[Node] = []
-	_collect_lego_parts(self, parts)
+    var parts: Array[Node] = []
+    _collect_lego_parts(self, parts)
 
-	for part in parts:
-		if part is not Node2D:
-			continue
+    for part in parts:
+        if part is not Node2D:
+            continue
 
-		var node := part as Node2D
-		var start_position := node.global_position
-		var fly_direction := Vector2(
-			randf_range(-1.0, 1.0),
-			randf_range(-1.0, 1.0)
-		).normalized()
-		if fly_direction == Vector2.ZERO:
-			fly_direction = Vector2.UP
+        var node := part as Node2D
+        var start_position := node.global_position
+        var fly_direction := Vector2(
+            randf_range(-1.0, 1.0),
+            randf_range(-1.0, 1.0)
+        ).normalized()
+        if fly_direction == Vector2.ZERO:
+            fly_direction = Vector2.UP
 
-		var target_position := start_position + fly_direction * randf_range(90.0, 220.0)
-		var duration := randf_range(0.55, 1.0)
-		var target_rotation := node.rotation + randf_range(-TAU, TAU)
-		var target_scale := node.scale * randf_range(0.4, 0.8)
+        var target_position := start_position + fly_direction * randf_range(90.0, 220.0)
+        var duration := randf_range(0.55, 1.0)
+        var target_rotation := node.rotation + randf_range(-TAU, TAU)
+        var target_scale := node.scale * randf_range(0.4, 0.8)
 
-		node.reparent(host, true)
-		node.global_position = start_position
+        node.reparent(host, true)
+        node.global_position = start_position
 
-		var tween := node.create_tween().set_parallel(true)
-		tween.tween_property(node, "global_position", target_position, duration) \
-			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tween.tween_property(node, "rotation", target_rotation, duration) \
-			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tween.tween_property(node, "modulate:a", 0.0, duration).set_ease(Tween.EASE_IN)
-		tween.tween_property(node, "scale", target_scale, duration)
-		tween.finished.connect(node.queue_free)
+        var tween := node.create_tween().set_parallel(true)
+        tween.tween_property(node, "global_position", target_position, duration) \
+            .set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+        tween.tween_property(node, "rotation", target_rotation, duration) \
+            .set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+        tween.tween_property(node, "modulate:a", 0.0, duration).set_ease(Tween.EASE_IN)
+        tween.tween_property(node, "scale", target_scale, duration)
+        tween.finished.connect(node.queue_free)
 
-	_sprite.visible = false
+    _sprite.visible = false
 
-	await get_tree().create_timer(break_cleanup_delay).timeout
-	queue_free()
+    await get_tree().create_timer(break_cleanup_delay).timeout
+    queue_free()
 
 
 func _collect_lego_parts(node: Node, out: Array[Node]) -> void:
-	for child in node.get_children():
-		if child.is_in_group("lego-break"):
-			out.append(child)
-		_collect_lego_parts(child, out)
+    for child in node.get_children():
+        if child.is_in_group("lego-break"):
+            out.append(child)
+        _collect_lego_parts(child, out)

@@ -21,6 +21,11 @@ var _level_tween: Tween
 
 
 func _ready() -> void:
+	# На Android скролл магазина не работал: декоративные узлы строки (рамка,
+	# подписи, контейнеры) по умолчанию перехватывают касание, и ScrollContainer
+	# не получает drag. Пропускаем ввод «сквозь» всё, кроме кнопок +/−.
+	mouse_filter = Control.MOUSE_FILTER_PASS
+	_make_drag_passthrough(self)
 	resized.connect(_update_pivot)
 	_level_label.resized.connect(_update_level_pivot)
 	_update_pivot()
@@ -29,6 +34,17 @@ func _ready() -> void:
 	_plus_button.pressed.connect(_on_plus_pressed)
 	_minus_button.tooltip_text = tr("upgrade_minus_tip")
 	_plus_button.tooltip_text = tr("upgrade_plus_tip")
+
+
+## Делает все дочерние Control «прозрачными» для ввода, кроме самих кнопок.
+## Так тач/drag доходит до ScrollContainer, а кнопки остаются кликабельными.
+func _make_drag_passthrough(node: Node) -> void:
+	for child in node.get_children():
+		if child == _minus_button or child == _plus_button:
+			continue
+		if child is Control:
+			(child as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_make_drag_passthrough(child)
 
 
 ## Задать апгрейд. Вызывается менеджером магазина после instantiate().
