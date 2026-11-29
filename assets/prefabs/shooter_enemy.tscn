@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://fmk6hh08mer6" path="res://assets/sprites/enemies/shooter.png" id="1_p1ljo"]
 [ext_resource type="Script" uid="uid://b7ppg2ieodsxi" path="res://assets/scripts/entity/shooter_enemy.gd" id="2_script"]
 [ext_resource type="PackedScene" path="res://assets/prefabs/hp_bar.tscn" id="3_hpbar"]
+[ext_resource type="PackedScene" path="res://assets/prefabs/shield.tscn" id="4_shield"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_omots"]
 radius = 26.0
@@ -20,3 +21,8 @@ texture = ExtResource("1_p1ljo")
 [node name="HPBar" parent="." instance=ExtResource("3_hpbar")]
 position = Vector2(-28, 42)
 size = Vector2(56, 6)
+
+[node name="Shield" parent="." instance=ExtResource("4_shield")]
+bar_offset = Vector2(-28, 35)
+bar_size = Vector2(56, 4)
+glow_radius = 38.0

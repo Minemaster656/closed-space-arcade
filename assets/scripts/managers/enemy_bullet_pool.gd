@@ -20,13 +20,14 @@ func _ready() -> void:
 
 
 ## Достаёт пулю из пула и запускает её из указанной точки.
-func spawn(spawn_position: Vector2) -> EnemyBullet:
+func spawn(spawn_position: Vector2, spawn_direction: Vector2 = Vector2.DOWN) -> EnemyBullet:
 	if bullet_scene == null:
 		return null
 
 	var bullet: EnemyBullet = _available.pop_back() if not _available.is_empty() else _create_bullet()
 	bullet.reset_state()
 	bullet.global_position = spawn_position
+	bullet.set_direction(spawn_direction)
 	bullet.visible = true
 	bullet.set_process(true)
 	bullet.set_deferred("monitoring", true)

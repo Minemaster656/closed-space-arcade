@@ -3,6 +3,8 @@ class_name Rocket
 
 signal died
 signal health_changed(current: float, maximum: float)
+signal shield_changed(current: float, maximum: float)
+signal shield_reflective_changed(reflective: bool)
 
 @export var pool: BulletPool
 
@@ -13,6 +15,8 @@ signal health_changed(current: float, maximum: float)
 ## Урон по умолчанию для источника из collision_damage без своего значения.
 @export var default_contact_damage: float = 10.0
 @export var damage_flash_color: Color = Color(1.0, 0.25, 0.25, 1.0)
+## Максимальный щит как доля от max_hp. 0 — щита нет.
+@export_range(0.0, 5.0, 0.05) var shield_max_ratio: float = 1.0
 
 @export_group("Combat")
 @export var damage: float = 1
@@ -37,6 +41,7 @@ signal health_changed(current: float, maximum: float)
 @onready var _sprite: SmoothShake2D = $Sprite
 @onready var _hurtbox: Area2D = $Hurtbox
 @onready var _finger_follower: FollowFinger2D = $FingerFollower
+@onready var _shield: Shield = $Shield
 
 var hp: float = 100.0
 var _shoot_timer: float = 0.0
@@ -51,6 +56,9 @@ func _ready() -> void:
 	_hurtbox.area_entered.connect(_on_hurtbox_area_entered)
 	_sprite.strength = shake_strength_min
 	_finger_follower.speed_multiplier = move_speed_multiplier
+	_shield.changed.connect(_on_shield_changed)
+	_shield.reflective_changed.connect(_on_shield_reflective_changed)
+	_shield.setup(max_hp * shield_max_ratio, 0.0, false)
 	health_changed.emit(hp, max_hp)
 
 
@@ -82,6 +90,7 @@ func set_max_hp(value: float) -> void:
 	var ratio := hp / max_hp
 	max_hp = new_max
 	hp = clampf(ratio * new_max, 0.0, max_hp)
+	_shield.set_maximum(max_hp * shield_max_ratio, true)
 	health_changed.emit(hp, max_hp)
 
 
@@ -91,6 +100,48 @@ func heal(amount: float) -> void:
 		return
 	hp = minf(hp + amount, max_hp)
 	health_changed.emit(hp, max_hp)
+
+
+func get_shield() -> float:
+	return _shield.current if _shield != null else 0.0
+
+
+func get_max_shield() -> float:
+	return _shield.maximum if _shield != null else 0.0
+
+
+func add_shield(amount: float) -> void:
+	if amount <= 0.0 or _dead or _death_pending:
+		return
+	if _shield.maximum <= 0.0:
+		_shield.set_maximum(max_hp, false)
+	_shield.add(amount)
+
+
+## Добавляет щит в процентах от его максимума (генератор щита).
+func add_shield_percent(percent: float) -> void:
+	if percent <= 0.0:
+		return
+	if _shield.maximum <= 0.0:
+		_shield.set_maximum(max_hp, false)
+	_shield.add(_shield.maximum * percent / 100.0)
+
+
+func set_shield_reflective(value: bool) -> void:
+	if _shield != null:
+		_shield.set_reflective(value)
+
+
+func is_shield_reflective() -> bool:
+	return _shield != null and _shield.is_reflective()
+
+
+func _on_shield_changed(current: float, maximum: float) -> void:
+	shield_changed.emit(current, maximum)
+
+
+func _on_shield_reflective_changed(reflective: bool) -> void:
+	shield_reflective_changed.emit(reflective)
 
 
 ## Принудительное разрушение (например, выход в магазин из паузы).
@@ -164,11 +215,40 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
 	if asteroid != null:
 		asteroid.on_rocket_collision(self)
 
+	if area is EnemyBullet and _try_reflect_enemy_bullet(area as EnemyBullet):
+		return
+
 	if area.is_in_group("collision_damage") or hit_damage > 0.0:
 		_take_damage(hit_damage, area)
 
 	if area is EnemyBullet:
 		(area as EnemyBullet).hit()
+
+
+## Фиолетовый щит игрока: вражеская пуля становится игровой и летит обратно.
+func _try_reflect_enemy_bullet(enemy_bullet: EnemyBullet) -> bool:
+	if not is_shield_reflective() or _shield == null or _shield.is_empty() or pool == null:
+		return false
+
+	var direction := -enemy_bullet.direction
+	if direction == Vector2.ZERO:
+		direction = Vector2.UP
+	var reflected := pool.spawn(enemy_bullet.global_position, direction)
+	if reflected != null:
+		reflected.speed = maxf(bullet_speed, 700.0)
+		reflected.damage = maxf(enemy_bullet.damage, 10.0)
+		reflected.pierce = bullet_pierce
+		GameState.shot_fired.emit({
+			"rocket": self,
+			"bullet": reflected,
+			"position": enemy_bullet.global_position,
+			"direction": direction,
+			"damage": reflected.damage,
+			"pierce": reflected.pierce,
+		})
+	_shield.flash()
+	enemy_bullet.hit()
+	return true
 
 
 func _contact_damage_of(area: Area2D) -> float:
@@ -197,7 +277,15 @@ func _take_damage(amount: float, source: Area2D) -> void:
 	if OS.has_environment("ROCKET_TEST_NODEATH"):
 		return
 
-	hp = maxf(hp - amount, 0.0)
+	var remaining := amount
+	if _shield != null and not _shield.is_empty():
+		remaining = _shield.absorb(amount)
+		if remaining <= 0.0:
+			_invulnerability_left = invulnerability_time
+			_flash_damage()
+			return
+
+	hp = maxf(hp - remaining, 0.0)
 	health_changed.emit(hp, max_hp)
 	_invulnerability_left = invulnerability_time
 	_flash_damage()
@@ -222,6 +310,7 @@ func _break_apart() -> void:
 	_dead = true
 	hp = 0.0
 	health_changed.emit(hp, max_hp)
+	_shield.hide_shield()
 	died.emit()
 	set_process(false)
 	_hurtbox.set_deferred("monitoring", false)

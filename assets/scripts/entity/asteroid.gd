@@ -26,6 +26,7 @@ var pool_scene: PackedScene
 @onready var _sprite: Sprite2D = $Sprite
 @onready var _collision_shape: CollisionShape2D = $CollisionShape2D
 @onready var hp_bar: HPBar = $HPBar
+@onready var _shield: Shield = $Shield
 
 var _direction: Vector2 = Vector2.DOWN
 var _speed: float = 100.0
@@ -39,6 +40,7 @@ var _magnetized: bool = false
 var _bounds_timer: float = 0.0
 var _spawn_tween: Tween
 var _flash_tween: Tween
+var _enemy_bullet_pool: EnemyBulletPool
 
 
 func setup(
@@ -90,6 +92,16 @@ func setup(
     circle.radius = type.collision_radius
 
     hp_bar.reset(_max_hp, _hp)
+    _shield.configure_geometry(
+        Vector2(-48.0, 17.0),
+        Vector2(96.0, 5.0),
+        maxf(type.collision_radius + 6.0, 18.0)
+    )
+    _shield.setup(
+        _max_hp * type.shield_max_ratio,
+        _max_hp * type.shield_ratio,
+        type.shield_reflective
+    )
 
     set_deferred("monitorable", true)
     _sync_groups()
@@ -139,13 +151,44 @@ func take_damage(amount: float) -> void:
     if not is_damageable():
         return
 
-    _hp -= amount
+    var remaining := amount
+    if _shield != null and not _shield.is_empty():
+        remaining = _shield.absorb(amount)
+        if remaining <= 0.0:
+            return
+
+    _hp -= remaining
     hp_bar.set_health(_hp)
     hp_bar.show_bar()
     if _hp <= 0.0:
         _shatter()
     else:
         _flash_hit()
+
+
+## Фиолетовый щит: возвращает входящую пулю вражеской пулей.
+func try_reflect_projectile(bullet: Bullet) -> bool:
+    if _dead or type == null or not type.shield_reflective:
+        return false
+    if _shield == null or _shield.is_empty():
+        return false
+    if _enemy_bullet_pool == null:
+        var root := Utils.get_game_root()
+        if root != null:
+            _enemy_bullet_pool = root.get_node_or_null("Managers/EnemyBulletPool") as EnemyBulletPool
+    if _enemy_bullet_pool == null:
+        return false
+
+    var direction := -bullet.direction
+    if direction == Vector2.ZERO:
+        direction = Vector2.DOWN
+    var reflected := _enemy_bullet_pool.spawn(bullet.global_position, direction)
+    if reflected != null:
+        reflected.damage = maxf(bullet.damage * 2.0, 10.0)
+        reflected.speed = maxf(reflected.speed, 520.0)
+    _shield.flash()
+    bullet.dispose()
+    return true
 
 
 func is_dead() -> bool:
@@ -207,6 +250,7 @@ func park() -> void:
     remove_from_group(GROUP_SHARD)
     set_deferred("monitorable", false)
     hp_bar.hide_bar()
+    _shield.hide_shield()
     global_position = Vector2(0.0, 100000.0)
 
 
@@ -237,6 +281,8 @@ func _flash_hit() -> void:
 
 func _shatter() -> void:
     _dead = true
+    hp_bar.hide_bar()
+    _shield.hide_shield()
     var event := {
         "asteroid": self,
         "type": type,
@@ -304,6 +350,8 @@ func _collect() -> void:
     if _dead:
         return
     _dead = true
+    hp_bar.hide_bar()
+    _shield.hide_shield()
     GameState.add_metal(type.metal_value)
     GameState.xp_granted.emit(_xp_reward())
     GameState.shard_collected.emit({
@@ -334,6 +382,7 @@ func _break_without_reward() -> void:
     remove_from_group(GROUP_COLLISION_DAMAGE)
     set_deferred("monitorable", false)
     hp_bar.hide_bar()
+    _shield.hide_shield()
     GameState.asteroid_broken.emit({
         "asteroid": self,
         "type": type,

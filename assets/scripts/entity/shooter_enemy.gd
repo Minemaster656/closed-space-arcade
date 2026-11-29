@@ -23,6 +23,7 @@ var pool_scene: PackedScene
 
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var hp_bar: HPBar = $HPBar
+@onready var _shield: Shield = $Shield
 
 var _hp: float = 1.0
 var _shoot_timer: float = 0.0
@@ -31,12 +32,14 @@ var _pool: AsteroidPool
 var _bullet_pool: EnemyBulletPool
 var _bounds_timer: float = 0.0
 var _sprite_base_scale: Vector2 = Vector2.ONE
+var _default_texture: Texture2D
 var _flash_tween: Tween
 var _death_tween: Tween
 
 
 func _ready() -> void:
 	_sprite_base_scale = _sprite.scale
+	_default_texture = _sprite.texture
 	_resolve_pools()
 
 
@@ -56,6 +59,7 @@ func setup(new_type: EnemyType, scene: PackedScene, spawn_position: Vector2) -> 
 	rotation = 0.0
 	scale = Vector2.ONE
 	modulate = Color.WHITE
+	_sprite.texture = type.texture if type.texture != null else _default_texture
 	_sprite.scale = _sprite_base_scale
 	visible = true
 	set_process(true)
@@ -63,6 +67,11 @@ func setup(new_type: EnemyType, scene: PackedScene, spawn_position: Vector2) -> 
 	add_to_group("collision_damage")
 	set_deferred("monitorable", true)
 	hp_bar.reset(type.max_hp)
+	_shield.setup(
+		type.max_hp * type.shield_max_ratio,
+		type.max_hp * type.shield_ratio,
+		type.shield_reflective
+	)
 
 
 ## Возвращает врага в неактивное состояние (вызывается пулом).
@@ -78,6 +87,7 @@ func park() -> void:
 	modulate = Color.WHITE
 	_sprite.scale = _sprite_base_scale
 	hp_bar.hide_bar()
+	_shield.hide_shield()
 
 
 func _process(delta: float) -> void:
@@ -113,12 +123,36 @@ func get_contact_damage() -> float:
 func take_damage(amount: float) -> void:
 	if _dead:
 		return
-	_hp -= amount
+	var remaining := amount
+	if _shield != null and not _shield.is_empty():
+		remaining = _shield.absorb(amount)
+		if remaining <= 0.0:
+			return
+	_hp -= remaining
 	hp_bar.set_health(_hp)
 	hp_bar.show_bar()
 	_flash_hit()
 	if _hp <= 0.0:
 		_die()
+
+
+## Фиолетовый щит: возвращает входящую пулю вражеской пулей обратно.
+func try_reflect_projectile(bullet: Bullet) -> bool:
+	if _dead or type == null or not type.shield_reflective:
+		return false
+	if _shield == null or _shield.is_empty() or _bullet_pool == null:
+		return false
+
+	var direction := -bullet.direction
+	if direction == Vector2.ZERO:
+		direction = Vector2.DOWN
+	var reflected := _bullet_pool.spawn(bullet.global_position, direction)
+	if reflected != null:
+		reflected.damage = maxf(bullet.damage * 2.0, 10.0)
+		reflected.speed = maxf(reflected.speed, 520.0)
+	_shield.flash()
+	bullet.dispose()
+	return true
 
 
 func _resolve_pools() -> void:
@@ -145,6 +179,7 @@ func _die() -> void:
 	remove_from_group("collision_damage")
 	set_deferred("monitorable", false)
 	hp_bar.hide_bar()
+	_shield.hide_shield()
 	GameState.enemy_destroyed.emit({
 		"enemy": self,
 		"type": type,
@@ -190,6 +225,8 @@ func _despawn_out_of_bounds() -> void:
 	remove_from_group("damageable")
 	remove_from_group("collision_damage")
 	set_deferred("monitorable", false)
+	hp_bar.hide_bar()
+	_shield.hide_shield()
 	despawned.emit(self)
 
 

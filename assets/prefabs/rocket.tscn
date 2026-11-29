@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://cpeoycey03xyj" path="res://assets/sprites/rocket/rocket_parts_white.png" id="3_k2vdt"]
 [ext_resource type="Texture2D" uid="uid://bj6fw7bq7voue" path="res://assets/sprites/fx/fire.png" id="4_saxsb"]
 [ext_resource type="Script" uid="uid://c8mcjpr5s1jav" path="res://assets/scripts/components/finger_follower.gd" id="6_4v76y"]
+[ext_resource type="PackedScene" path="res://assets/prefabs/shield.tscn" id="7_shield"]
 
 [sub_resource type="Gradient" id="Gradient_k2vdt"]
 colors = PackedColorArray(1, 0.38431373, 0, 1, 1, 0.8039216, 0.6392157, 1)
@@ -87,3 +88,7 @@ shape = SubResource("CapsuleShape2D_rocket")
 [node name="FingerFollower" type="Node2D" parent="." unique_id=375218279 node_paths=PackedStringArray("target")]
 script = ExtResource("6_4v76y")
 target = NodePath("..")
+
+[node name="Shield" parent="." instance=ExtResource("7_shield")]
+bar_visible = false
+glow_radius = 54.0

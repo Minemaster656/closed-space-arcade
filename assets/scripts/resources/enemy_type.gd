@@ -13,6 +13,16 @@ class_name EnemyType
 @export var display_name: String = "Enemy"
 ## Необязательная сцена. Если не задана — пул использует сцену по умолчанию.
 @export var scene: PackedScene
+## Необязательная текстура. Если задана — заменяет спрайт из сцены.
+@export var texture: Texture2D
+
+@export_group("Shield")
+## Максимальный щит как доля от max_hp. 0 — щита нет.
+@export_range(0.0, 5.0, 0.05) var shield_max_ratio: float = 0.0
+## Стартовый щит как доля от max_hp. Например 0.5 — половина щита.
+@export_range(0.0, 5.0, 0.05) var shield_ratio: float = 0.0
+## Фиолетовый щит отражает снаряды вместо простого поглощения.
+@export var shield_reflective: bool = false
 
 @export_group("Movement")
 ## Базовая скорость сноса вниз. Умножается на speed_multiplier пула астероидов.

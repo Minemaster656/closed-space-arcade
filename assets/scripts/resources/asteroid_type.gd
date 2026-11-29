@@ -21,6 +21,14 @@ class_name AsteroidType
 ## Разбить астероид при столкновении с ракетой без дропа и без XP.
 @export var break_on_rocket_collision: bool = false
 
+@export_group("Shield")
+## Максимальный щит как доля от max_hp. 0 — щита нет.
+@export_range(0.0, 5.0, 0.05) var shield_max_ratio: float = 0.0
+## Стартовый щит как доля от max_hp.
+@export_range(0.0, 5.0, 0.05) var shield_ratio: float = 0.0
+## Фиолетовый щит отражает снаряды вместо простого поглощения.
+@export var shield_reflective: bool = false
+
 @export_group("Visuals")
 ## Набор текстур типа. Вариант выбирается случайно при спавне.
 @export var textures: Array[Texture2D] = []

@@ -8,6 +8,8 @@ signal disposed(who: Area2D)
 @export var speed: float = 380.0
 ## Урон по корпусу ракеты.
 @export var damage: float = 10.0
+## Направление полёта. По умолчанию вниз; отражённые пули летят обратно.
+@export var direction: Vector2 = Vector2.DOWN
 @export_range(0.0, 1.0, 0.01) var despawn_margin: float = 0.25
 
 var _dead: bool = false
@@ -15,6 +17,13 @@ var _dead: bool = false
 
 func reset_state() -> void:
 	_dead = false
+	direction = Vector2.DOWN
+
+
+func set_direction(value: Vector2) -> void:
+	direction = value.normalized()
+	if direction == Vector2.ZERO:
+		direction = Vector2.DOWN
 
 
 func park() -> void:
@@ -28,7 +37,7 @@ func park() -> void:
 func _process(delta: float) -> void:
 	if _dead:
 		return
-	global_position.y += speed * delta
+	global_position += direction * speed * delta
 	_check_out_of_screen()
 
 

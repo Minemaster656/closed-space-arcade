@@ -44,6 +44,10 @@ func _on_area_entered(area: Area2D) -> void:
 	if not area.has_method("take_damage"):
 		return
 
+	# Фиолетовый щит цели отражает снаряд до расчёта урона.
+	if area.has_method("try_reflect_projectile") and area.try_reflect_projectile(self):
+		return
+
 	var hit_event := {
 		"bullet": self,
 		"target": area,
@@ -73,6 +77,11 @@ func _check_out_of_screen() -> void:
 
 	if not bounds.has_point(global_position):
 		_dispose()
+
+
+## Публичный возврат пули в пул (например, при отражении щитом).
+func dispose() -> void:
+	_dispose()
 
 
 func _dispose() -> void:
