@@ -28,8 +28,20 @@ var reflective: bool = false
 
 
 func _ready() -> void:
+	_duplicate_glow_material()
 	_apply_geometry()
 	_apply()
+
+
+## Материал свечения — общий сабресурс сцены, поэтому по умолчанию все щиты
+## делят один ShaderMaterial: смена цвета у одного перекрашивала все, а чужой
+## _apply возвращал общий материал к синему. Делаем копию на каждый экземпляр.
+func _duplicate_glow_material() -> void:
+	if _glow == null:
+		return
+	var material := _glow.material as ShaderMaterial
+	if material != null:
+		_glow.material = material.duplicate() as ShaderMaterial
 
 
 ## Инициализирует щит под конкретную сущность.
@@ -131,8 +143,8 @@ func _apply() -> void:
 	var active := has_shield()
 	visible = active
 	if _bar != null:
-		_bar.visible = bar_visible and active
 		_bar.set_values(maximum, current, reflective)
+		_bar.visible = bar_visible and active
 	if _glow != null:
 		_glow.visible = active
 		var material := _glow.material as ShaderMaterial

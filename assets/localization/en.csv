@@ -79,7 +79,7 @@ card_big_selection_desc,"Rare comet card: +5% chance for 3 cards. Max 4.","Ре�
 card_shield_generator_title,Shield generator,Генератор щита
 card_shield_generator_desc,"+1% shield per enemy killed. Stacks with the upgrade. Max 5.","+1% щита за каждого убитого врага. Складывается с улучшением. Максимум 5."
 card_reflective_shield_title,Reflective shield,Отражающий щит
-card_reflective_shield_desc,"Rare comet card: every 60s the shield reflects projectiles for 5s per stack. Max 6.","Редкая карта кометы: каждые 60с щит отражает снаряды 5с за стак. Максимум 6."
+card_reflective_shield_desc,"Every 60s the shield reflects projectiles for 5s per stack. Max 6.","Каждые 60с щит отражает снаряды 5с за стак. Максимум 6."
 ui_location_title,Choose a location,Выбери локацию
 location_orbit_title,Orbit,Орбита
 location_orbit_desc,"A quiet orbit. Weave between asteroids and collect comets.","Спокойная орбита. Лавируй между астероидами и собирай кометы."
