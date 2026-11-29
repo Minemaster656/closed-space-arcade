@@ -147,17 +147,9 @@ func _finish_hide() -> void:
 func _on_shop_pressed() -> void:
 	if not _root.visible:
 		return
-	_confirm_center.visible = true
-	_confirm_center.modulate.a = 0.0
-	var panel := _confirm_center.get_node("ConfirmPanel") as Control
-	panel.pivot_offset = panel.size * 0.5
-	panel.scale = Vector2(0.9, 0.9)
-
-	_confirm_tween = PauseManager.modal_tween()
-	_confirm_tween.set_parallel(true)
-	_confirm_tween.tween_property(_confirm_center, "modulate:a", 1.0, 0.18)
-	_confirm_tween.tween_property(panel, "scale", Vector2.ONE, 0.28) \
-		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	# Ракета больше не уничтожается при выходе в магазин (забег сохраняется),
+	# поэтому подтверждение не нужно — выходим сразу.
+	shop_requested.emit()
 
 
 func _on_confirm_pressed() -> void:
