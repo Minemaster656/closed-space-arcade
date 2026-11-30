@@ -1,7 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://assets/scripts/ui/challenge_row.gd" id="1_row"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/upgrade_frame_tileable.png" id="2_frame"]
+[ext_resource type="Script" path="res://assets/scripts/ui/juicy_switch.gd" id="3_switch"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_row"]
 bg_color = Color(0.055, 0.065, 0.1, 0.94)
@@ -97,7 +98,8 @@ theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
 theme_override_font_sizes/font_size = 14
 text = ""
 
-[node name="Toggle" type="CheckButton" parent="Margin/HBox"]
-custom_minimum_size = Vector2(64, 48)
+[node name="Toggle" type="Button" parent="Margin/HBox"]
+custom_minimum_size = Vector2(88, 46)
 layout_mode = 2
 size_flags_vertical = 4
+script = ExtResource("3_switch")

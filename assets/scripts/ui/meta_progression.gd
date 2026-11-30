@@ -453,7 +453,14 @@ func _show_toast(text: String) -> void:
     label.add_theme_color_override("font_color", Color(0.12, 0.1, 0.02, 1.0))
     label.add_theme_font_size_override("font_size", 22)
     label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-    panel.add_child(label)
+
+    var margin := MarginContainer.new()
+    margin.add_theme_constant_override("margin_left", 24)
+    margin.add_theme_constant_override("margin_top", 14)
+    margin.add_theme_constant_override("margin_right", 24)
+    margin.add_theme_constant_override("margin_bottom", 14)
+    margin.add_child(label)
+    panel.add_child(margin)
 
     _fx_layer.add_child(panel)
     _toast = panel

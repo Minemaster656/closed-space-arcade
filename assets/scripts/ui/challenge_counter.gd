@@ -32,7 +32,7 @@ func _draw() -> void:
     var text_size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 20)
     draw_string(
         font,
-        center - text_size * 0.5 + Vector2(0.0, text_size.y * 0.35),
+        Vector2(center.x - text_size.x * 0.5, center.y + text_size.y * 0.35),
         text,
         HORIZONTAL_ALIGNMENT_LEFT,
         -1,

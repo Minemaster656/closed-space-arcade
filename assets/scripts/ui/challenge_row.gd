@@ -14,7 +14,7 @@ const INACTIVE_COLOR := Color(0.92, 0.94, 0.98, 1.0)
 @onready var _title_label: Label = $Margin/HBox/Info/Title
 @onready var _desc_label: Label = $Margin/HBox/Info/Desc
 @onready var _bonus_label: Label = $Margin/HBox/Info/Bonus
-@onready var _toggle: CheckButton = $Margin/HBox/Toggle
+@onready var _toggle: JuicySwitch = $Margin/HBox/Toggle
 
 var _def: ChallengeDef
 var _suppress: bool = false
