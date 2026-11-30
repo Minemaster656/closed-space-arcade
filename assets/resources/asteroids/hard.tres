@@ -12,6 +12,7 @@ min_speed = 70.0
 max_speed = 110.0
 max_hp = 60.0
 damage = 50.0
+break_on_rocket_collision = true
 textures = Array[Texture2D]([ExtResource("2_hard")])
 scale_multiplier = 2.6
 collision_radius = 54.0

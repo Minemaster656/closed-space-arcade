@@ -60,11 +60,10 @@ stream_2/stream = ExtResource("22_2n7rd")
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_f3uvs"]
 random_pitch = 1.06
 random_volume_offset_db = 2.0
-streams_count = 4
+streams_count = 3
 stream_0/stream = ExtResource("23_55msj")
 stream_1/stream = ExtResource("24_0bqv2")
 stream_2/stream = ExtResource("25_bm17s")
-stream_3/stream = ExtResource("26_kan13")
 
 [sub_resource type="AudioStreamRandomizer" id="AudioStreamRandomizer_4ri6h"]
 random_pitch = 1.06
@@ -124,6 +123,7 @@ sounds = Dictionary[String, AudioStream]({
 "hit_ice": SubResource("AudioStreamRandomizer_4ri6h"),
 "hit_metal": SubResource("AudioStreamRandomizer_52v0j"),
 "hit_rock": SubResource("AudioStreamRandomizer_7n5qy"),
+"lego_break": ExtResource("26_kan13"),
 "pickup_comet": SubResource("AudioStreamRandomizer_bgflf"),
 "pickup_shard": SubResource("AudioStreamRandomizer_ht884"),
 "shoot": SubResource("AudioStreamRandomizer_0w17c")
