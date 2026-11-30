@@ -105,6 +105,27 @@ func get_location_base_distance() -> float:
 	return _location_base_distance
 
 
+## Прогресс активной волны (0..1): 1.0 — волна закончилась и началась следующая.
+func get_wave_progress() -> float:
+	if not _built:
+		return 0.0
+	var local_distance := distance - _location_base_distance
+	var index := clampi(_current_wave, 0, _waves.size() - 1)
+	var start := _wave_start[index]
+	var end := _wave_end[index]
+	if end <= start:
+		return 1.0
+	return clampf((local_distance - start) / (end - start), 0.0, 1.0)
+
+
+## Прогресс локации (0..1): 1.0 — локация пройдена и ждёт выбора следующей.
+func get_location_progress() -> float:
+	if not _built or _location_length <= 0.0:
+		return 0.0
+	var local_distance := distance - _location_base_distance
+	return clampf(local_distance / _location_length, 0.0, 1.0)
+
+
 func _rebuild_waves() -> void:
 	_waves.clear()
 	_wave_start.clear()

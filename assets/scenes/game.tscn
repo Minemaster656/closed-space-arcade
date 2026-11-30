@@ -59,6 +59,32 @@ scale_max = 0.79999995
 color_ramp = SubResource("GradientTexture1D_stars")
 anim_offset_max = 1.0
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_bg"]
+bg_color = Color(0.02, 0.03, 0.07, 0.65)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.72, 1, 0.25)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wave_fill"]
+bg_color = Color(0.25, 0.62, 1, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_location_fill"]
+bg_color = Color(0.62, 0.35, 1, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
 [node name="Game" type="Node2D" unique_id=1587643132]
 process_mode = 1
 script = ExtResource("11_game")
@@ -155,14 +181,44 @@ text = "SCORE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="WaveProgress" type="ProgressBar" parent="UI"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -110.0
+offset_top = 52.0
+offset_right = 110.0
+offset_bottom = 58.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_progress_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_wave_fill")
+max_value = 1.0
+show_percentage = false
+
+[node name="LocationProgress" type="ProgressBar" parent="UI"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -110.0
+offset_top = 60.0
+offset_right = 110.0
+offset_bottom = 66.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBoxFlat_progress_bg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_location_fill")
+max_value = 1.0
+show_percentage = false
+
 [node name="XPBar" parent="UI" unique_id=1077458012 instance=ExtResource("25_xp_bar")]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -260.0
-offset_top = 54.0
+offset_top = 70.0
 offset_right = 260.0
-offset_bottom = 72.0
+offset_bottom = 88.0
 grow_horizontal = 2
 
 [node name="PlayerHpBar" parent="UI" unique_id=2026112801 instance=ExtResource("35_hp_bar")]
@@ -178,7 +234,7 @@ grow_horizontal = 2
 grow_vertical = 0
 
 [node name="BuffHud" parent="UI" unique_id=181100259 instance=ExtResource("26_buff_hud")]
-offset_top = 72.0
+offset_top = 92.0
 offset_bottom = 572.0
 
 [node name="PauseButton" type="Button" parent="UI" unique_id=1902384761]

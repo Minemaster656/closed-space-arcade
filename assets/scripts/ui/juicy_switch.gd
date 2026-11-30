@@ -18,12 +18,15 @@ var _knob_ratio: float = 0.0
 var _knob_tween: Tween
 var _scale_tween: Tween
 var _bg_off: StyleBoxFlat
-var _bg_on: StyleBoxFlat
+var _bg: StyleBoxFlat
 var _hovered: bool = false
 
 
 func _ready() -> void:
     toggle_mode = true
+    # Переключаем состояние на нажатии, а не на отпускании: твин кружка и цвета
+    # проигрывается, пока палец ещё держит кнопку, без ощущения «залипания».
+    action_mode = BaseButton.ACTION_MODE_BUTTON_PRESS
     flat = true
     text = ""
     focus_mode = Control.FOCUS_NONE
@@ -36,9 +39,8 @@ func _ready() -> void:
     button_up.connect(_on_button_up)
     toggled.connect(_on_toggled)
     _build_styles()
-    _knob_ratio = 1.0 if button_pressed else 0.0
     _update_pivot()
-    queue_redraw()
+    _set_knob_ratio(1.0 if button_pressed else 0.0)
 
 
 func _build_styles() -> void:
@@ -57,15 +59,12 @@ func _build_styles() -> void:
     _bg_off.shadow_size = 4
     _bg_off.shadow_offset = Vector2(0.0, 2.0)
 
-    _bg_on = _bg_off.duplicate() as StyleBoxFlat
-    _bg_on.bg_color = ON_COLOR
-    _bg_on.border_color = ON_BORDER
+    _bg = _bg_off.duplicate() as StyleBoxFlat
 
 
 func _draw() -> void:
-    var bg := _bg_on if button_pressed else _bg_off
-    if bg != null:
-        draw_style_box(bg, Rect2(Vector2.ZERO, size))
+    if _bg != null:
+        draw_style_box(_bg, Rect2(Vector2.ZERO, size))
     var min_x := PADDING + KNOB_RADIUS
     var max_x := size.x - PADDING - KNOB_RADIUS
     var knob_x := lerpf(min_x, max_x, clampf(_knob_ratio, 0.0, 1.0))
@@ -75,6 +74,10 @@ func _draw() -> void:
 
 func _set_knob_ratio(value: float) -> void:
     _knob_ratio = value
+    var ratio := clampf(value, 0.0, 1.0)
+    if _bg != null:
+        _bg.bg_color = OFF_COLOR.lerp(ON_COLOR, ratio)
+        _bg.border_color = OFF_BORDER.lerp(ON_BORDER, ratio)
     queue_redraw()
 
 

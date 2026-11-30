@@ -19,6 +19,8 @@ const META_SCENE: String = "res://assets/scenes/meta_progression.tscn"
 @onready var starfield: GPUParticles2D = $Starfield
 @onready var ambient: CanvasModulate = $CanvasModulate
 @onready var score_label: Label = $UI/ScoreCounter
+@onready var wave_progress: ProgressBar = $UI/WaveProgress
+@onready var location_progress: ProgressBar = $UI/LocationProgress
 @onready var xp_bar: RunXpBar = $UI/XPBar
 @onready var hp_bar: PlayerHpBar = $UI/PlayerHpBar
 @onready var buff_hud: BuffHud = $UI/BuffHud
@@ -147,6 +149,10 @@ func _process(_delta: float) -> void:
         score_label.text = tr("ui_distance") % [dist, meter]
     else:
         score_label.text = tr("ui_distance_progress") % [dist, meter, record]
+
+    # Полоски прогресса до следующей волны и следующей локации.
+    wave_progress.value = asteroid_spawner.get_wave_progress()
+    location_progress.value = asteroid_spawner.get_location_progress()
 
     # Рекорд пишем каждые 10 метров; вместе с ним обновляем снимок забега,
     # чтобы облако/локаль всегда знали актуальную дистанцию.
