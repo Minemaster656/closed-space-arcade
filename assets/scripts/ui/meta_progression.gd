@@ -12,8 +12,12 @@ const START_LOCATION: String = "res://assets/resources/locations/orbit.tres"
 
 ## Префаб одной строки магазина. Можно заменить прямо в инспекторе.
 @export var upgrade_row_scene: PackedScene = preload("res://assets/prefabs/upgrade_row.tscn")
+@export var challenge_row_scene: PackedScene = preload("res://assets/prefabs/challenge_row.tscn")
 const ROW_STAGGER: float = 0.05
 const ROW_TWEEN_DURATION: float = 0.32
+
+const RUN_PANEL_ACTIVE_COLOR: Color = Color(0.32, 0.24, 0.05, 0.95)
+const RUN_PANEL_ACTIVE_BORDER: Color = Color(0.95, 0.78, 0.25, 1.0)
 
 const BAR_READY_COLOR: Color = Color(0.08, 0.22, 0.13, 0.95)
 const BAR_READY_BORDER: Color = Color(0.3, 0.78, 0.45, 1.0)
@@ -32,7 +36,9 @@ const FLIGHT_DURATION: float = 0.52
 @onready var _title: Label = $Pages/MainPage/Center/VBox/Title
 @onready var _record: Label = $Pages/MainPage/Center/VBox/Record
 @onready var _shop_button: Button = $Pages/MainPage/Center/VBox/ShopButton
+@onready var _challenges_button: Button = $Pages/MainPage/Center/VBox/ChallengesButton
 @onready var _run_panel: PanelContainer = $Pages/MainPage/Center/VBox/RunPanel
+@onready var _run_challenges: Label = $Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Header/Info/ChallengesInfo
 @onready var _run_icon: TextureRect = $Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Header/Icon
 @onready var _run_title: Label = $Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Header/Info/Title
 @onready var _run_distance: Label = $Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Header/Info/Distance
@@ -49,6 +55,8 @@ const FLIGHT_DURATION: float = 0.52
 @onready var _free_points_label: Label = $Pages/ShopPage/Margin/VBox/FreePoints/Label
 @onready var _free_points_dot: Control = $Pages/ShopPage/Margin/VBox/FreePoints/Dot
 @onready var _rows: VBoxContainer = $Pages/ShopPage/Margin/VBox/Scroll/Rows
+@onready var _challenge_rows: VBoxContainer = $Pages/ChallengesPage/Margin/VBox/Scroll/Rows
+@onready var _challenges_back_button: Button = $Pages/ChallengesPage/Margin/VBox/TopBar/BackButton
 @onready var _fx_layer: Control = $FxLayer
 
 var _page_tween: Tween
@@ -58,7 +66,12 @@ var _bar_style: StyleBoxFlat
 var _bar_state: int = -1
 var _buy_icon: Texture2D
 var _on_shop: bool = false
+var _on_challenges: bool = false
 var _page_height: float = 0.0
+var _page_width: float = 0.0
+var _run_panel_style: StyleBoxFlat
+var _toast: Control
+var _toast_tween: Tween
 
 
 func _ready() -> void:
@@ -84,10 +97,16 @@ func _ready() -> void:
         _purchase_bar.add_theme_stylebox_override("panel", _bar_style)
     _buy_icon = _buy_button.icon
 
+    _run_panel_style = _run_panel.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+    if _run_panel_style != null:
+        _run_panel.add_theme_stylebox_override("panel", _run_panel_style)
+
     _continue_button.pressed.connect(_on_play_pressed)
     _destroy_button.pressed.connect(_on_destroy_pressed)
     _destroy_confirm.confirmed.connect(_on_destroy_confirmed)
     _shop_button.pressed.connect(_open_shop)
+    _challenges_button.pressed.connect(_on_challenges_pressed)
+    _challenges_back_button.pressed.connect(_close_challenges)
     _reset_button.pressed.connect(_on_reset_pressed)
     _reset_confirm.confirmed.connect(_on_reset_confirmed)
     _back_button.pressed.connect(_close_shop)
@@ -99,9 +118,12 @@ func _ready() -> void:
     GameState.upgrade_point_allocated.connect(_on_point_allocated)
     GameState.upgrade_point_deallocated.connect(_on_point_deallocated)
     GameState.record_distance_changed.connect(_on_record_distance_changed)
+    GameState.challenges_changed.connect(_on_challenges_changed)
+    GameState.upgrades_changed.connect(_refresh_challenges_button)
     get_viewport().size_changed.connect(_on_viewport_resized)
 
     _build_rows()
+    _build_challenge_rows()
     # Rows — прямой ребёнок ScrollContainer. Если он перехватывает ввод,
     # скролл на тач-устройствах (Android) не работает: drag не доходит до
     # ScrollContainer. Делаем контейнер прозрачным для ввода.
@@ -109,6 +131,7 @@ func _ready() -> void:
     _refresh_purchase_bar(false)
     _refresh_free_points(false)
     _refresh_run_panel()
+    _refresh_challenges_button()
     _layout_pages()
     _play_entrance()
 
@@ -134,8 +157,100 @@ func _on_row_allocate_requested(id: StringName) -> void:
         row.notify_allocation_result(success, true)
 
 
+func _build_challenge_rows() -> void:
+    if challenge_row_scene == null:
+        return
+    for id in GameState.CHALLENGE_ORDER:
+        var def := GameState.get_challenge_def(id)
+        if def == null:
+            continue
+        var row := challenge_row_scene.instantiate() as ChallengeRow
+        _challenge_rows.add_child(row)
+        row.setup(def)
+
+
+func _on_challenges_changed() -> void:
+    for child in _challenge_rows.get_children():
+        var row := child as ChallengeRow
+        if row != null:
+            row.refresh()
+    _refresh_run_panel()
+
+
+func _refresh_challenges_button() -> void:
+    var unlocked := GameState.get_upgrade_level(GameState.UPGRADE_CHALLENGES) > 0
+    _challenges_button.disabled = false
+    _challenges_button.modulate = Color.WHITE if unlocked else Color(0.7, 0.72, 0.8, 1.0)
+
+
+func _on_challenges_pressed() -> void:
+    if GameState.get_upgrade_level(GameState.UPGRADE_CHALLENGES) <= 0:
+        _challenges_button.shake()
+        _open_shop()
+        _highlight_upgrade(GameState.UPGRADE_CHALLENGES)
+        return
+    _open_challenges()
+
+
+func _open_challenges() -> void:
+    if _on_challenges:
+        return
+    _layout_pages()
+    _on_challenges = true
+    _animate_challenges(-_page_width, true)
+
+
+func _close_challenges() -> void:
+    if not _on_challenges:
+        return
+    _on_challenges = false
+    _animate_challenges(0.0, false)
+
+
+func _animate_challenges(target_x: float, show_rows: bool) -> void:
+    _kill_page_tween()
+    if show_rows:
+        _stagger_challenge_rows()
+    _page_tween = create_tween()
+    _page_tween.tween_property(_pages, "position:x", target_x, PAGE_DURATION) \
+        .set_trans(Tween.TRANS_QUART).set_ease(Tween.EASE_IN_OUT)
+
+
+func _stagger_challenge_rows() -> void:
+    _kill_row_tweens()
+    for i in _challenge_rows.get_child_count():
+        var row := _challenge_rows.get_child(i) as Control
+        if row == null:
+            continue
+        row.pivot_offset = row.size * 0.5
+        row.modulate.a = 0.0
+        row.scale = Vector2(0.92, 0.92)
+        var tween := create_tween().set_parallel(true)
+        tween.tween_property(row, "modulate:a", 1.0, 0.24).set_delay(i * ROW_STAGGER)
+        tween.tween_property(row, "scale", Vector2.ONE, ROW_TWEEN_DURATION) \
+            .set_delay(i * ROW_STAGGER) \
+            .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+        _row_tweens.append(tween)
+
+
+## Подсвечивает строку улучшения в магазине (вспышка + панч).
+func _highlight_upgrade(id: StringName) -> void:
+    await get_tree().create_timer(PAGE_DURATION + 0.05).timeout
+    if not is_inside_tree():
+        return
+    var row := _find_row(id)
+    if row != null:
+        row.highlight()
+
+
 func _on_row_deallocate_requested(id: StringName) -> void:
     var row := _find_row(id)
+    # Нельзя снять очко с улучшения «Челленджи» во время забега.
+    if id == GameState.UPGRADE_CHALLENGES and not GameState.can_change_challenges():
+        if row != null:
+            row.notify_allocation_result(false, false)
+        _show_toast(tr("meta_challenges_locked_run"))
+        return
     var success := GameState.deallocate_upgrade_point(id)
     if row != null:
         row.notify_allocation_result(success, false)
@@ -298,6 +413,57 @@ func _kill_flying_points() -> void:
             child.queue_free()
 
 
+## Резиновое уведомление в центре нижней части экрана.
+func _show_toast(text: String) -> void:
+    if _toast != null and is_instance_valid(_toast):
+        _toast.queue_free()
+    _toast = null
+    if _toast_tween != null and _toast_tween.is_valid():
+        _toast_tween.kill()
+
+    var panel := PanelContainer.new()
+    var style := StyleBoxFlat.new()
+    style.bg_color = Color(0.95, 0.78, 0.25, 0.97)
+    style.corner_radius_top_left = 14
+    style.corner_radius_top_right = 14
+    style.corner_radius_bottom_right = 14
+    style.corner_radius_bottom_left = 14
+    style.shadow_color = Color(0, 0, 0, 0.35)
+    style.shadow_size = 6
+    panel.add_theme_stylebox_override("panel", style)
+    panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+    var label := Label.new()
+    label.text = text
+    label.add_theme_color_override("font_color", Color(0.12, 0.1, 0.02, 1.0))
+    label.add_theme_font_size_override("font_size", 22)
+    label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    panel.add_child(label)
+
+    _fx_layer.add_child(panel)
+    _toast = panel
+    await get_tree().process_frame
+    if not is_instance_valid(panel):
+        return
+    var viewport_size := get_viewport_rect().size
+    panel.reset_size()
+    panel.position = Vector2(
+        (viewport_size.x - panel.size.x) * 0.5,
+        viewport_size.y - panel.size.y - 120.0
+    )
+    panel.pivot_offset = panel.size * 0.5
+    panel.scale = Vector2(0.6, 0.6)
+    panel.modulate.a = 0.0
+    _toast_tween = create_tween()
+    _toast_tween.set_parallel(true)
+    _toast_tween.tween_property(panel, "scale", Vector2.ONE, 0.45) \
+        .set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+    _toast_tween.tween_property(panel, "modulate:a", 1.0, 0.18)
+    _toast_tween.chain().tween_interval(1.6)
+    _toast_tween.chain().tween_property(panel, "modulate:a", 0.0, 0.3)
+    _toast_tween.chain().tween_callback(panel.queue_free)
+
+
 func _on_record_distance_changed(_value: float) -> void:
     _update_record()
 
@@ -377,9 +543,16 @@ func _play_entrance() -> void:
 func _layout_pages() -> void:
     var viewport_size := get_viewport_rect().size
     _page_height = viewport_size.y
+    _page_width = viewport_size.x
     _main_page.position = Vector2.ZERO
     _shop_page.position = Vector2(0.0, _page_height)
-    _pages.position = Vector2(0.0, -_page_height if _on_shop else 0.0)
+    var challenges_page := _pages.get_node_or_null("ChallengesPage") as Control
+    if challenges_page != null:
+        challenges_page.position = Vector2(_page_width, 0.0)
+    _pages.position = Vector2(
+        -_page_width if _on_challenges else 0.0,
+        -_page_height if _on_shop else 0.0
+    )
 
 
 func _on_viewport_resized() -> void:
@@ -402,6 +575,11 @@ func _kill_row_tweens() -> void:
     _row_tweens.clear()
 
     for child in _rows.get_children():
+        var row := child as Control
+        if row != null:
+            row.scale = Vector2.ONE
+            row.modulate.a = 1.0
+    for child in _challenge_rows.get_children():
         var row := child as Control
         if row != null:
             row.scale = Vector2.ONE
@@ -442,6 +620,18 @@ func _refresh_run_panel() -> void:
         _run_icon.texture = _location_icon_for({})
 
     _run_icon.visible = _run_icon.texture != null
+
+    var challenge_count := GameState.get_active_challenge_count()
+    _run_challenges.visible = challenge_count > 0
+    if challenge_count > 0:
+        _run_challenges.text = tr("meta_challenges_active") % challenge_count
+    if _run_panel_style != null:
+        if challenge_count > 0:
+            _run_panel_style.bg_color = RUN_PANEL_ACTIVE_COLOR
+            _run_panel_style.border_color = RUN_PANEL_ACTIVE_BORDER
+        else:
+            _run_panel_style.bg_color = Color(0.06, 0.16, 0.11, 0.95)
+            _run_panel_style.border_color = Color(0.3, 0.78, 0.45, 1.0)
 
 
 ## Иконка локации из снимка забега (по resource_path), иначе стартовая орбита.

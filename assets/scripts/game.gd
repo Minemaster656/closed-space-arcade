@@ -81,6 +81,7 @@ func _setup_run() -> void:
     run_context.name = "RunContext"
     add_child(run_context)
     run_context.setup(rocket, self, asteroid_spawner, comet_spawner, card_pool)
+    ChallengeSystem.start_run(run_context)
     xp_bar.setup(run_context.progression)
     buff_hud.setup(run_context.buffs)
     comet_spawner.run_context = run_context
@@ -204,6 +205,7 @@ func _on_rocket_died() -> void:
         return
     PauseManager.abort()
     PlatformIntegration.gameplay_stopped()
+    ChallengeSystem.end_run()
     if run_flow != null:
         run_flow.on_run_dead()
     pause_button.disabled = true
@@ -224,6 +226,7 @@ func _on_exit_to_shop_requested() -> void:
     _leaving = true
     PlatformIntegration.gameplay_stopped()
     PauseManager.abort()
+    ChallengeSystem.end_run()
     GameState.submit_distance(_distance)
     GameState.set_run_snapshot(_capture_run(), true)
     # Магазин — явный момент: облако обновляем сразу и показываем рекламу.
@@ -304,6 +307,7 @@ func _restore_run(snapshot: Dictionary) -> void:
 
 
 func _exit_tree() -> void:
+    ChallengeSystem.end_run()
     PlatformIntegration.gameplay_stopped()
     PauseManager.reset()
 

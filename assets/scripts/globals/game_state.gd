@@ -5,6 +5,7 @@ signal record_distance_changed(value: float)
 signal record_metal_changed(value: int)
 signal upgrades_changed
 signal free_points_changed(value: int)
+signal challenges_changed
 signal upgrade_point_allocated(id: StringName)
 signal upgrade_point_deallocated(id: StringName)
 signal loaded
@@ -29,12 +30,13 @@ const SAVE_PATH := "user://save.cfg"
 const SAVE_SECTION := "records"
 const UPGRADES_SECTION := "upgrades"
 const UNLOCKS_SECTION := "unlocks"
+const CHALLENGES_SECTION := "challenges"
 const SETTINGS_SECTION := "settings"
 
 ## Один ключ на весь прогресс. На вебе он читается и пишется только через
 ## Bridge.storage, чтобы Яндекс/Playgama могли хранить сохранение в облаке.
 const STORAGE_KEY := "closed_space_arcade_save"
-const SAVE_VERSION := 3
+const SAVE_VERSION := 4
 
 ## Минимальный интервал между выгрузками сохранения в облако (Bridge.storage).
 ## Частые локальные сохранения (металл, рекорд каждые 10 м) не спамят облако:
@@ -58,6 +60,7 @@ const UPGRADE_MAX_HEALTH: StringName = &"max_health"
 const UPGRADE_REGENERATION: StringName = &"regeneration"
 const UPGRADE_SHIELD_GENERATOR: StringName = &"shield_generator"
 const UPGRADE_BIG_SELECTION: StringName = &"big_selection"
+const UPGRADE_CHALLENGES: StringName = &"challenges"
 
 const UPGRADE_ORDER: Array[StringName] = [
     UPGRADE_DAMAGE,
@@ -69,6 +72,7 @@ const UPGRADE_ORDER: Array[StringName] = [
     UPGRADE_REGENERATION,
     UPGRADE_SHIELD_GENERATOR,
     UPGRADE_BIG_SELECTION,
+    UPGRADE_CHALLENGES,
 ]
 
 const UPGRADE_DEFS: Dictionary = {
@@ -81,6 +85,24 @@ const UPGRADE_DEFS: Dictionary = {
     UPGRADE_REGENERATION: preload("res://assets/resources/upgrades/regeneration.tres"),
     UPGRADE_SHIELD_GENERATOR: preload("res://assets/resources/upgrades/shield_generator.tres"),
     UPGRADE_BIG_SELECTION: preload("res://assets/resources/upgrades/big_selection.tres"),
+    UPGRADE_CHALLENGES: preload("res://assets/resources/upgrades/challenges.tres"),
+}
+
+## Список челленджей в порядке отображения. Логика — в ChallengeHandler.
+const CHALLENGE_LOW_HP: StringName = &"low_hp"
+const CHALLENGE_LOW_DAMAGE: StringName = &"low_damage"
+const CHALLENGE_MORE_ENEMIES: StringName = &"more_enemies"
+
+const CHALLENGE_ORDER: Array[StringName] = [
+    CHALLENGE_LOW_HP,
+    CHALLENGE_LOW_DAMAGE,
+    CHALLENGE_MORE_ENEMIES,
+]
+
+const CHALLENGE_DEFS: Dictionary = {
+    CHALLENGE_LOW_HP: preload("res://assets/resources/challenges/low_hp.tres"),
+    CHALLENGE_LOW_DAMAGE: preload("res://assets/resources/challenges/low_damage.tres"),
+    CHALLENGE_MORE_ENEMIES: preload("res://assets/resources/challenges/more_enemies.tres"),
 }
 
 var metal: int = 0
@@ -90,8 +112,14 @@ var upgrade_levels: Dictionary = {}
 ## Купленные, но ещё не распределённые очки улучшений.
 var upgrade_points: int = 0
 var unlocked_cards: Dictionary = {}
+## Включённые челленджи. Сохраняются, но менять их можно только вне забега.
+var active_challenges: Array[StringName] = []
 var music_muted: bool = false
 var sfx_muted: bool = false
+
+## Множитель металла от активных челленджей. Не сохраняется: выставляется
+## ChallengeSystem на время забега и сбрасывается в 1.0 при выходе.
+var run_metal_multiplier: float = 1.0
 
 ## Снимок текущего забега (дистанция, ракета, враги, карточки и т.д.).
 ## Пустой словарь — забега нет. Сохраняется вместе с прогрессом и позволяет
@@ -185,6 +213,8 @@ func reset_save() -> void:
     upgrade_levels.clear()
     upgrade_points = 0
     unlocked_cards.clear()
+    active_challenges.clear()
+    run_metal_multiplier = 1.0
     run_snapshot.clear()
     music_muted = keep_music_muted
     sfx_muted = keep_sfx_muted
@@ -194,6 +224,7 @@ func reset_save() -> void:
     record_metal_changed.emit(record_metal)
     free_points_changed.emit(upgrade_points)
     upgrades_changed.emit()
+    challenges_changed.emit()
 
     if _web_storage:
         Bridge.storage.delete(STORAGE_KEY, _on_web_storage_deleted)
@@ -307,6 +338,9 @@ func allocate_upgrade_point(id: StringName) -> bool:
 
 
 func deallocate_upgrade_point(id: StringName) -> bool:
+    # Нельзя снять очко с улучшения «Челленджи», пока забег активен.
+    if id == UPGRADE_CHALLENGES and not run_snapshot.is_empty():
+        return false
     var level := get_upgrade_level(id)
     if level <= 0:
         return false
@@ -336,6 +370,41 @@ func unlock_card(id: StringName) -> void:
     save()
 
 
+func get_challenge_def(id: StringName) -> ChallengeDef:
+    return CHALLENGE_DEFS.get(id) as ChallengeDef
+
+
+func is_challenge_active(id: StringName) -> bool:
+    return active_challenges.has(id)
+
+
+func get_active_challenge_count() -> int:
+    return active_challenges.size()
+
+
+## Смена челленджей запрещена, пока забег не уничтожен (есть снимок).
+func can_change_challenges() -> bool:
+    return run_snapshot.is_empty()
+
+
+func toggle_challenge(id: StringName, enabled: bool) -> bool:
+    if not can_change_challenges():
+        return false
+    if get_challenge_def(id) == null:
+        return false
+    if enabled:
+        if active_challenges.has(id):
+            return true
+        active_challenges.append(id)
+    else:
+        if not active_challenges.has(id):
+            return true
+        active_challenges.erase(id)
+    challenges_changed.emit()
+    save()
+    return true
+
+
 func get_damage_bonus() -> float:
     return float(get_upgrade_level(UPGRADE_DAMAGE))
 
@@ -353,7 +422,7 @@ func get_bullet_pierce() -> int:
 
 
 func get_metal_multiplier() -> float:
-    return 1.0 + 0.25 * float(get_upgrade_level(UPGRADE_MORE_METAL))
+    return (1.0 + 0.25 * float(get_upgrade_level(UPGRADE_MORE_METAL))) * run_metal_multiplier
 
 
 ## Множитель максимального здоровья от мета-апгрейда (складывается: +25% за уровень).
@@ -478,6 +547,7 @@ func _build_save_data(include_run: bool = true) -> Dictionary:
         "upgrade_levels": upgrades,
         "upgrade_points": upgrade_points,
         "unlocked_cards": unlocks,
+        "active_challenges": _active_challenge_strings(),
         "music_muted": music_muted,
         "sfx_muted": sfx_muted,
     }
@@ -519,6 +589,15 @@ func _apply_save_data(data: Dictionary) -> void:
         for key in unlocks:
             if bool(unlocks[key]):
                 unlocked_cards[StringName(key)] = true
+
+    active_challenges.clear()
+    var challenges: Variant = data.get("active_challenges", [])
+    if typeof(challenges) == TYPE_ARRAY:
+        for key in challenges:
+            var cid := StringName(String(key))
+            if get_challenge_def(cid) != null and not active_challenges.has(cid):
+                active_challenges.append(cid)
+    challenges_changed.emit()
 
     metal_changed.emit(metal)
     record_distance_changed.emit(record_distance)
@@ -586,6 +665,13 @@ func _load_local_save() -> void:
                     unlocks[String(key)] = true
         data["unlocked_cards"] = unlocks
 
+        var challenges: Array = []
+        if cfg.has_section(CHALLENGES_SECTION):
+            for key in cfg.get_section_keys(CHALLENGES_SECTION):
+                if bool(cfg.get_value(CHALLENGES_SECTION, key, false)):
+                    challenges.append(key)
+        data["active_challenges"] = challenges
+
         var run := _load_local_run()
         if not run.is_empty():
             data["run"] = run
@@ -642,6 +728,11 @@ func _save_local_save(data: Dictionary) -> void:
             if bool(unlocks[key]):
                 cfg.set_value(UNLOCKS_SECTION, String(key), true)
 
+    var challenges: Variant = data.get("active_challenges", [])
+    if typeof(challenges) == TYPE_ARRAY:
+        for key in challenges:
+            cfg.set_value(CHALLENGES_SECTION, String(key), true)
+
     var run: Variant = data.get("run", {})
     cfg.set_value(SAVE_SECTION, "run_json", JSON.stringify(run if typeof(run) == TYPE_DICTIONARY else {}))
     cfg.save(SAVE_PATH)
@@ -659,3 +750,10 @@ func _on_web_storage_deleted(_success: bool) -> void:
 func _save_after_reset() -> void:
     if _loaded:
         save()
+
+
+func _active_challenge_strings() -> Array:
+    var result: Array = []
+    for id in active_challenges:
+        result.append(String(id))
+    return result

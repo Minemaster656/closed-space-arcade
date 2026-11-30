@@ -152,6 +152,13 @@ theme_override_font_sizes/font_size = 30
 text = "meta_shop_button"
 script = ExtResource("2_juicy")
 
+[node name="ChallengesButton" type="Button" parent="Pages/MainPage/Center/VBox" unique_id=1582579349]
+custom_minimum_size = Vector2(320, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 30
+text = "meta_challenges_button"
+script = ExtResource("2_juicy")
+
 [node name="RunPanel" type="PanelContainer" parent="Pages/MainPage/Center/VBox" unique_id=1289127010]
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
@@ -196,6 +203,13 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.73, 0.8, 0.9, 1)
 theme_override_font_sizes/font_size = 18
+text = ""
+horizontal_alignment = 1
+
+[node name="ChallengesInfo" type="Label" parent="Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Header/Info"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
+theme_override_font_sizes/font_size = 16
 text = ""
 horizontal_alignment = 1
 
@@ -340,6 +354,59 @@ size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
 [node name="Rows" type="VBoxContainer" parent="Pages/ShopPage/Margin/VBox/Scroll" unique_id=292057367]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="ChallengesPage" type="Control" parent="Pages" unique_id=596414066]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="Pages/ChallengesPage" unique_id=2065867040]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="Pages/ChallengesPage/Margin" unique_id=318587012]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TopBar" type="HBoxContainer" parent="Pages/ChallengesPage/Margin/VBox" unique_id=1879830720]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BackButton" type="Button" parent="Pages/ChallengesPage/Margin/VBox/TopBar" unique_id=41838587]
+custom_minimum_size = Vector2(136, 56)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 22
+text = "meta_back"
+script = ExtResource("2_juicy")
+
+[node name="Title" type="Label" parent="Pages/ChallengesPage/Margin/VBox/TopBar" unique_id=1929824470]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 28
+text = "meta_challenges_title"
+horizontal_alignment = 1
+
+[node name="Scroll" type="ScrollContainer" parent="Pages/ChallengesPage/Margin/VBox" unique_id=701450756]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Pages/ChallengesPage/Margin/VBox/Scroll" unique_id=292057368]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10

@@ -17,6 +17,11 @@ var progression: RunProgression
 var card_counts: Dictionary = {}
 var _active_behavior_ids: Dictionary = {}
 
+## Модификаторы от активных челленджей. Ключи: hp_multiplier, damage_multiplier,
+## enemy_spawn_multiplier, metal_multiplier и т.д. Системы читают их через
+## get_modifier() и не знают о челленджах.
+var modifiers: Dictionary = {}
+
 ## Процент щита, который даёт один уровень «генератора щита» за убитого врага.
 ## Уровень = мета-апгрейд (макс. 3 в магазине) + стаки карточки (макс. 5 в забеге).
 const SHIELD_PER_KILL_PER_LEVEL: float = 1.0
@@ -176,6 +181,33 @@ func _find_card(id: StringName) -> CardDef:
 
 func get_stat(stat: StringName, fallback: float = 0.0) -> float:
 	return stats.get_value(stat, fallback)
+
+
+## Множитель модификатора (1.0, если не задан). Удобно для систем забега.
+func get_modifier(key: StringName, fallback: float = 1.0) -> float:
+	return float(modifiers.get(key, fallback))
+
+
+## Умножает модификатор на factor. Вызывается хендлерами челленджей.
+func multiply_modifier(key: StringName, factor: float) -> void:
+	modifiers[key] = get_modifier(key, 1.0) * factor
+
+
+## Применяет модификаторы челленджей к ракете и стат-листу. Вызывается
+## ChallengeSystem после старта всех хендлеров.
+func apply_challenge_modifiers() -> void:
+	if rocket == null:
+		return
+	var hp_mult := get_modifier(&"hp_multiplier", 1.0)
+	if not is_equal_approx(hp_mult, 1.0):
+		rocket.set_max_hp(rocket.max_hp * hp_mult)
+	var dmg_mult := get_modifier(&"damage_multiplier", 1.0)
+	if not is_equal_approx(dmg_mult, 1.0):
+		rocket.damage *= dmg_mult
+	stats.set_base(&"damage", rocket.damage)
+	stats.set_base(&"hp", rocket.max_hp)
+	stats.recalculate()
+	_apply_stats()
 
 
 ## Удобный вход для карточек/поведений, которым нужно наложить бафф.

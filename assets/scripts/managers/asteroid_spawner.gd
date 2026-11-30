@@ -200,7 +200,24 @@ func _spawn_definition(definition: Resource) -> void:
 	var spawn_x := randf_range(rect.position.x + horizontal_padding, rect.end.x - horizontal_padding)
 	var spawn_y := rect.position.y - spawn_margin
 	var dir := Vector2.DOWN.rotated(randf_range(-horizontal_spread, horizontal_spread))
+
+	# Челлендж «врагов вдвое больше»: спавним дополнительные копии врага.
+	if definition is EnemyType:
+		var count := _enemy_spawn_count()
+		for i in count:
+			SpawnUtil.spawn(definition, Vector2(spawn_x, spawn_y), dir, 0.0)
+		return
+
 	SpawnUtil.spawn(definition, Vector2(spawn_x, spawn_y), dir, 0.0)
+
+
+## Сколько врагов спавнить за один тик с учётом модификатора челленджей.
+func _enemy_spawn_count() -> int:
+	var mult := ChallengeSystem.get_enemy_spawn_multiplier()
+	var count := int(floor(mult))
+	if randf() < mult - float(count):
+		count += 1
+	return maxi(count, 1)
 
 
 func _pick_entry(entries: Array[SpawnEntry]) -> SpawnEntry:
