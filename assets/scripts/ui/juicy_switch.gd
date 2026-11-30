@@ -15,7 +15,9 @@ const ON_BORDER := Color(0.42, 0.95, 0.58, 1.0)
 const KNOB_COLOR := Color(1.0, 1.0, 1.0, 1.0)
 
 var _knob_ratio: float = 0.0
+var _knob_punch: float = 0.0
 var _knob_tween: Tween
+var _punch_tween: Tween
 var _scale_tween: Tween
 var _bg_off: StyleBoxFlat
 var _bg: StyleBoxFlat
@@ -68,8 +70,14 @@ func _draw() -> void:
     var min_x := PADDING + KNOB_RADIUS
     var max_x := size.x - PADDING - KNOB_RADIUS
     var knob_x := lerpf(min_x, max_x, clampf(_knob_ratio, 0.0, 1.0))
-    draw_circle(Vector2(knob_x, size.y * 0.5), KNOB_RADIUS + 1.0, Color(0.0, 0.0, 0.0, 0.18))
-    draw_circle(Vector2(knob_x, size.y * 0.5), KNOB_RADIUS, KNOB_COLOR)
+    var punch := 1.0 + 0.35 * clampf(_knob_punch, 0.0, 1.0)
+    draw_circle(Vector2(knob_x, size.y * 0.5), (KNOB_RADIUS + 1.0) * punch, Color(0.0, 0.0, 0.0, 0.18))
+    draw_circle(Vector2(knob_x, size.y * 0.5), KNOB_RADIUS * punch, KNOB_COLOR)
+
+
+func _set_knob_punch(value: float) -> void:
+    _knob_punch = value
+    queue_redraw()
 
 
 func _set_knob_ratio(value: float) -> void:
@@ -85,9 +93,19 @@ func _on_toggled(value: bool) -> void:
     if _knob_tween != null and _knob_tween.is_valid():
         _knob_tween.kill()
     _knob_tween = create_tween()
-    _knob_tween.tween_method(_set_knob_ratio, _knob_ratio, 1.0 if value else 0.0, 0.2) \
+    _knob_tween.tween_method(_set_knob_ratio, _knob_ratio, 1.0 if value else 0.0, 0.26) \
         .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+    _animate_punch()
     _animate_scale(1.08, 0.08)
+
+
+func _animate_punch() -> void:
+    if _punch_tween != null and _punch_tween.is_valid():
+        _punch_tween.kill()
+    _set_knob_punch(1.0)
+    _punch_tween = create_tween()
+    _punch_tween.tween_method(_set_knob_punch, 1.0, 0.0, 0.3) \
+        .set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 
 
 func _on_mouse_entered() -> void:
