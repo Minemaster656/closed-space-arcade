@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="AsteroidType" format=3 uid="uid://rcycs11yk441"]
+
+[ext_resource type="Script" uid="uid://fpfwvm4d1oyk" path="res://assets/scripts/resources/asteroid_type.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://csnb1jiu0gmnf" path="res://assets/sprites/asteroids/hard_rock.png" id="2_hard"]
+[ext_resource type="Resource" uid="uid://db4mlj1dmon0" path="res://assets/resources/asteroids/large.tres" id="3_large"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"hard"
+display_name = "Hard Rock"
+min_speed = 70.0
+max_speed = 110.0
+max_hp = 60.0
+damage = 50.0
+textures = Array[Texture2D]([ExtResource("2_hard")])
+scale_multiplier = 2.6
+collision_radius = 54.0
+child_type = ExtResource("3_large")
+child_min = 2
+child_max = 3
+metal_value = 0
+xp_value = 10

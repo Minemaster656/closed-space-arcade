@@ -26,6 +26,9 @@ var pool_scene: PackedScene
 @onready var _shield: Shield = $Shield
 
 var _hp: float = 1.0
+var _max_hp: float = 1.0
+var _hp_multiplier: float = 1.0
+var _damage_multiplier: float = 1.0
 var _shoot_timer: float = 0.0
 var _dead: bool = false
 var _pool: AsteroidPool
@@ -45,13 +48,22 @@ func _ready() -> void:
 
 ## Готовит врага к выдаче из пула: применяет характеристики типа и ставит
 ## в указанную точку.
-func setup(new_type: EnemyType, scene: PackedScene, spawn_position: Vector2) -> void:
+func setup(
+	new_type: EnemyType,
+	scene: PackedScene,
+	spawn_position: Vector2,
+	hp_multiplier: float = 1.0,
+	damage_multiplier: float = 1.0
+) -> void:
 	_resolve_pools()
 	_kill_tweens()
 
 	type = new_type
 	pool_scene = scene
-	_hp = type.max_hp
+	_hp_multiplier = maxf(0.0, hp_multiplier)
+	_damage_multiplier = maxf(0.0, damage_multiplier)
+	_max_hp = type.max_hp * _hp_multiplier
+	_hp = _max_hp
 	_shoot_timer = type.shoot_interval
 	_dead = false
 	_bounds_timer = randf_range(0.0, 0.2)
@@ -66,10 +78,10 @@ func setup(new_type: EnemyType, scene: PackedScene, spawn_position: Vector2) -> 
 	add_to_group("damageable")
 	add_to_group("collision_damage")
 	set_deferred("monitorable", true)
-	hp_bar.reset(type.max_hp)
+	hp_bar.reset(_max_hp, _hp)
 	_shield.setup(
-		type.max_hp * type.shield_max_ratio,
-		type.max_hp * type.shield_ratio,
+		_max_hp * type.shield_max_ratio,
+		_max_hp * type.shield_ratio,
 		type.shield_reflective
 	)
 
@@ -117,7 +129,9 @@ func is_dead() -> bool:
 
 
 func get_contact_damage() -> float:
-	return type.contact_damage if type != null else 0.0
+	if type == null:
+		return 0.0
+	return type.contact_damage * _damage_multiplier
 
 
 func take_damage(amount: float) -> void:
@@ -168,7 +182,9 @@ func _resolve_pools() -> void:
 func _shoot() -> void:
 	if _bullet_pool == null or _dead or type == null:
 		return
-	_bullet_pool.spawn(global_position + Vector2(0.0, type.bullet_offset))
+	var bullet := _bullet_pool.spawn(global_position + Vector2(0.0, type.bullet_offset))
+	if bullet != null:
+		bullet.damage *= _damage_multiplier
 
 
 func _die() -> void:

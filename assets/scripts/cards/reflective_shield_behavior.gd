@@ -20,29 +20,35 @@ var _cycle_left: float = CYCLE_SECONDS
 
 
 func _on_equip() -> void:
-	set_process(true)
+    set_process(true)
 
 
 func _process(delta: float) -> void:
-	var ctx := context as RunContext
-	if ctx == null:
-		return
-	var rocket := ctx.rocket as Rocket
-	if rocket == null or rocket.is_dead():
-		return
+    var ctx_ref = context
+    if not is_instance_valid(ctx_ref):
+        return
+    var ctx := ctx_ref as RunContext
+    if ctx == null:
+        return
+    var rocket_ref = ctx.rocket
+    if not is_instance_valid(rocket_ref):
+        return
+    var rocket := rocket_ref as Rocket
+    if rocket == null or rocket.is_dead():
+        return
 
-	_cycle_left -= delta
-	if _cycle_left <= 0.0:
-		_cycle_left = CYCLE_SECONDS
-		_activate(ctx)
+    _cycle_left -= delta
+    if _cycle_left <= 0.0:
+        _cycle_left = CYCLE_SECONDS
+        _activate(ctx)
 
 
 func _activate(ctx: RunContext) -> void:
-	if buff_def == null:
-		return
-	var stacks: int = maxi(1, ctx.get_card_count(CARD_ID))
-	# Дублируем деф, чтобы выставить длительность под число стаков и не менять
-	# общий ресурс: кольцо таймера в колонке баффов считает долю от def.duration.
-	var def := buff_def.duplicate() as BuffDef
-	def.duration = SECONDS_PER_STACK * float(stacks)
-	ctx.apply_buff(def)
+    if buff_def == null:
+        return
+    var stacks: int = maxi(1, ctx.get_card_count(CARD_ID))
+    # Дублируем деф, чтобы выставить длительность под число стаков и не менять
+    # общий ресурс: кольцо таймера в колонке баффов считает долю от def.duration.
+    var def := buff_def.duplicate() as BuffDef
+    def.duration = SECONDS_PER_STACK * float(stacks)
+    ctx.apply_buff(def)

@@ -32,6 +32,8 @@ var _direction: Vector2 = Vector2.DOWN
 var _speed: float = 100.0
 var _hp: float = 1.0
 var _max_hp: float = 1.0
+var _hp_multiplier: float = 1.0
+var _damage_multiplier: float = 1.0
 var _spin: float = 0.0
 var _sprite_base_scale: Vector2 = Vector2.ONE
 var _player: Node2D
@@ -49,7 +51,9 @@ func setup(
     scene: PackedScene,
     spawn_position: Vector2,
     spawn_direction: Vector2,
-    spawn_speed: float
+    spawn_speed: float,
+    hp_multiplier: float = 1.0,
+    damage_multiplier: float = 1.0
 ) -> void:
     _kill_tweens()
 
@@ -60,8 +64,10 @@ func setup(
     if _direction == Vector2.ZERO:
         _direction = Vector2.DOWN
     _speed = spawn_speed
-    _hp = type.max_hp
-    _max_hp = type.max_hp
+    _hp_multiplier = maxf(0.0, hp_multiplier)
+    _damage_multiplier = maxf(0.0, damage_multiplier)
+    _max_hp = type.max_hp * _hp_multiplier
+    _hp = _max_hp
     _dead = false
     _magnetized = false
     _bounds_timer = randf_range(0.0, BOUNDS_CHECK_INTERVAL)
@@ -205,7 +211,9 @@ func is_harmful() -> bool:
 
 
 func get_contact_damage() -> float:
-    return type.damage if type != null else 0.0
+    if type == null:
+        return 0.0
+    return type.damage * _damage_multiplier
 
 
 func is_collectible() -> bool:
@@ -316,7 +324,7 @@ func _spawn_shatter_children(event: Dictionary = {}) -> void:
         var offset := Vector2.from_angle(angle) * type.collision_radius * 0.5
         var child_direction := (_direction + Vector2.from_angle(angle) * 0.8).normalized()
         var child_speed := randf_range(ctype.min_speed, ctype.max_speed)
-        pool.spawn(ctype, global_position + offset, child_direction, child_speed)
+        pool.spawn(ctype, global_position + offset, child_direction, child_speed, _hp_multiplier, _damage_multiplier)
 
 
 func _update_magnet(delta: float) -> void:

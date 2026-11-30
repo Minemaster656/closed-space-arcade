@@ -205,10 +205,40 @@ func _spawn_definition(definition: Resource) -> void:
 	if definition is EnemyType:
 		var count := _enemy_spawn_count()
 		for i in count:
-			SpawnUtil.spawn(definition, Vector2(spawn_x, spawn_y), dir, 0.0)
+			SpawnUtil.spawn(
+				definition,
+				Vector2(spawn_x, spawn_y),
+				dir,
+				0.0,
+				_current_hp_multiplier(),
+				_current_damage_multiplier()
+			)
 		return
 
-	SpawnUtil.spawn(definition, Vector2(spawn_x, spawn_y), dir, 0.0)
+	SpawnUtil.spawn(
+		definition,
+		Vector2(spawn_x, spawn_y),
+		dir,
+		0.0,
+		_current_hp_multiplier(),
+		_current_damage_multiplier()
+	)
+
+
+## Множитель здоровья активной волны, перемноженный с множителем локации.
+func _current_hp_multiplier() -> float:
+	var loc_mult := location.hp_multiplier if location != null else 1.0
+	var wave := _current_wave_def()
+	var wave_mult := wave.hp_multiplier if wave != null else 1.0
+	return maxf(0.0, loc_mult) * maxf(0.0, wave_mult)
+
+
+## Множитель урона активной волны, перемноженный с множителем локации.
+func _current_damage_multiplier() -> float:
+	var loc_mult := location.damage_multiplier if location != null else 1.0
+	var wave := _current_wave_def()
+	var wave_mult := wave.damage_multiplier if wave != null else 1.0
+	return maxf(0.0, loc_mult) * maxf(0.0, wave_mult)
 
 
 ## Сколько врагов спавнить за один тик с учётом модификатора челленджей.

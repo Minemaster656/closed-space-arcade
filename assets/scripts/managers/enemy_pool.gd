@@ -27,7 +27,12 @@ func active_count() -> int:
 
 
 ## Достаёт врага из пула и ставит его в указанную точку.
-func spawn(type: EnemyType, spawn_position: Vector2) -> ShooterEnemy:
+func spawn(
+	type: EnemyType,
+	spawn_position: Vector2,
+	hp_multiplier: float = 1.0,
+	damage_multiplier: float = 1.0
+) -> ShooterEnemy:
 	if type == null:
 		return null
 
@@ -46,7 +51,7 @@ func spawn(type: EnemyType, spawn_position: Vector2) -> ShooterEnemy:
 		return null
 
 	_active.append(enemy)
-	enemy.setup(type, scene, spawn_position)
+	enemy.setup(type, scene, spawn_position, hp_multiplier, damage_multiplier)
 	return enemy
 
 
@@ -95,6 +100,8 @@ func capture() -> Array:
 			"type": enemy.type.resource_path,
 			"x": enemy.global_position.x,
 			"y": enemy.global_position.y,
+			"hp_mult": enemy._hp_multiplier,
+			"dmg_mult": enemy._damage_multiplier,
 		})
 	return out
 
@@ -108,4 +115,9 @@ func restore(list: Array) -> void:
 		if type == null:
 			continue
 		var pos := Vector2(float(item.get("x", 0.0)), float(item.get("y", 0.0)))
-		spawn(type, pos)
+		spawn(
+			type,
+			pos,
+			float(item.get("hp_mult", 1.0)),
+			float(item.get("dmg_mult", 1.0))
+		)

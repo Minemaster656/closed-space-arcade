@@ -17,3 +17,11 @@ class_name WaveDef
 @export_group("Ongoing")
 ## Постоянный взвешенный спавн на протяжении волны.
 @export var entries: Array[SpawnEntry] = []
+
+@export_group("Multipliers")
+## Множитель здоровья врагов и астероидов волны. Перемножается с множителем
+## локации.
+@export var hp_multiplier: float = 1.0
+## Множитель урона врагов и астероидов волны. Перемножается с множителем
+## локации.
+@export var damage_multiplier: float = 1.0

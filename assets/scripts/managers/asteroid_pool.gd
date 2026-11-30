@@ -29,7 +29,9 @@ func spawn(
 	type: AsteroidType,
 	spawn_position: Vector2,
 	direction: Vector2,
-	speed: float
+	speed: float,
+	hp_multiplier: float = 1.0,
+	damage_multiplier: float = 1.0
 ) -> Asteroid:
 	if type == null:
 		return null
@@ -49,7 +51,7 @@ func spawn(
 		return null
 
 	_active.append(asteroid)
-	asteroid.setup(type, self, scene, spawn_position, direction, speed)
+	asteroid.setup(type, self, scene, spawn_position, direction, speed, hp_multiplier, damage_multiplier)
 	return asteroid
 
 
@@ -101,6 +103,8 @@ func capture() -> Array:
 			"dx": asteroid._direction.x,
 			"dy": asteroid._direction.y,
 			"speed": asteroid._speed,
+			"hp_mult": asteroid._hp_multiplier,
+			"dmg_mult": asteroid._damage_multiplier,
 		})
 	return out
 
@@ -115,4 +119,11 @@ func restore(list: Array) -> void:
 			continue
 		var dir := Vector2(float(item.get("dx", 0.0)), float(item.get("dy", 1.0)))
 		var pos := Vector2(float(item.get("x", 0.0)), float(item.get("y", 0.0)))
-		spawn(type, pos, dir, float(item.get("speed", 0.0)))
+		spawn(
+			type,
+			pos,
+			dir,
+			float(item.get("speed", 0.0)),
+			float(item.get("hp_mult", 1.0)),
+			float(item.get("dmg_mult", 1.0))
+		)

@@ -15,12 +15,24 @@ static func spawn(
 	spawn_object: Resource,
 	position: Vector2,
 	direction: Vector2 = Vector2.DOWN,
-	speed: float = 0.0
+	speed: float = 0.0,
+	hp_multiplier: float = 1.0,
+	damage_multiplier: float = 1.0
 ) -> Node:
 	var root := Utils.get_game_root()
 	var asteroid_pool := root.get_node_or_null(ASTEROID_POOL_PATH) as AsteroidPool
 	var enemy_pool := root.get_node_or_null(ENEMY_POOL_PATH) as EnemyPool
-	return spawn_with_pools(spawn_object, position, direction, speed, asteroid_pool, enemy_pool, root)
+	return spawn_with_pools(
+		spawn_object,
+		position,
+		direction,
+		speed,
+		asteroid_pool,
+		enemy_pool,
+		root,
+		hp_multiplier,
+		damage_multiplier
+	)
 
 
 static func spawn_with_pools(
@@ -30,7 +42,9 @@ static func spawn_with_pools(
 	speed: float,
 	asteroid_pool: AsteroidPool,
 	enemy_pool: EnemyPool,
-	host: Node
+	host: Node,
+	hp_multiplier: float = 1.0,
+	damage_multiplier: float = 1.0
 ) -> Node:
 	if spawn_object is AsteroidType:
 		var asteroid_type := spawn_object as AsteroidType
@@ -42,14 +56,14 @@ static func spawn_with_pools(
 		var dir := direction.normalized()
 		if dir == Vector2.ZERO:
 			dir = Vector2.DOWN
-		return asteroid_pool.spawn(asteroid_type, position, dir, speed)
+		return asteroid_pool.spawn(asteroid_type, position, dir, speed, hp_multiplier, damage_multiplier)
 
 	if spawn_object is EnemyType:
 		var enemy_type := spawn_object as EnemyType
 		if enemy_pool == null:
 			push_error("SpawnUtil: EnemyPool не найден")
 			return null
-		return enemy_pool.spawn(enemy_type, position)
+		return enemy_pool.spawn(enemy_type, position, hp_multiplier, damage_multiplier)
 
 	if spawn_object is PackedScene:
 		var packed := spawn_object as PackedScene

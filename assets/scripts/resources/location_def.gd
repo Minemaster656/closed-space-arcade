@@ -20,6 +20,14 @@ class_name LocationDef
 @export_group("Waves")
 @export var waves: Array[WaveDef] = []
 
+@export_group("Multipliers")
+## Множитель здоровья врагов и астероидов локации. Перемножается с множителем
+## активной волны.
+@export var hp_multiplier: float = 1.0
+## Множитель урона врагов и астероидов локации. Перемножается с множителем
+## активной волны.
+@export var damage_multiplier: float = 1.0
+
 @export_group("Progression")
 ## Варианты локаций, которые могут последовать за этой. Когда последняя волна
 ## локации пройдена, игра показывает выбор одной из них (как карточки перков).

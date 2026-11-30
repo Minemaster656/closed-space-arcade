@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="LocationDef" format=3 uid="uid://b5a1d0ub3ltx"]
 
+[ext_resource type="Texture2D" uid="uid://csnb1jiu0gmnf" path="res://assets/sprites/asteroids/hard_rock.png" id="1_06mbn"]
 [ext_resource type="Script" uid="uid://3fv1anxkrfma" path="res://assets/scripts/resources/location_def.gd" id="1_loc"]
 [ext_resource type="Script" uid="uid://8xli78x1sf3" path="res://assets/scripts/resources/wave_def.gd" id="2_wave"]
 [ext_resource type="Script" uid="uid://c7gentvtvjhf6" path="res://assets/scripts/resources/spawn_pool.gd" id="3_pool"]
@@ -11,8 +12,8 @@
 [ext_resource type="Resource" uid="uid://6or38fycyiuj" path="res://assets/resources/asteroids/ice.tres" id="9_ice"]
 [ext_resource type="Resource" uid="uid://dfbu0i57ashgc" path="res://assets/resources/enemies/shooter.tres" id="10_shooter"]
 [ext_resource type="Resource" path="res://assets/resources/comets/comet.tres" id="11_comet"]
-[ext_resource type="Texture2D" uid="uid://ctqf1a0ubrub1" path="res://assets/sprites/asteroids/atlas1.png" id="12_icon"]
 [ext_resource type="Resource" path="res://assets/resources/enemies/shielded_shooter.tres" id="13_shielded"]
+[ext_resource type="Resource" path="res://assets/resources/asteroids/hard.tres" id="14_hard"]
 
 [sub_resource type="Resource" id="Var_comet"]
 script = ExtResource("5_variant")
@@ -55,11 +56,28 @@ group = Array[ExtResource("5_variant")]([SubResource("Var_shielded")])
 script = ExtResource("3_pool")
 entries = Array[ExtResource("4_pool_entry")]([SubResource("PE_w0_start")])
 
+[sub_resource type="Resource" id="SE_hard_1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("14_hard")
+weight = 1.0
+
+[sub_resource type="Resource" id="SE_hard_2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("14_hard")
+weight = 2.0
+
+[sub_resource type="Resource" id="SE_hard_3"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("14_hard")
+weight = 3.0
+
 [sub_resource type="Resource" id="Wave0"]
 script = ExtResource("2_wave")
+hp_multiplier = 1.5
+damage_multiplier = 1.0
 start_pool = SubResource("Pool_w0_start")
 end_pool = SubResource("Pool_w0_end")
-entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_10"), SubResource("SE_medium_6"), SubResource("SE_shielded_3")])
+entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_10"), SubResource("SE_medium_6"), SubResource("SE_shielded_3"), SubResource("SE_hard_1")])
 
 [sub_resource type="Resource" id="Pool_w1_end"]
 script = ExtResource("3_pool")
@@ -90,9 +108,11 @@ entries = Array[ExtResource("4_pool_entry")]([SubResource("PE_w1_start")])
 
 [sub_resource type="Resource" id="Wave1"]
 script = ExtResource("2_wave")
+hp_multiplier = 2.0
+damage_multiplier = 1.0
 start_pool = SubResource("Pool_w1_start")
 end_pool = SubResource("Pool_w1_end")
-entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_10"), SubResource("SE_medium_6"), SubResource("SE_ice_3"), SubResource("SE_shooter_2")])
+entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_10"), SubResource("SE_medium_6"), SubResource("SE_ice_3"), SubResource("SE_shooter_2"), SubResource("SE_hard_2")])
 
 [sub_resource type="Resource" id="Pool_w2_end"]
 script = ExtResource("3_pool")
@@ -142,9 +162,11 @@ entries = Array[ExtResource("4_pool_entry")]([SubResource("PE_w2_large"), SubRes
 
 [sub_resource type="Resource" id="Wave2"]
 script = ExtResource("2_wave")
+hp_multiplier = 3.0
+damage_multiplier = 1.0
 start_pool = SubResource("Pool_w2_start")
 end_pool = SubResource("Pool_w2_end")
-entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_14"), SubResource("SE_medium_4"), SubResource("SE_ice_4"), SubResource("SE_shooter_3")])
+entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_14"), SubResource("SE_medium_4"), SubResource("SE_ice_4"), SubResource("SE_shooter_3"), SubResource("SE_hard_3")])
 
 [resource]
 script = ExtResource("1_loc")
@@ -152,5 +174,7 @@ id = &"asteroid_belt"
 display_name = "Asteroid Belt"
 title_key = "location_asteroid_belt_title"
 description_key = "location_asteroid_belt_desc"
-icon = ExtResource("12_icon")
+icon = ExtResource("1_06mbn")
+hp_multiplier = 2.0
+damage_multiplier = 1.0
 waves = Array[ExtResource("2_wave")]([SubResource("Wave0"), SubResource("Wave1"), SubResource("Wave2")])

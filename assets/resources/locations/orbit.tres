@@ -39,6 +39,8 @@ weight = 6.0
 
 [sub_resource type="Resource" id="Wave0"]
 script = ExtResource("2_wave")
+hp_multiplier = 1.0
+damage_multiplier = 1.0
 end_pool = SubResource("Pool_w0_end")
 entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_10"), SubResource("SE_medium_6")])
 
@@ -71,6 +73,8 @@ entries = Array[ExtResource("4_pool_entry")]([SubResource("PE_w1_start")])
 
 [sub_resource type="Resource" id="Wave1"]
 script = ExtResource("2_wave")
+hp_multiplier = 1.5
+damage_multiplier = 1.0
 start_pool = SubResource("Pool_w1_start")
 end_pool = SubResource("Pool_w1_end")
 entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_10"), SubResource("SE_medium_6"), SubResource("SE_ice_3"), SubResource("SE_shooter_2")])
@@ -123,6 +127,8 @@ entries = Array[ExtResource("4_pool_entry")]([SubResource("PE_w2_large"), SubRes
 
 [sub_resource type="Resource" id="Wave2"]
 script = ExtResource("2_wave")
+hp_multiplier = 2.0
+damage_multiplier = 1.0
 start_pool = SubResource("Pool_w2_start")
 end_pool = SubResource("Pool_w2_end")
 entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_14"), SubResource("SE_medium_4"), SubResource("SE_ice_4"), SubResource("SE_shooter_3")])
@@ -134,5 +140,7 @@ display_name = "Orbit"
 title_key = "location_orbit_title"
 description_key = "location_orbit_desc"
 icon = ExtResource("12_icon")
+hp_multiplier = 1.0
+damage_multiplier = 1.0
 waves = Array[ExtResource("2_wave")]([SubResource("Wave0"), SubResource("Wave1"), SubResource("Wave2")])
 next_locations = Array[ExtResource("1_loc")]([ExtResource("13_belt")])
