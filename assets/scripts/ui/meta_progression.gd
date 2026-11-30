@@ -75,6 +75,10 @@ var _toast_tween: Tween
 
 
 func _ready() -> void:
+    # Меню не должно реагировать на Esc/P и не должно наследовать замедление
+    # от игровой сцены: иначе Back-твины идут в 5-20 раз медленнее.
+    PauseManager.reset()
+    PauseManager.set_can_pause(false)
     Music.play("progression")
     _title.text = tr("meta_title")
     _shop_title.text = tr("meta_shop_title")
@@ -166,7 +170,12 @@ func _build_challenge_rows() -> void:
             continue
         var row := challenge_row_scene.instantiate() as ChallengeRow
         _challenge_rows.add_child(row)
+        row.blocked.connect(_on_challenge_blocked)
         row.setup(def)
+
+
+func _on_challenge_blocked(_id: StringName) -> void:
+    _show_toast(tr("meta_challenges_locked_run"))
 
 
 func _on_challenges_changed() -> void:
@@ -204,7 +213,13 @@ func _close_challenges() -> void:
     if not _on_challenges:
         return
     _on_challenges = false
+    _reset_menu_pause()
     _animate_challenges(0.0, false)
+
+
+func _reset_menu_pause() -> void:
+    PauseManager.reset()
+    PauseManager.set_can_pause(false)
 
 
 func _animate_challenges(target_x: float, show_rows: bool) -> void:
@@ -494,6 +509,7 @@ func _close_shop() -> void:
     if not _on_shop:
         return
     _on_shop = false
+    _reset_menu_pause()
     _kill_flying_points()
     _animate_page(0.0, false)
 
@@ -665,3 +681,8 @@ func _on_destroy_pressed() -> void:
 func _on_destroy_confirmed() -> void:
     GameState.clear_run_snapshot()
     _refresh_run_panel()
+
+
+func _exit_tree() -> void:
+    # Игровая сцена снова должна уметь ставиться на паузу по Esc/фокусу.
+    PauseManager.set_can_pause(true)

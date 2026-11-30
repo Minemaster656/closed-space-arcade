@@ -5,6 +5,7 @@ class_name ChallengeRow
 ## Активный челлендж подсвечивается жёлтым, неактивный — белый.
 
 signal toggled(id: StringName, enabled: bool)
+signal blocked(id: StringName)
 
 const ACTIVE_COLOR := Color(1.0, 0.9, 0.42, 1.0)
 const INACTIVE_COLOR := Color(0.92, 0.94, 0.98, 1.0)
@@ -45,7 +46,9 @@ func refresh() -> void:
     var active := GameState.is_challenge_active(_def.id)
     _suppress = true
     _toggle.button_pressed = active
-    _toggle.disabled = not GameState.can_change_challenges()
+    # Тоггл остаётся кликабельным: при активном забеге покажем подсказку,
+    # а не молча заблокируем нажатие.
+    _toggle.disabled = false
     _suppress = false
     var color := ACTIVE_COLOR if active else INACTIVE_COLOR
     _title_label.modulate = color
@@ -54,6 +57,10 @@ func refresh() -> void:
 
 func _on_toggled(enabled: bool) -> void:
     if _suppress or _def == null:
+        return
+    if not GameState.can_change_challenges():
+        refresh()
+        blocked.emit(_def.id)
         return
     if not GameState.toggle_challenge(_def.id, enabled):
         refresh()

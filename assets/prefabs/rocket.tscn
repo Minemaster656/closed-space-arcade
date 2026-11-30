@@ -89,6 +89,6 @@ shape = SubResource("CapsuleShape2D_rocket")
 script = ExtResource("6_4v76y")
 target = NodePath("..")
 
-[node name="Shield" parent="." instance=ExtResource("7_shield")]
+[node name="Shield" parent="." unique_id=1254026706 instance=ExtResource("7_shield")]
 bar_visible = false
 glow_radius = 54.0
