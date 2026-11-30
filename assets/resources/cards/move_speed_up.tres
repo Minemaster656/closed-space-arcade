@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="CardDef" format=3]
+[gd_resource type="Resource" script_class="CardDef" format=3 uid="uid://bb1pdvsphcxel"]
 
-[ext_resource type="Script" path="res://assets/scripts/resources/card_def.gd" id="1_def"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/upgrades/speed.png" id="2_icon"]
-[ext_resource type="Script" path="res://assets/scripts/resources/stat_modifier.gd" id="3_mod"]
+[ext_resource type="Script" uid="uid://bde7qmmyh0v0n" path="res://assets/scripts/resources/card_def.gd" id="1_def"]
+[ext_resource type="Texture2D" uid="uid://b1o0wwwegs58q" path="res://assets/sprites/ui/upgrades/speed.png" id="2_icon"]
+[ext_resource type="Script" uid="uid://dml3uf3cb6buv" path="res://assets/scripts/resources/stat_modifier.gd" id="3_mod"]
 
 [sub_resource type="Resource" id="StatModifier_move_speed"]
 script = ExtResource("3_mod")

@@ -21,16 +21,42 @@
 [ext_resource type="Resource" path="res://assets/resources/cards/card_pool.tres" id="23_card_pool"]
 [ext_resource type="PackedScene" path="res://assets/prefabs/reward_overlay.tscn" id="24_reward_overlay"]
 [ext_resource type="PackedScene" path="res://assets/prefabs/xp_bar.tscn" id="25_xp_bar"]
-[ext_resource type="PackedScene" path="res://assets/prefabs/location_overlay.tscn" id="36_location_overlay"]
 [ext_resource type="PackedScene" path="res://assets/prefabs/buff_hud.tscn" id="26_buff_hud"]
 [ext_resource type="Resource" uid="uid://cp8qi77sjtn0s" path="res://assets/resources/locations/orbit.tres" id="28_location"]
-[ext_resource type="Script" path="res://assets/scripts/managers/vfx_manager.gd" id="29_vfx_manager"]
-[ext_resource type="Script" path="res://assets/scripts/managers/audio_manager.gd" id="30_audio_manager"]
-[ext_resource type="Resource" path="res://assets/resources/audio/library.tres" id="31_audio_library"]
-[ext_resource type="PackedScene" path="res://assets/prefabs/vfx/vfx_effect.tscn" id="32_vfx_scene"]
-[ext_resource type="Script" path="res://assets/scripts/components/camera_shake.gd" id="33_camera_shake"]
-[ext_resource type="Script" path="res://assets/scripts/ui/screen_flash.gd" id="34_screen_flash"]
+[ext_resource type="Script" uid="uid://clepq5h0by23s" path="res://assets/scripts/managers/vfx_manager.gd" id="29_vfx_manager"]
+[ext_resource type="Script" uid="uid://dd0g8n0w1hv73" path="res://assets/scripts/managers/audio_manager.gd" id="30_audio_manager"]
+[ext_resource type="Resource" uid="uid://dggsdv4jfqwme" path="res://assets/resources/audio/library.tres" id="31_audio_library"]
+[ext_resource type="PackedScene" uid="uid://r35448qirj5i" path="res://assets/prefabs/vfx/vfx_effect.tscn" id="32_vfx_scene"]
+[ext_resource type="Script" uid="uid://cw34mg5bwoti1" path="res://assets/scripts/components/camera_shake.gd" id="33_camera_shake"]
+[ext_resource type="Script" uid="uid://bbi7sb3tfxuvx" path="res://assets/scripts/ui/screen_flash.gd" id="34_screen_flash"]
 [ext_resource type="PackedScene" path="res://assets/prefabs/player_hp_bar.tscn" id="35_hp_bar"]
+[ext_resource type="PackedScene" path="res://assets/prefabs/location_overlay.tscn" id="36_location_overlay"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_bg"]
+bg_color = Color(0.02, 0.03, 0.07, 0.65)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.35, 0.72, 1, 0.25)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wave_fill"]
+bg_color = Color(0.25, 0.62, 1, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_location_fill"]
+bg_color = Color(0.62, 0.35, 1, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_stars"]
 particles_animation = true
@@ -58,32 +84,6 @@ scale_min = 0.099999994
 scale_max = 0.79999995
 color_ramp = SubResource("GradientTexture1D_stars")
 anim_offset_max = 1.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_bg"]
-bg_color = Color(0.02, 0.03, 0.07, 0.65)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.35, 0.72, 1, 0.25)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_wave_fill"]
-bg_color = Color(0.25, 0.62, 1, 0.95)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_location_fill"]
-bg_color = Color(0.62, 0.35, 1, 0.95)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
 
 [node name="Game" type="Node2D" unique_id=1587643132]
 process_mode = 1
@@ -172,23 +172,24 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -110.0
-offset_top = 22.0
+offset_top = 9.0
 offset_right = 110.0
-offset_bottom = 50.0
+offset_bottom = 43.0
+grow_horizontal = 2
 theme_override_colors/font_color = Color(0.9, 0.9, 0.9, 1)
 theme_override_font_sizes/font_size = 24
 text = "SCORE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="WaveProgress" type="ProgressBar" parent="UI"]
+[node name="WaveProgress" type="ProgressBar" parent="UI" unique_id=1737491962]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -110.0
-offset_top = 52.0
+offset_top = 40.0
 offset_right = 110.0
-offset_bottom = 58.0
+offset_bottom = 46.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_progress_bg")
@@ -196,14 +197,14 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_wave_fill")
 max_value = 1.0
 show_percentage = false
 
-[node name="LocationProgress" type="ProgressBar" parent="UI"]
+[node name="LocationProgress" type="ProgressBar" parent="UI" unique_id=1140908209]
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -110.0
-offset_top = 60.0
+offset_top = 48.0
 offset_right = 110.0
-offset_bottom = 66.0
+offset_bottom = 54.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBoxFlat_progress_bg")
@@ -215,10 +216,10 @@ show_percentage = false
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
-offset_left = -260.0
-offset_top = 70.0
-offset_right = 260.0
-offset_bottom = 88.0
+offset_left = -310.0
+offset_top = 57.0
+offset_right = 310.0
+offset_bottom = 75.0
 grow_horizontal = 2
 
 [node name="PlayerHpBar" parent="UI" unique_id=2026112801 instance=ExtResource("35_hp_bar")]
