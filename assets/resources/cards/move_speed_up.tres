@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/resources/card_def.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/upgrades/speed.png" id="2_icon"]
+[ext_resource type="Script" path="res://assets/scripts/resources/stat_modifier.gd" id="3_mod"]
+
+[sub_resource type="Resource" id="StatModifier_move_speed"]
+script = ExtResource("3_mod")
+stat = &"move_speed"
+operation = "mul"
+value = 1.1
+
+[resource]
+script = ExtResource("1_def")
+id = &"move_speed_up"
+title_key = "card_move_speed_title"
+description_key = "card_move_speed_desc"
+icon = ExtResource("2_icon")
+repeat_falloff = 0.7
+max_stacks = 7
+tags = Array[StringName]([&"stat", &"move_speed"])
+modifiers = Array[ExtResource("3_mod")]([SubResource("StatModifier_move_speed")])

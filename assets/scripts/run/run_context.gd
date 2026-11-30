@@ -58,7 +58,7 @@ func setup(
 	stats.set_base(&"bullet_speed", rocket.bullet_speed)
 	stats.set_base(&"bullet_pierce", float(rocket.bullet_pierce))
 	stats.set_base(&"hp", rocket.max_hp)
-	stats.set_base(&"move_speed", 1.0)
+	stats.set_base(&"move_speed", rocket.move_speed_multiplier)
 	stats.set_base(&"world_speed", 1.0)
 	stats.recalculate()
 

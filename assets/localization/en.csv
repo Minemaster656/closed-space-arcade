@@ -54,6 +54,8 @@ upgrade_fire_rate_title,Fire rate,Скорострельность
 upgrade_fire_rate_desc,Fire rate +50%. Max 1.,Скорострельность +50%. Максимум 1.
 upgrade_projectile_speed_title,Projectile speed,Скорость снарядов
 upgrade_projectile_speed_desc,Bullet speed x1.5. Max 1.,Скорость пуль x1.5. Максимум 1.
+upgrade_move_speed_title,Max speed,Максимальная скорость
+upgrade_move_speed_desc,+10% max speed per level. Max 3.,+10% максимальной скорости за уровень. Максимум 3.
 upgrade_piercing_title,Piercing,Пробивание
 upgrade_piercing_desc,Penetrate +1 target. Max 1.,Пробитие +1 цели. Максимум 1.
 upgrade_more_metal_title,More metal,Больше металла
@@ -91,6 +93,8 @@ card_pierce_title,Piercing,Пробивание
 card_pierce_desc,+1 pierced target.,+1 пробиваемая цель.
 card_projectile_speed_title,Projectile speed,Скорость снарядов
 card_projectile_speed_desc,Bullet speed +20%.,Скорость пуль +20%.
+card_move_speed_title,Max speed,Максимальная скорость
+card_move_speed_desc,+10% max speed. Max 7.,+10% максимальной скорости. Максимум 7.
 card_overcharge_title,Overcharge,Перезаряд
 card_overcharge_desc,"Rare comet card: +2 damage and +15% bullet speed.","Редкая карта кометы: +2 урона и +15% скорости пуль."
 card_heal_title,Heal,Лечение

@@ -54,6 +54,7 @@ const POINT_PRICE_EXPONENT: float = 1.5
 const UPGRADE_DAMAGE: StringName = &"damage"
 const UPGRADE_FIRE_RATE: StringName = &"fire_rate"
 const UPGRADE_PROJECTILE_SPEED: StringName = &"projectile_speed"
+const UPGRADE_MOVE_SPEED: StringName = &"move_speed"
 const UPGRADE_PIERCING: StringName = &"piercing"
 const UPGRADE_MORE_METAL: StringName = &"more_metal"
 const UPGRADE_MAX_HEALTH: StringName = &"max_health"
@@ -66,6 +67,7 @@ const UPGRADE_ORDER: Array[StringName] = [
     UPGRADE_DAMAGE,
     UPGRADE_FIRE_RATE,
     UPGRADE_PROJECTILE_SPEED,
+    UPGRADE_MOVE_SPEED,
     UPGRADE_PIERCING,
     UPGRADE_MORE_METAL,
     UPGRADE_MAX_HEALTH,
@@ -79,6 +81,7 @@ const UPGRADE_DEFS: Dictionary = {
     UPGRADE_DAMAGE: preload("res://assets/resources/upgrades/damage.tres"),
     UPGRADE_FIRE_RATE: preload("res://assets/resources/upgrades/fire_rate.tres"),
     UPGRADE_PROJECTILE_SPEED: preload("res://assets/resources/upgrades/projectile_speed.tres"),
+    UPGRADE_MOVE_SPEED: preload("res://assets/resources/upgrades/move_speed.tres"),
     UPGRADE_PIERCING: preload("res://assets/resources/upgrades/piercing.tres"),
     UPGRADE_MORE_METAL: preload("res://assets/resources/upgrades/more_metal.tres"),
     UPGRADE_MAX_HEALTH: preload("res://assets/resources/upgrades/max_health.tres"),
@@ -415,6 +418,11 @@ func get_shoot_rate_multiplier() -> float:
 
 func get_bullet_speed_multiplier() -> float:
     return 1.0 + 0.5 * float(get_upgrade_level(UPGRADE_PROJECTILE_SPEED))
+
+
+## Множитель максимальной скорости ракеты от мета-апгрейда (складывается: +10% за уровень).
+func get_move_speed_multiplier() -> float:
+    return 1.0 + 0.10 * float(get_upgrade_level(UPGRADE_MOVE_SPEED))
 
 
 func get_bullet_pierce() -> int:
