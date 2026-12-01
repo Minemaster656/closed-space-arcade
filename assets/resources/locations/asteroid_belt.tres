@@ -86,6 +86,11 @@ script = ExtResource("6_spawn_entry")
 spawn = ExtResource("14_hard")
 weight = 2.0
 
+[sub_resource type="Resource" id="SE_shielded_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("13_shielded")
+weight = 2.0
+
 [sub_resource type="Resource" id="Var_shooter"]
 script = ExtResource("5_variant")
 definition = ExtResource("10_shooter")
@@ -103,7 +108,7 @@ entries = Array[ExtResource("4_pool_entry")]([SubResource("PE_w1_start")])
 script = ExtResource("2_wave")
 start_pool = SubResource("Pool_w1_start")
 end_pool = SubResource("Pool_w1_end")
-entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_10"), SubResource("SE_medium_6"), SubResource("SE_ice_3"), SubResource("SE_shooter_2"), SubResource("SE_hard_2")])
+entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_10"), SubResource("SE_medium_6"), SubResource("SE_ice_3"), SubResource("SE_shooter_2"), SubResource("SE_hard_2"), SubResource("SE_shielded_w1")])
 hp_multiplier = 2.0
 
 [sub_resource type="Resource" id="Pool_w2_end"]
@@ -135,6 +140,11 @@ script = ExtResource("6_spawn_entry")
 spawn = ExtResource("14_hard")
 weight = 3.0
 
+[sub_resource type="Resource" id="SE_shielded_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("13_shielded")
+weight = 3.0
+
 [sub_resource type="Resource" id="Var_large"]
 script = ExtResource("5_variant")
 definition = ExtResource("7_large")
@@ -161,7 +171,7 @@ entries = Array[ExtResource("4_pool_entry")]([SubResource("PE_w2_large"), SubRes
 script = ExtResource("2_wave")
 start_pool = SubResource("Pool_w2_start")
 end_pool = SubResource("Pool_w2_end")
-entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_14"), SubResource("SE_medium_4"), SubResource("SE_ice_4"), SubResource("SE_shooter_3"), SubResource("SE_hard_3")])
+entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_14"), SubResource("SE_medium_4"), SubResource("SE_ice_4"), SubResource("SE_shooter_3"), SubResource("SE_hard_3"), SubResource("SE_shielded_w2")])
 hp_multiplier = 3.0
 
 [resource]

@@ -49,27 +49,27 @@ upgrade_max,MAX,МАКС
 upgrade_plus_tip,Spend one free point,Потратить одно свободное очко
 upgrade_minus_tip,Return one point to the pool,Вернуть одно очко в запас
 upgrade_damage_title,Damage,Урон
-upgrade_damage_desc,+1 bullet damage per level. Max 5.,+1 урона пули за уровень. Максимум 5.
+upgrade_damage_desc,+1 bullet damage per level.,+1 урона пули за уровень.
 upgrade_fire_rate_title,Fire rate,Скорострельность
-upgrade_fire_rate_desc,Fire rate +50%. Max 1.,Скорострельность +50%. Максимум 1.
+upgrade_fire_rate_desc,Fire rate +50%,Скорострельность +50%
 upgrade_projectile_speed_title,Projectile speed,Скорость снарядов
-upgrade_projectile_speed_desc,Bullet speed x1.5. Max 1.,Скорость пуль x1.5. Максимум 1.
+upgrade_projectile_speed_desc,Bullet speed x1.5,Скорость пуль x1.5
 upgrade_move_speed_title,Max speed,Максимальная скорость
-upgrade_move_speed_desc,+10% max speed per level. Max 3.,+10% максимальной скорости за уровень. Максимум 3.
+upgrade_move_speed_desc,+10% max speed per level.,+10% максимальной скорости за уровень.
 upgrade_piercing_title,Piercing,Пробивание
-upgrade_piercing_desc,Penetrate +1 target. Max 1.,Пробитие +1 цели. Максимум 1.
+upgrade_piercing_desc,Penetrate +1 target.,Пробитие +1 цели.
 upgrade_more_metal_title,More metal,Больше металла
-upgrade_more_metal_desc,+25% metal. Max 1.,+25% металла. Максимум 1.
+upgrade_more_metal_desc,+25% metal.,+25% металла.
 upgrade_max_health_title,Max health,Максимальное здоровье
-upgrade_max_health_desc,+25% max health per level. Max 4.,+25% максимального здоровья за уровень. Максимум 4.
+upgrade_max_health_desc,+25% max health per level.,+25% максимального здоровья за уровень.
 upgrade_regeneration_title,Regeneration,Регенерация
-upgrade_regeneration_desc,+1 HP per enemy killed per level. Max 3.,+1 ХП за каждого убитого врага за уровень. Максимум 3.
+upgrade_regeneration_desc,+1 HP per enemy killed per level.,+1 ХП за каждого убитого врага за уровень.
 upgrade_big_selection_title,Big selection,Большой выбор
-upgrade_big_selection_desc,+5% chance for 3 cards on level up. Max 4.,+5% шанса на 3 карточки при прокачке за уровень. Максимум 4.
+upgrade_big_selection_desc,+5% chance for 3 cards on level up.,+5% шанса на 3 карточки при прокачке за уровень.
 upgrade_shield_generator_title,Shield generator,Генератор щита
-upgrade_shield_generator_desc,+1% shield per enemy killed per level. Max 3.,+1% щита за каждого убитого врага за уровень. Максимум 3.
+upgrade_shield_generator_desc,+1% shield per enemy killed per level.,+1% щита за каждого убитого врага за уровень.
 upgrade_challenges_title,Challenges,Челленджи
-upgrade_challenges_desc,Unlock challenge modifiers for the next run. Max 1.,Открывает модификаторы-челленджи для следующего забега. Максимум 1.
+upgrade_challenges_desc,Unlock challenge modifiers for the next run.,Открывает модификаторы-челленджи для следующего забега.
 challenge_low_hp_title,Half HP,Половина ХП
 challenge_low_hp_desc,Maximum health is halved.,Максимальное здоровье уменьшено вдвое.
 challenge_low_hp_bonus,Metal x1.15,Металл x1.15
