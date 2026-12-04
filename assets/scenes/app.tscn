@@ -1,12 +1,7 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://assets/scripts/app_frame.gd" id="1_app"]
-[ext_resource type="Shader" path="res://assets/shaders/bar_blur.gdshader" id="2_blur"]
 [ext_resource type="Shader" path="res://assets/shaders/bar_bg.gdshader" id="3_bg"]
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_blur"]
-shader = ExtResource("2_blur")
-shader_parameter/spread = 4.0
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bg"]
 shader = ExtResource("3_bg")
@@ -57,7 +52,6 @@ disable_3d = true
 render_target_update_mode = 4
 
 [node name="BlurRect" type="TextureRect" parent="BlurViewport"]
-material = SubResource("ShaderMaterial_blur")
 offset_right = 270.0
 offset_bottom = 480.0
 mouse_filter = 2
