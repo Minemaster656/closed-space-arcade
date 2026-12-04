@@ -39,7 +39,7 @@ corner_radius_bottom_right = 16
 corner_radius_bottom_left = 16
 
 [node name="LocationView" type="Button"]
-custom_minimum_size = Vector2(272, 312)
+custom_minimum_size = Vector2(200, 300)
 focus_mode = 0
 theme_override_styles/normal = SubResource("StyleBoxFlat_card")
 theme_override_styles/hover = SubResource("StyleBoxFlat_card_hover")
@@ -78,6 +78,7 @@ theme_override_constants/outline_size = 5
 theme_override_font_sizes/font_size = 26
 text = ""
 horizontal_alignment = 1
+autowrap_mode = 2
 
 [node name="Description" type="Label" parent="Margin/VBox"]
 layout_mode = 2
