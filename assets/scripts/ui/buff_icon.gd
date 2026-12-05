@@ -31,6 +31,10 @@ func pulse() -> void:
 	if _ending:
 		return
 	_kill_tween()
+	# Интро-твин мог ещё не доиграть (например, дебафф переприменили сразу
+	# при входе в туманность) — тогда modulate.a остался бы 0 и иконка была бы
+	# невидимой. Гарантируем полную непрозрачность перед пульсацией.
+	modulate.a = 1.0
 	_tween = create_tween()
 	_tween.tween_property(self, "scale", Vector2(1.12, 1.12), 0.08)
 	_tween.tween_property(self, "scale", Vector2.ONE, 0.18) \

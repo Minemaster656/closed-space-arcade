@@ -9,6 +9,9 @@ var stacks: int = 1
 var source_event: Dictionary = {}
 var handlers: Array[BuffHandler] = []
 var context: RunContext
+## Пока true — таймер не тикает и бафф не истекает (держится на максимуме).
+## Используется, например, туманностью: дебафф висит, пока игрок внутри.
+var hold: bool = false
 
 var _modifiers: Array[StatModifier] = []
 

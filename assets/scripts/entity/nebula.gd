@@ -12,8 +12,6 @@ signal despawned(who: Area2D)
 const GROUP_NEBULA := &"nebula"
 const BOUNDS_CHECK_INTERVAL := 0.2
 const DUST_TEXTURE_PATH := "res://assets/sprites/asteroids/dust.png"
-## Как часто обновлять дебафф игрока, пока он внутри (чтобы не спамить пульсацией).
-const PLAYER_REFRESH_INTERVAL := 1.0
 
 @export_group("Movement")
 @export var despawn_margin: float = 0.15
@@ -28,7 +26,8 @@ var _dead: bool = false
 var _bounds_timer: float = 0.0
 
 var _player_inside: bool = false
-var _player_refresh_timer: float = 0.0
+## Активный дебафф игрока, пока он внутри (держим на максимальной длительности).
+var _player_buff: BuffInstance
 ## Враги внутри туманности.
 var _enemies_inside: Dictionary = {}
 ## Враги, покинувшие туманность: сколько секунд ещё держать замедление.
@@ -62,7 +61,7 @@ func setup(
 	_speed = spawn_speed
 	_dead = false
 	_player_inside = false
-	_player_refresh_timer = 0.0
+	_player_buff = null
 	_enemies_inside.clear()
 	_enemy_linger.clear()
 	_bounds_timer = randf_range(0.0, BOUNDS_CHECK_INTERVAL)
@@ -93,12 +92,6 @@ func _process(delta: float) -> void:
 
 	global_position += _direction * _speed * speed_multiplier * delta
 
-	if _player_inside:
-		_player_refresh_timer -= delta
-		if _player_refresh_timer <= 0.0:
-			_player_refresh_timer = PLAYER_REFRESH_INTERVAL
-			_apply_player_debuff()
-
 	if not _enemy_linger.is_empty():
 		for enemy in _enemy_linger.keys():
 			var remaining: float = float(_enemy_linger[enemy]) - delta
@@ -125,6 +118,7 @@ func park() -> void:
 	visible = false
 	set_process(false)
 	_player_inside = false
+	_release_player_debuff()
 	for enemy in _enemies_inside.keys():
 		_set_enemy_speed(enemy, 1.0)
 	for enemy in _enemy_linger.keys():
@@ -145,7 +139,6 @@ func _on_area_entered(area: Area2D) -> void:
 	if rocket != null:
 		if type.affects_player:
 			_player_inside = true
-			_player_refresh_timer = 0.0
 			_apply_player_debuff()
 		return
 
@@ -164,8 +157,9 @@ func _on_area_exited(area: Area2D) -> void:
 	if rocket != null:
 		if _player_inside:
 			_player_inside = false
-			# Финальное обновление, чтобы дебафф отсчитывал полный linger после вылета.
-			_apply_player_debuff()
+			# Отпускаем дебафф: он уже на максимальной длительности и теперь
+			# начинает отсчёт linger'а.
+			_release_player_debuff()
 		return
 
 	var enemy := _as_enemy(area)
@@ -179,7 +173,17 @@ func _apply_player_debuff() -> void:
 	var context := _get_run_context()
 	if context == null:
 		return
-	context.apply_buff(type.debuff, { "source": self })
+	_player_buff = context.apply_buff(type.debuff, { "source": self })
+	# Пока игрок внутри — держим дебафф на максимальной длительности.
+	if _player_buff != null:
+		_player_buff.hold = true
+
+
+## Отпускает дебафф: снимает удержание, и он начинает отсчёт linger'а.
+func _release_player_debuff() -> void:
+	if is_instance_valid(_player_buff):
+		_player_buff.hold = false
+	_player_buff = null
 
 
 func _get_run_context() -> RunContext:

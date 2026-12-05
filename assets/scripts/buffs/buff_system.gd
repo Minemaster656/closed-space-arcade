@@ -26,10 +26,10 @@ func _process(delta: float) -> void:
 	for instance in _order.duplicate():
 		if instance == null or instance.def == null:
 			continue
-		if instance.def.duration > 0.0:
+		if instance.def.duration > 0.0 and not instance.hold:
 			instance.remaining -= delta
 		instance.tick(delta)
-		if instance.def.duration > 0.0 and instance.remaining <= 0.0:
+		if instance.def.duration > 0.0 and not instance.hold and instance.remaining <= 0.0:
 			_end(instance)
 
 
