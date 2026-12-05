@@ -16,6 +16,10 @@ class_name Bullet
 ## Принадлежность снаряда: "player" или "enemy". Отражённая пуля меняет сторону.
 @export var team: String = "player"
 
+## Сила отталкивания цели при попадании (пиксели/сек). >0 только когда у
+## стрелка активен отражающий щит — задаётся из rocket.gd при спавне.
+@export var knockback: float = 0.0
+
 ## На сколько долей экрана пуля может вылететь за границы, прежде чем вернётся в пул.
 @export_range(0.0, 1.0, 0.01) var despawn_margin: float = 0.25
 
@@ -61,9 +65,12 @@ func _on_area_entered(area: Area2D) -> void:
 	GameState.projectile_hit_meteor.emit(hit_event)
 	if not hit_event.get("cancelled", false):
 		area.take_damage(float(hit_event.get("damage", damage)))
-		# Импульс цели при попадании (отбивка снарядом).
-		if area.has_method("apply_impulse"):
-			area.apply_impulse(direction * 200.0)
+		# Импульс цели при попадании — только если у стрелка активен отражающий щит.
+		if knockback > 0.0 and area.has_method("apply_impulse"):
+			var knockback_dir := (global_position - area.global_position).normalized()
+			if knockback_dir == Vector2.ZERO:
+				knockback_dir = direction
+			area.apply_impulse(knockback_dir * knockback)
 		hit_event["lethal"] = area.has_method("is_dead") and area.is_dead()
 		GameState.projectile_hit_resolved.emit(hit_event)
 
