@@ -234,24 +234,35 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
 
     var hit_damage := _contact_damage_of(area)
 
+    var is_reflective := is_shield_reflective() and _shield != null and not _shield.is_empty()
+
     # Любой опасный астероид разбивается о корпус без обломков и дропа.
     if asteroid != null:
-        asteroid.on_rocket_collision(self)
+        var knockback_dir := (asteroid.global_position - global_position).normalized()
+        if knockback_dir == Vector2.ZERO:
+            knockback_dir = Vector2.DOWN
+        if is_reflective:
+            # Отражающий щит: астероид отскакивает, не ломается и не наносит урона игроку.
+            asteroid.apply_impulse(knockback_dir * 400.0 * _shield.reflect_impulse)
+        else:
+            # Обычный щит/без щита: астероид отбивается軽く и ломается о корпус.
+            asteroid.apply_impulse(knockback_dir * 150.0)
+            asteroid.on_rocket_collision(self)
 
-    # Легкое отталкивание при столкновении с щитом игрока (сдвигает астероидов и врагов в сторону).
+    # Легкое отталкивание при столкновении с щитом игрока.
     if area.has_method("apply_impulse") and area != asteroid:
         var knockback_dir := (area.global_position - global_position).normalized()
         if knockback_dir == Vector2.ZERO:
             knockback_dir = Vector2.DOWN
         var strength := 60.0
-        if is_shield_reflective() and _shield != null and not _shield.is_empty():
+        if is_reflective:
             strength *= _shield.reflect_impulse
         area.apply_impulse(knockback_dir * strength)
 
     if area is EnemyBullet and _try_reflect_enemy_bullet(area as EnemyBullet):
         return
 
-    if area.is_in_group("collision_damage") or hit_damage > 0.0:
+    if not is_reflective and (area.is_in_group("collision_damage") or hit_damage > 0.0):
         _take_damage(hit_damage, area)
 
     if area is EnemyBullet:
