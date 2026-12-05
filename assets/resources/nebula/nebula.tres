@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="NebulaType" format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/resources/nebula_type.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/sprites/asteroids/dust.png" id="2_dust"]
+[ext_resource type="Resource" path="res://assets/resources/buffs/motion_slow.tres" id="3_debuff"]
+
+[resource]
+script = ExtResource("1_script")
+id = &"nebula"
+display_name = "Nebula"
+base_color = Color(0.25, 0.65, 1, 1)
+color_deviation = 0.2
+dust_count_min = 6
+dust_count_max = 10
+dust_scale_min = 1.7
+dust_scale_max = 2.2
+dust_spread_radius = 50.0
+dust_texture = ExtResource("2_dust")
+speed = 100.0
+detection_radius = 160.0
+debuff = ExtResource("3_debuff")
+debuff_linger_seconds = 5.0
+affects_player = true
+affects_enemies = true

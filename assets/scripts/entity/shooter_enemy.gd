@@ -38,6 +38,8 @@ var _sprite_base_scale: Vector2 = Vector2.ONE
 var _default_texture: Texture2D
 var _flash_tween: Tween
 var _death_tween: Tween
+## Внешний множитель скорости (например, замедление туманностью). 1.0 — обычная.
+var _nebula_speed_mult: float = 1.0
 
 
 func _ready() -> void:
@@ -66,6 +68,7 @@ func setup(
 	_hp = _max_hp
 	_shoot_timer = type.shoot_interval
 	_dead = false
+	_nebula_speed_mult = 1.0
 	_bounds_timer = randf_range(0.0, 0.2)
 	global_position = spawn_position
 	rotation = 0.0
@@ -89,6 +92,7 @@ func setup(
 ## Возвращает врага в неактивное состояние (вызывается пулом).
 func park() -> void:
 	_dead = true
+	_nebula_speed_mult = 1.0
 	_kill_tweens()
 	visible = false
 	set_process(false)
@@ -110,7 +114,7 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_pool):
 		mult = _pool.speed_multiplier
 
-	global_position.y += type.base_drift * mult * delta
+	global_position.y += type.base_drift * mult * _nebula_speed_mult * delta
 
 	_shoot_timer -= delta
 	if _shoot_timer <= 0.0:
@@ -126,6 +130,11 @@ func _process(delta: float) -> void:
 
 func is_dead() -> bool:
 	return _dead
+
+
+## Внешнее замедление/ускорение (например, туманность). 1.0 — обычная скорость.
+func set_nebula_speed_mult(multiplier: float) -> void:
+	_nebula_speed_mult = clampf(multiplier, 0.0, 1.0)
 
 
 func get_contact_damage() -> float:

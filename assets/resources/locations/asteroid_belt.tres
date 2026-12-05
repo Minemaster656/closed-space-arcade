@@ -14,6 +14,7 @@
 [ext_resource type="Resource" path="res://assets/resources/comets/comet.tres" id="11_comet"]
 [ext_resource type="Resource" path="res://assets/resources/enemies/shielded_shooter.tres" id="13_shielded"]
 [ext_resource type="Resource" uid="uid://rcycs11yk441" path="res://assets/resources/asteroids/hard.tres" id="14_hard"]
+[ext_resource type="Resource" path="res://assets/resources/nebula/nebula.tres" id="15_nebula"]
 
 [sub_resource type="Resource" id="Var_comet"]
 script = ExtResource("5_variant")
@@ -46,6 +47,20 @@ weight = 3.0
 [sub_resource type="Resource" id="SE_hard_1"]
 script = ExtResource("6_spawn_entry")
 spawn = ExtResource("14_hard")
+
+[sub_resource type="Resource" id="SE_nebula"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("15_nebula")
+weight = 2.0
+
+[sub_resource type="Resource" id="Var_nebula"]
+script = ExtResource("5_variant")
+definition = ExtResource("15_nebula")
+
+[sub_resource type="Resource" id="PE_nebula_start"]
+script = ExtResource("4_pool_entry")
+chance = 1.0
+group = Array[ExtResource("5_variant")]([SubResource("Var_nebula")])
 
 [sub_resource type="Resource" id="Var_shielded"]
 script = ExtResource("5_variant")
@@ -102,13 +117,13 @@ group = Array[ExtResource("5_variant")]([SubResource("Var_shooter")])
 
 [sub_resource type="Resource" id="Pool_w1_start"]
 script = ExtResource("3_pool")
-entries = Array[ExtResource("4_pool_entry")]([SubResource("PE_w1_start")])
+entries = Array[ExtResource("4_pool_entry")]([SubResource("PE_w1_start"), SubResource("PE_nebula_start")])
 
 [sub_resource type="Resource" id="Wave1"]
 script = ExtResource("2_wave")
 start_pool = SubResource("Pool_w1_start")
 end_pool = SubResource("Pool_w1_end")
-entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_10"), SubResource("SE_medium_6"), SubResource("SE_ice_3"), SubResource("SE_shooter_2"), SubResource("SE_hard_2"), SubResource("SE_shielded_w1")])
+entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_10"), SubResource("SE_medium_6"), SubResource("SE_ice_3"), SubResource("SE_shooter_2"), SubResource("SE_hard_2"), SubResource("SE_shielded_w1"), SubResource("SE_nebula")])
 hp_multiplier = 2.0
 
 [sub_resource type="Resource" id="Pool_w2_end"]
@@ -165,13 +180,13 @@ group = Array[ExtResource("5_variant")]([SubResource("Var_ice")])
 
 [sub_resource type="Resource" id="Pool_w2_start"]
 script = ExtResource("3_pool")
-entries = Array[ExtResource("4_pool_entry")]([SubResource("PE_w2_large"), SubResource("PE_w2_ice")])
+entries = Array[ExtResource("4_pool_entry")]([SubResource("PE_w2_large"), SubResource("PE_w2_ice"), SubResource("PE_nebula_start")])
 
 [sub_resource type="Resource" id="Wave2"]
 script = ExtResource("2_wave")
 start_pool = SubResource("Pool_w2_start")
 end_pool = SubResource("Pool_w2_end")
-entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_14"), SubResource("SE_medium_4"), SubResource("SE_ice_4"), SubResource("SE_shooter_3"), SubResource("SE_hard_3"), SubResource("SE_shielded_w2")])
+entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_14"), SubResource("SE_medium_4"), SubResource("SE_ice_4"), SubResource("SE_shooter_3"), SubResource("SE_hard_3"), SubResource("SE_shielded_w2"), SubResource("SE_nebula")])
 hp_multiplier = 3.0
 
 [resource]

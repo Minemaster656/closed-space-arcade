@@ -13,6 +13,7 @@ const META_SCENE: String = "res://assets/scenes/meta_progression.tscn"
 
 @onready var rocket: Rocket = $Rocket
 @onready var asteroid_pool: AsteroidPool = $Managers/AsteroidPool
+@onready var nebula_pool: NebulaPool = $Managers/NebulaPool
 @onready var enemy_pool: EnemyPool = $Managers/EnemyPool
 @onready var asteroid_spawner: AsteroidSpawner = $Managers/AsteroidSpawner
 @onready var comet_spawner: CometSpawner = $Managers/CometSpawner
@@ -140,6 +141,7 @@ func _process(_delta: float) -> void:
     asteroid_spawner.difficulty = danger
     asteroid_spawner.distance = _distance
     asteroid_pool.speed_multiplier = mult * world_mult
+    nebula_pool.speed_multiplier = mult * world_mult
 
     _distance += mult * world_mult * _delta
     var dist := int(_distance)
@@ -268,6 +270,7 @@ func _capture_run() -> Dictionary:
         "base": asteroid_spawner.get_location_base_distance(),
         "asteroids": asteroid_pool.capture(),
         "enemies": enemy_pool.capture(),
+        "nebulas": nebula_pool.capture(),
     }
 
 
@@ -297,11 +300,14 @@ func _restore_run(snapshot: Dictionary) -> void:
     var loc: LocationDef = load(loc_path) as LocationDef if not loc_path.is_empty() else asteroid_spawner.location
     asteroid_spawner.restore_progress(_distance, float(snapshot.get("base", 0.0)), loc)
     asteroid_pool.speed_multiplier = 1.0
+    nebula_pool.speed_multiplier = 1.0
 
     var asteroids: Variant = snapshot.get("asteroids", [])
     asteroid_pool.restore(asteroids if typeof(asteroids) == TYPE_ARRAY else [])
     var enemies: Variant = snapshot.get("enemies", [])
     enemy_pool.restore(enemies if typeof(enemies) == TYPE_ARRAY else [])
+    var nebulas: Variant = snapshot.get("nebulas", [])
+    nebula_pool.restore(nebulas if typeof(nebulas) == TYPE_ARRAY else [])
 
     rocket.auto_shoot = true
     asteroid_spawner.enabled = true

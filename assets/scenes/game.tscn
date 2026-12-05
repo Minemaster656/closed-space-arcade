@@ -31,6 +31,8 @@
 [ext_resource type="Script" uid="uid://bbi7sb3tfxuvx" path="res://assets/scripts/ui/screen_flash.gd" id="34_screen_flash"]
 [ext_resource type="PackedScene" path="res://assets/prefabs/player_hp_bar.tscn" id="35_hp_bar"]
 [ext_resource type="PackedScene" path="res://assets/prefabs/location_overlay.tscn" id="36_location_overlay"]
+[ext_resource type="Script" path="res://assets/scripts/managers/nebula_pool.gd" id="37_nebula_pool"]
+[ext_resource type="PackedScene" path="res://assets/prefabs/nebula.tscn" id="38_nebula_scene"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_bg"]
 bg_color = Color(0.02, 0.03, 0.07, 0.65)
@@ -122,11 +124,17 @@ script = ExtResource("5_ast_pool")
 default_scene = ExtResource("4_ast_scene")
 prewarm_per_scene = 192
 
-[node name="AsteroidSpawner" type="Node" parent="Managers" unique_id=454640812 node_paths=PackedStringArray("asteroid_pool", "enemy_pool", "comet_spawner")]
+[node name="NebulaPool" type="Node2D" parent="Managers" unique_id=1393017531]
+script = ExtResource("37_nebula_pool")
+default_scene = ExtResource("38_nebula_scene")
+prewarm_per_scene = 8
+
+[node name="AsteroidSpawner" type="Node" parent="Managers" unique_id=454640812 node_paths=PackedStringArray("asteroid_pool", "enemy_pool", "comet_spawner", "nebula_pool")]
 script = ExtResource("6_spawner")
 asteroid_pool = NodePath("../AsteroidPool")
 enemy_pool = NodePath("../EnemyPool")
 comet_spawner = NodePath("../CometSpawner")
+nebula_pool = NodePath("../NebulaPool")
 location = ExtResource("28_location")
 max_active = 160
 

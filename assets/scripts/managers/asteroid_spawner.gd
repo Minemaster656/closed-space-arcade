@@ -16,6 +16,7 @@ signal location_completed
 @export var asteroid_pool: AsteroidPool
 @export var enemy_pool: EnemyPool
 @export var comet_spawner: CometSpawner
+@export var nebula_pool: NebulaPool
 @export var location: LocationDef
 
 @export_group("Spawn rate")
@@ -217,6 +218,10 @@ func _spawn_definition(definition: Resource) -> void:
 			comet_spawner.spawn_comet()
 		return
 
+	if definition is NebulaType:
+		_spawn_nebula(definition as NebulaType)
+		return
+
 	var rect := Utils.get_visible_world_rect()
 	var spawn_x := randf_range(rect.position.x + horizontal_padding, rect.end.x - horizontal_padding)
 	var spawn_y := rect.position.y - spawn_margin
@@ -244,6 +249,17 @@ func _spawn_definition(definition: Resource) -> void:
 		_current_hp_multiplier(),
 		_current_damage_multiplier()
 	)
+
+
+## Спавнит туманность в верхней части видимой области (как астероиды).
+func _spawn_nebula(definition: NebulaType) -> void:
+	if nebula_pool == null or definition == null:
+		return
+	var rect := Utils.get_visible_world_rect()
+	var spawn_x := randf_range(rect.position.x + horizontal_padding, rect.end.x - horizontal_padding)
+	var spawn_y := rect.position.y - spawn_margin
+	var dir := Vector2.DOWN.rotated(randf_range(-horizontal_spread, horizontal_spread))
+	nebula_pool.spawn(definition, Vector2(spawn_x, spawn_y), dir, definition.speed)
 
 
 ## Множитель здоровья активной волны, перемноженный с множителем локации.
