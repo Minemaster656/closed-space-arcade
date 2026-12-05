@@ -60,7 +60,6 @@ const UPGRADE_MORE_METAL: StringName = &"more_metal"
 const UPGRADE_MAX_HEALTH: StringName = &"max_health"
 const UPGRADE_REGENERATION: StringName = &"regeneration"
 const UPGRADE_SHIELD_GENERATOR: StringName = &"shield_generator"
-const UPGRADE_BULLET_KNOCKBACK: StringName = &"bullet_knockback"
 const UPGRADE_BIG_SELECTION: StringName = &"big_selection"
 const UPGRADE_CHALLENGES: StringName = &"challenges"
 
@@ -74,7 +73,6 @@ const UPGRADE_ORDER: Array[StringName] = [
     UPGRADE_MAX_HEALTH,
     UPGRADE_REGENERATION,
     UPGRADE_SHIELD_GENERATOR,
-    UPGRADE_BULLET_KNOCKBACK,
     UPGRADE_BIG_SELECTION,
     UPGRADE_CHALLENGES,
 ]
@@ -89,7 +87,6 @@ const UPGRADE_DEFS: Dictionary = {
     UPGRADE_MAX_HEALTH: preload("res://assets/resources/upgrades/max_health.tres"),
     UPGRADE_REGENERATION: preload("res://assets/resources/upgrades/regeneration.tres"),
     UPGRADE_SHIELD_GENERATOR: preload("res://assets/resources/upgrades/shield_generator.tres"),
-    UPGRADE_BULLET_KNOCKBACK: preload("res://assets/resources/upgrades/bullet_knockback.tres"),
     UPGRADE_BIG_SELECTION: preload("res://assets/resources/upgrades/big_selection.tres"),
     UPGRADE_CHALLENGES: preload("res://assets/resources/upgrades/challenges.tres"),
 }
@@ -450,12 +447,6 @@ func get_regen_per_kill() -> int:
 ## за каждого убитого врага. Складывается со стаками карточки в забеге.
 func get_shield_generator_level() -> int:
     return get_upgrade_level(UPGRADE_SHIELD_GENERATOR)
-
-
-## Сила отталкивания целей пулями при активном отражающем щите.
-## Каждый уровень улучшения даёт +20 (1/10 от базовых 200). Максимум 3 уровня.
-func get_bullet_knockback() -> float:
-    return float(get_upgrade_level(UPGRADE_BULLET_KNOCKBACK)) * 20.0
 
 
 func set_music_muted(value: bool) -> void:

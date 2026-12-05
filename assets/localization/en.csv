@@ -68,8 +68,6 @@ upgrade_big_selection_title,Big selection,Большой выбор
 upgrade_big_selection_desc,+5% chance for 3 cards on level up.,+5% шанса на 3 карточки при прокачке за уровень.
 upgrade_shield_generator_title,Shield generator,Генератор щита
 upgrade_shield_generator_desc,+1% shield per enemy killed per level.,+1% щита за каждого убитого врага за уровень.
-upgrade_bullet_knockback_title,Bullet knockback,Отталкивание пуль
-upgrade_bullet_knockback_desc,Push targets slightly when hitting with an active reflective shield. +20 per level.,Слабо отталкивает цели при попадании с активным отражающим щитом. +20 за уровень.
 upgrade_challenges_title,Challenges,Челленджи
 upgrade_challenges_desc,Unlock challenge modifiers for the next run.,Открывает модификаторы-челленджи для следующего забега.
 challenge_low_hp_title,Half HP,Половина ХП

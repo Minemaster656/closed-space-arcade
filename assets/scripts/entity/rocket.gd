@@ -49,6 +49,10 @@ var _dead: bool = false
 var _death_pending: bool = false
 var _invulnerability_left: float = 0.0
 var _damage_flash_tween: Tween
+## Внешний импульс (отталкивание при отражении пули щитом). Пиксели в секунду.
+var _velocity: Vector2 = Vector2.ZERO
+## Затухание импульса в секунду.
+var _knockback_friction: float = 10.0
 
 
 func _ready() -> void:
@@ -65,6 +69,13 @@ func _ready() -> void:
 func _process(delta: float) -> void:
     if _invulnerability_left > 0.0:
         _invulnerability_left = maxf(0.0, _invulnerability_left - delta)
+
+    # Применение внешнего импульса (отталкивание при отражении пули щитом).
+    if _velocity.length() > 0.01:
+        global_position += _velocity * delta
+        _velocity = _velocity.move_toward(Vector2.ZERO, _knockback_friction * delta)
+    else:
+        _velocity = Vector2.ZERO
 
     if _dead or not auto_shoot or pool == null:
         return
@@ -197,9 +208,6 @@ func _shoot() -> void:
         bullet.speed = bullet_speed * spec.speed_multiplier
         bullet.damage = damage * spec.damage_multiplier
         bullet.pierce = bullet_pierce + spec.pierce_bonus
-        # Отталкивание пуль только когда активен отражающий щит.
-        if is_shield_reflective():
-            bullet.knockback = GameState.get_bullet_knockback()
         GameState.shot_fired.emit({
             "rocket": self,
             "bullet": bullet,
@@ -230,16 +238,15 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
     if asteroid != null:
         asteroid.on_rocket_collision(self)
 
-        # Отбивка астероида от корпуса ракеты (можно толкать).
-        var knockback := (asteroid.global_position - global_position).normalized() * 250.0
-        if knockback == Vector2.ZERO:
-            knockback = Vector2.DOWN * 250.0
-        asteroid.apply_impulse(knockback)
-
-        # Фиолетовый отражающий щит: астероид отлетает с удвоенной силой.
-        # TODO: при балансировке — резать урон/скорость отражённых объектов (отдельная задача).
+    # Легкое отталкивание при столкновении с щитом игрока (сдвигает астероидов и врагов в сторону).
+    if area.has_method("apply_impulse") and area != asteroid:
+        var knockback_dir := (area.global_position - global_position).normalized()
+        if knockback_dir == Vector2.ZERO:
+            knockback_dir = Vector2.DOWN
+        var strength := 60.0
         if is_shield_reflective() and _shield != null and not _shield.is_empty():
-            asteroid.apply_impulse(knockback * _shield.reflect_impulse)
+            strength *= _shield.reflect_impulse
+        area.apply_impulse(knockback_dir * strength)
 
     if area is EnemyBullet and _try_reflect_enemy_bullet(area as EnemyBullet):
         return
@@ -275,7 +282,19 @@ func _try_reflect_enemy_bullet(enemy_bullet: EnemyBullet) -> bool:
         })
     _shield.flash()
     enemy_bullet.hit()
+    # Отталкивание игрока при отражении пули щитом (отлетает от direction прилета).
+    var knockback_dir := -enemy_bullet.direction
+    if knockback_dir == Vector2.ZERO:
+        knockback_dir = Vector2.DOWN
+    apply_impulse(knockback_dir * 400.0)
     return true
+
+
+## Применяет внешний импульс к игроку (отскок при отражении пули щитом).
+func apply_impulse(impulse: Vector2) -> void:
+    if _dead or _death_pending:
+        return
+    _velocity += impulse
 
 
 func _contact_damage_of(area: Area2D) -> float:
