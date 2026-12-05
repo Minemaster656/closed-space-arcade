@@ -19,6 +19,10 @@ signal reflective_changed(reflective: bool)
 @export var glow_purple: Color = Color(0.72, 0.38, 1.0, 1.0)
 @export var glow_strength: float = 0.9
 
+## Сила импульса при отражении объектов щитом (коэффициент, 1.0 — без изменений).
+## TODO: при балансировке — резать урон/скорость отражённых снарядов (отдельная задача).
+@export var reflect_impulse: float = 1.0
+
 @onready var _bar: ShieldBar = $Bar
 @onready var _glow: ColorRect = $Glow
 
@@ -98,7 +102,11 @@ func set_reflective(value: bool) -> void:
 
 
 func is_reflective() -> bool:
-	return reflective
+		return reflective
+
+
+func can_reflect() -> bool:
+		return reflective and not is_empty()
 
 
 func is_empty() -> bool:

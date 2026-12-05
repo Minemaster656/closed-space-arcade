@@ -43,6 +43,10 @@ var _bounds_timer: float = 0.0
 var _spawn_tween: Tween
 var _flash_tween: Tween
 var _enemy_bullet_pool: EnemyBulletPool
+## Внешний импульс (отдача от снаряда/отражения щитом). Пиксели в секунду.
+var _velocity: Vector2 = Vector2.ZERO
+## Затухание импульса в секунду.
+var _knockback_friction: float = 8.0
 
 
 func setup(
@@ -139,7 +143,16 @@ func _process(delta: float) -> void:
     if is_instance_valid(pool):
         speed_multiplier = pool.speed_multiplier
 
-    global_position += _direction * _speed * speed_multiplier * delta
+    # Комбинируем обычное движение с внешним импульсом (отскок/отдача).
+    var move := _direction * _speed * speed_multiplier + _velocity
+    global_position += move * delta
+
+    # Затухание импульса.
+    if _velocity.length() > 0.01:
+        _velocity = _velocity.move_toward(Vector2.ZERO, _knockback_friction * delta)
+    else:
+        _velocity = Vector2.ZERO
+
     rotation += _spin * delta
 
     if type.collectible:
@@ -192,6 +205,14 @@ func try_reflect_projectile(bullet: Bullet) -> bool:
     if reflected != null:
         reflected.damage = maxf(bullet.damage * 2.0, 10.0)
         reflected.speed = maxf(reflected.speed, 520.0)
+
+    # Отскок астероида при отражении щитом.
+    # TODO: при балансировке — резать урон/скорость отражённых объектов (отдельная задача).
+    var bounce := -bullet.direction * 300.0
+    if _shield != null:
+        bounce *= _shield.reflect_impulse
+    apply_impulse(bounce)
+
     _shield.flash()
     bullet.dispose()
     return true
@@ -214,6 +235,13 @@ func get_contact_damage() -> float:
     if type == null:
         return 0.0
     return type.damage * _damage_multiplier
+
+
+## Применяет внешний импульс (отскок от щита/ракеты, отдача от снаряда).
+func apply_impulse(impulse: Vector2) -> void:
+    if _dead:
+        return
+    _velocity += impulse
 
 
 func is_collectible() -> bool:
@@ -249,6 +277,7 @@ func _xp_reward() -> int:
 
 func park() -> void:
     _dead = true
+    _velocity = Vector2.ZERO
     _kill_tweens()
     visible = false
     set_process(false)

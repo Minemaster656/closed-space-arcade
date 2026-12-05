@@ -10,6 +10,8 @@ signal disposed(who: Area2D)
 @export var damage: float = 10.0
 ## Направление полёта. По умолчанию вниз; отражённые пули летят обратно.
 @export var direction: Vector2 = Vector2.DOWN
+## Принадлежность снаряда: "player" или "enemy". Отражённая пуля меняет сторону.
+@export var team: String = "enemy"
 @export_range(0.0, 1.0, 0.01) var despawn_margin: float = 0.25
 
 var _dead: bool = false

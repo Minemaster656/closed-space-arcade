@@ -227,6 +227,17 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
     if asteroid != null:
         asteroid.on_rocket_collision(self)
 
+        # Отбивка астероида от корпуса ракеты (можно толкать).
+        var knockback := (asteroid.global_position - global_position).normalized() * 250.0
+        if knockback == Vector2.ZERO:
+            knockback = Vector2.DOWN * 250.0
+        asteroid.apply_impulse(knockback)
+
+        # Фиолетовый отражающий щит: астероид отлетает с удвоенной силой.
+        # TODO: при балансировке — резать урон/скорость отражённых объектов (отдельная задача).
+        if is_shield_reflective() and _shield != null and not _shield.is_empty():
+            asteroid.apply_impulse(knockback * _shield.reflect_impulse)
+
     if area is EnemyBullet and _try_reflect_enemy_bullet(area as EnemyBullet):
         return
 
@@ -238,6 +249,7 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
 
 
 ## Фиолетовый щит игрока: вражеская пуля становится игровой и летит обратно.
+## TODO: при балансировке — резать урон/скорость отражённых снарядов (отдельная задача).
 func _try_reflect_enemy_bullet(enemy_bullet: EnemyBullet) -> bool:
     if not is_shield_reflective() or _shield == null or _shield.is_empty() or pool == null:
         return false

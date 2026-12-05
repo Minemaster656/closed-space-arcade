@@ -40,6 +40,10 @@ var _flash_tween: Tween
 var _death_tween: Tween
 ## Внешний множитель скорости (например, замедление туманностью). 1.0 — обычная.
 var _nebula_speed_mult: float = 1.0
+## Внешний импульс (отдача от снаряда/отражения щитом). Пиксели в секунду.
+var _velocity: Vector2 = Vector2.ZERO
+## Затухание импульса в секунду.
+var _knockback_friction: float = 8.0
 
 
 func _ready() -> void:
@@ -93,6 +97,7 @@ func setup(
 func park() -> void:
 	_dead = true
 	_nebula_speed_mult = 1.0
+	_velocity = Vector2.ZERO
 	_kill_tweens()
 	visible = false
 	set_process(false)
@@ -114,7 +119,15 @@ func _process(delta: float) -> void:
 	if is_instance_valid(_pool):
 		mult = _pool.speed_multiplier
 
-	global_position.y += type.base_drift * mult * _nebula_speed_mult * delta
+	# Комбинируем обычное дрейфование с внешним импульсом.
+	var move := Vector2(0.0, type.base_drift * mult * _nebula_speed_mult) + _velocity
+	global_position += move * delta
+
+	# Затухание импульса.
+	if _velocity.length() > 0.01:
+		_velocity = _velocity.move_toward(Vector2.ZERO, _knockback_friction * delta)
+	else:
+		_velocity = Vector2.ZERO
 
 	_shoot_timer -= delta
 	if _shoot_timer <= 0.0:
@@ -141,6 +154,13 @@ func get_contact_damage() -> float:
 	if type == null:
 		return 0.0
 	return type.contact_damage * _damage_multiplier
+
+
+## Применяет внешний импульс (отскок от щита/ракеты, отдача от снаряда).
+func apply_impulse(impulse: Vector2) -> void:
+	if _dead:
+		return
+	_velocity += impulse
 
 
 func take_damage(amount: float) -> void:
@@ -173,6 +193,14 @@ func try_reflect_projectile(bullet: Bullet) -> bool:
 	if reflected != null:
 		reflected.damage = maxf(bullet.damage * 2.0, 10.0)
 		reflected.speed = maxf(reflected.speed, 520.0)
+
+	# Отскок врага при отражении щитом.
+	# TODO: при балансировке — резать урон/скорость отражённых объектов (отдельная задача).
+	var bounce := -bullet.direction * 300.0
+	if _shield != null:
+		bounce *= _shield.reflect_impulse
+	apply_impulse(bounce)
+
 	_shield.flash()
 	bullet.dispose()
 	return true
@@ -200,6 +228,7 @@ func _die() -> void:
 	if _dead:
 		return
 	_dead = true
+	_velocity = Vector2.ZERO
 	remove_from_group("damageable")
 	remove_from_group("collision_damage")
 	set_deferred("monitorable", false)
