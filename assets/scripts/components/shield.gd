@@ -23,10 +23,6 @@ signal reflective_changed(reflective: bool)
 ## TODO: при балансировке — резать урон/скорость отражённых снарядов (отдельная задача).
 @export var reflect_impulse: float = 1.0
 
-## Сила отталкивания целей пулями стрелка, когда щит отражающий.
-## Задаётся извне (rocket.gd) на основе уровня магазинного улучшения.
-var bullet_knockback: float = 0.0
-
 @onready var _bar: ShieldBar = $Bar
 @onready var _glow: ColorRect = $Glow
 

@@ -67,10 +67,8 @@ func _on_area_entered(area: Area2D) -> void:
 		area.take_damage(float(hit_event.get("damage", damage)))
 		# Импульс цели при попадании — только если у стрелка активен отражающий щит.
 		if knockback > 0.0 and area.has_method("apply_impulse"):
-			var knockback_dir := (global_position - area.global_position).normalized()
-			if knockback_dir == Vector2.ZERO:
-				knockback_dir = direction
-			area.apply_impulse(knockback_dir * knockback)
+			# Отталкивание в сторону полета пули (от игрока к цели и дальше).
+			area.apply_impulse(direction * knockback)
 		hit_event["lethal"] = area.has_method("is_dead") and area.is_dead()
 		GameState.projectile_hit_resolved.emit(hit_event)
 

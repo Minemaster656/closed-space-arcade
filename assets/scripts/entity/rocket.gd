@@ -59,8 +59,6 @@ func _ready() -> void:
     _shield.changed.connect(_on_shield_changed)
     _shield.reflective_changed.connect(_on_shield_reflective_changed)
     _shield.setup(max_hp * shield_max_ratio, 0.0, false)
-    _shield.bullet_knockback = float(GameState.get_upgrade_level(GameState.UPGRADE_BULLET_KNOCKBACK)) * 20.0
-    GameState.upgrade_point_allocated.connect(_on_upgrade_point_allocated)
     health_changed.emit(hp, max_hp)
 
 
@@ -158,12 +156,6 @@ func _on_shield_reflective_changed(reflective: bool) -> void:
     shield_reflective_changed.emit(reflective)
 
 
-## Обновляет силу отталкивания пуль при изменении уровня улучшения.
-func _on_upgrade_point_allocated(id: StringName) -> void:
-    if id == GameState.UPGRADE_BULLET_KNOCKBACK:
-        _shield.bullet_knockback = float(GameState.get_upgrade_level(GameState.UPGRADE_BULLET_KNOCKBACK)) * 20.0
-
-
 ## Принудительное разрушение (например, выход в магазин из паузы).
 ## Визуально и по последствиям совпадает с обычной смертью от столкновения.
 func force_death() -> void:
@@ -206,8 +198,8 @@ func _shoot() -> void:
         bullet.damage = damage * spec.damage_multiplier
         bullet.pierce = bullet_pierce + spec.pierce_bonus
         # Отталкивание пуль только когда активен отражающий щит.
-        if is_shield_reflective() and _shield != null:
-            bullet.knockback = _shield.bullet_knockback
+        if is_shield_reflective():
+            bullet.knockback = GameState.get_bullet_knockback()
         GameState.shot_fired.emit({
             "rocket": self,
             "bullet": bullet,
