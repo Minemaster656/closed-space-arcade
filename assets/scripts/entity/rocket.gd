@@ -262,7 +262,7 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
     if area is EnemyBullet and _try_reflect_enemy_bullet(area as EnemyBullet):
         return
 
-    if not is_reflective and (area.is_in_group("collision_damage") or hit_damage > 0.0):
+    if area.is_in_group("collision_damage") or hit_damage > 0.0:
         _take_damage(hit_damage, area)
 
     if area is EnemyBullet:
@@ -272,13 +272,21 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
 ## Фиолетовый щит игрока: вражеская пуля становится игровой и летит обратно.
 ## TODO: при балансировке — резать урон/скорость отражённых снарядов (отдельная задача).
 func _try_reflect_enemy_bullet(enemy_bullet: EnemyBullet) -> bool:
-    if not is_shield_reflective() or _shield == null or _shield.is_empty() or pool == null:
+    if not is_shield_reflective() or _shield == null or _shield.is_empty():
+        return false
+
+    var bullet_pool := pool
+    if not is_instance_valid(bullet_pool):
+        var root := Utils.get_game_root()
+        if root != null:
+            bullet_pool = root.get_node_or_null("Managers/BulletPool") as BulletPool
+    if not is_instance_valid(bullet_pool):
         return false
 
     var direction := -enemy_bullet.direction
     if direction == Vector2.ZERO:
         direction = Vector2.UP
-    var reflected := pool.spawn(enemy_bullet.global_position, direction)
+    var reflected := bullet_pool.spawn(enemy_bullet.global_position, direction)
     if reflected != null:
         reflected.speed = maxf(bullet_speed, 700.0)
         reflected.damage = maxf(enemy_bullet.damage, 10.0)
