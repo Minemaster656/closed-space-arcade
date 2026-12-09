@@ -30,8 +30,6 @@ func spawn(spawn_position: Vector2, spawn_direction: Vector2 = Vector2.DOWN) -> 
 	bullet.set_direction(spawn_direction)
 	bullet.visible = true
 	bullet.set_process(true)
-	bullet.set_deferred("monitoring", true)
-	bullet.set_deferred("monitorable", true)
 	_active.append(bullet)
 	return bullet
 
@@ -57,7 +55,4 @@ func _on_bullet_disposed(who: Area2D) -> void:
 
 
 func _park(bullet: EnemyBullet) -> void:
-	bullet.visible = false
-	bullet.set_process(false)
-	bullet.set_deferred("monitoring", false)
-	bullet.set_deferred("monitorable", false)
+	bullet.park()

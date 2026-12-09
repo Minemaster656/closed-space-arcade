@@ -16,6 +16,9 @@ signal disposed(who: Area2D)
 
 var _dead: bool = false
 
+## Точка парковки неактивных пуль: далеко за пределами игрового поля.
+const PARK_POSITION := Vector2(0.0, -100000.0)
+
 
 func reset_state() -> void:
 	_dead = false
@@ -28,12 +31,16 @@ func set_direction(value: Vector2) -> void:
 		direction = Vector2.DOWN
 
 
+## Убирает пулю в пул. Не трогаем monitoring/monitorable: у Area2D, у которой
+## выключили и включили monitoring, ломается обнаружение другими областями
+## (щит ракеты перестаёт видеть такую пулю, а повторное включение monitorable
+## отложенным вызовом пропускает событие area_entered). Вместо этого уводим
+## узел далеко за экран.
 func park() -> void:
 	_dead = true
 	visible = false
 	set_process(false)
-	set_deferred("monitoring", false)
-	set_deferred("monitorable", false)
+	global_position = PARK_POSITION
 
 
 func _process(delta: float) -> void:
