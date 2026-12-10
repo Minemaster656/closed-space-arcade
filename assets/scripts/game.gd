@@ -18,6 +18,7 @@ const META_SCENE: String = "res://assets/scenes/meta_progression.tscn"
 @onready var asteroid_spawner: AsteroidSpawner = $Managers/AsteroidSpawner
 @onready var comet_spawner: CometSpawner = $Managers/CometSpawner
 @onready var starfield: GPUParticles2D = $Starfield
+@onready var speed_lines: SpeedLines = $SpeedLines
 @onready var ambient: CanvasModulate = $CanvasModulate
 @onready var score_label: Label = $UI/ScoreCounter
 @onready var wave_progress: ProgressBar = $UI/WaveProgress
@@ -142,6 +143,7 @@ func _process(_delta: float) -> void:
     asteroid_spawner.distance = _distance
     asteroid_pool.speed_multiplier = mult * world_mult
     nebula_pool.speed_multiplier = mult * world_mult
+    speed_lines.speed_multiplier = mult * world_mult
 
     _distance += mult * world_mult * _delta
     var dist := int(_distance)
@@ -218,6 +220,7 @@ func _on_rocket_died() -> void:
     if run_flow != null:
         run_flow.on_run_dead()
     pause_button.disabled = true
+    speed_lines.speed_multiplier = speed_lines.speed_min
     GameState.submit_distance(_distance)
     GameState.clear_run_snapshot()
     asteroid_spawner.stop()
@@ -301,6 +304,7 @@ func _restore_run(snapshot: Dictionary) -> void:
     asteroid_spawner.restore_progress(_distance, float(snapshot.get("base", 0.0)), loc)
     asteroid_pool.speed_multiplier = 1.0
     nebula_pool.speed_multiplier = 1.0
+    speed_lines.speed_multiplier = 1.0
 
     var asteroids: Variant = snapshot.get("asteroids", [])
     asteroid_pool.restore(asteroids if typeof(asteroids) == TYPE_ARRAY else [])

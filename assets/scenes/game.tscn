@@ -33,6 +33,7 @@
 [ext_resource type="PackedScene" path="res://assets/prefabs/location_overlay.tscn" id="36_location_overlay"]
 [ext_resource type="Script" path="res://assets/scripts/managers/nebula_pool.gd" id="37_nebula_pool"]
 [ext_resource type="PackedScene" path="res://assets/prefabs/nebula.tscn" id="38_nebula_scene"]
+[ext_resource type="Script" path="res://assets/scripts/vfx/speed_lines.gd" id="39_speed_lines"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_bg"]
 bg_color = Color(0.02, 0.03, 0.07, 0.65)
@@ -273,6 +274,10 @@ script = ExtResource("34_screen_flash")
 [node name="RewardOverlay" parent="." unique_id=997286127 instance=ExtResource("24_reward_overlay")]
 
 [node name="LocationOverlay" parent="." unique_id=997286128 instance=ExtResource("36_location_overlay")]
+
+[node name="SpeedLines" type="Node2D" parent="."]
+z_index = -5
+script = ExtResource("39_speed_lines")
 
 [node name="Starfield" type="GPUParticles2D" parent="." unique_id=517482068]
 modulate = Color(1, 1, 1, 0.38039216)

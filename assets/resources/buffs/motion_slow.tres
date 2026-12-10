@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="BuffDef" format=3]
+[gd_resource type="Resource" script_class="BuffDef" format=3 uid="uid://bixap65d5wy8d"]
 
-[ext_resource type="Script" path="res://assets/scripts/resources/buff_def.gd" id="1_def"]
-[ext_resource type="Texture2D" path="res://assets/sprites/buff/motion_slow.png" id="2_icon"]
-[ext_resource type="Script" path="res://assets/scripts/resources/stat_modifier.gd" id="3_mod"]
+[ext_resource type="Script" uid="uid://durwxwaunrxw" path="res://assets/scripts/resources/buff_def.gd" id="1_def"]
+[ext_resource type="Texture2D" uid="uid://qdtsboomgpki" path="res://assets/sprites/buff/motion_slow.png" id="2_icon"]
+[ext_resource type="Script" uid="uid://dml3uf3cb6buv" path="res://assets/scripts/resources/stat_modifier.gd" id="3_mod"]
 [ext_resource type="PackedScene" path="res://assets/prefabs/buffs/nebula_slow_buff_handler.tscn" id="4_handler"]
 
 [sub_resource type="Resource" id="StatModifier_motion_slow"]
@@ -19,7 +19,5 @@ icon = ExtResource("2_icon")
 is_debuff = true
 accent_color = Color(0.18, 0.48, 0.88, 1)
 duration = 5.0
-reapply_mode = "refresh"
-max_stacks = 1
 modifiers = Array[ExtResource("3_mod")]([SubResource("StatModifier_motion_slow")])
 handlers = Array[PackedScene]([ExtResource("4_handler")])
