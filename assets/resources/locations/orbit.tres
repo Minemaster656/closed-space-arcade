@@ -74,7 +74,7 @@ script = ExtResource("2_wave")
 start_pool = SubResource("Pool_w1_start")
 end_pool = SubResource("Pool_w1_end")
 entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_10"), SubResource("SE_medium_6"), SubResource("SE_ice_3"), SubResource("SE_shooter_2")])
-hp_multiplier = 1.5
+hp_multiplier = 2.0
 
 [sub_resource type="Resource" id="Pool_w2_end"]
 script = ExtResource("3_pool")
@@ -127,7 +127,7 @@ script = ExtResource("2_wave")
 start_pool = SubResource("Pool_w2_start")
 end_pool = SubResource("Pool_w2_end")
 entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_14"), SubResource("SE_medium_4"), SubResource("SE_ice_4"), SubResource("SE_shooter_3")])
-hp_multiplier = 2.0
+hp_multiplier = 3.0
 
 [resource]
 script = ExtResource("1_loc")
