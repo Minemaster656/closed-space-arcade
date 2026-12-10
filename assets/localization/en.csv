@@ -57,7 +57,7 @@ upgrade_projectile_speed_desc,Bullet speed x1.5,Скорость пуль x1.5
 upgrade_move_speed_title,Max speed,Максимальная скорость
 upgrade_move_speed_desc,+10% max speed per level.,+10% максимальной скорости за уровень.
 upgrade_piercing_title,Piercing,Пробивание
-upgrade_piercing_desc,Penetrate +1 target.,Пробитие +1 цели.
+upgrade_piercing_desc,Bullets pierce through one extra enemy: a single bullet hits multiple enemies.,Пули пробивают одного лишнего врага: одна пуля бьёт нескольких врагов.
 upgrade_more_metal_title,More metal,Больше металла
 upgrade_more_metal_desc,+25% metal.,+25% металла.
 upgrade_max_health_title,Max health,Максимальное здоровье
@@ -84,18 +84,18 @@ ui_reward_title,Choose a card,Выбери карточку
 card_laser_title,Laser,Лазер
 card_laser_desc,"Rare comet card. Prototype: effect is not implemented yet.","Редкая карта кометы. Прототип: эффект пока не реализован."
 card_multishot_title,Multishot,Мультивыстрел
-card_multishot_desc,"Adds one bullet per stack, up to 5. Always keeps a center shot; even counts add one random side shot.","Добавляет пулю за стак, до 5. Всегда оставляет центральный выстрел; чётное количество добавляет один случайный боковой."
+card_multishot_desc,"Adds one bullet per stack. Always keeps a center shot; even counts add one random side shot.","Добавляет пулю за стак. Всегда оставляет центральный выстрел; чётное количество добавляет один случайный боковой."
 card_damage_title,Damage,Урон
 card_damage_desc,+1 bullet damage.,+1 урона пули.
 card_fire_rate_title,Fire rate,Скорострельность
 card_fire_rate_desc,"Shoot 12% faster.","Стрельба на 12% быстрее."
 card_pierce_title,Piercing,Пробивание
-card_pierce_desc,+1 pierced target.,+1 пробиваемая цель.
+card_pierce_desc,+1 pierce: one bullet pierces multiple enemies.,+1 пробитие: одна пуля пробивает нескольких врагов.
 card_projectile_speed_title,Projectile speed,Скорость снарядов
 card_projectile_speed_desc,Bullet speed +20%.,Скорость пуль +20%.
 card_move_speed_title,Max speed,Максимальная скорость
-card_move_speed_desc,+10% max speed. Max 7.,+10% максимальной скорости. Максимум 7.
-card_overcharge_title,Overcharge,Перезаряд
+card_move_speed_desc,+10% max speed.,+10% максимальной скорости.
+card_overcharge_title,Overcharge,Перегрузка
 card_overcharge_desc,"Rare comet card: +2 damage and +15% bullet speed.","Редкая карта кометы: +2 урона и +15% скорости пуль."
 card_heal_title,Heal,Лечение
 card_heal_desc,Restore 10% of max health.,Восстанавливает 10% максимального здоровья.
@@ -104,11 +104,11 @@ card_max_health_desc,+25% max health. Keeps your health percentage.,+25% мак�
 card_heal_comet_title,Heal,Лечение
 card_heal_comet_desc,"Rare comet card: restore 25% of max health.","Редкая карта кометы: восстанавливает 25% максимального здоровья."
 card_big_selection_title,Big selection,Большой выбор
-card_big_selection_desc,"Rare comet card: +5% chance for 3 cards. Max 4.","Редкая карта кометы: +5% шанса на 3 карточки. Максимум 4."
+card_big_selection_desc,"Rare comet card: +5% chance for 3 cards.","Редкая карта кометы: +5% шанса на 3 карточки."
 card_shield_generator_title,Shield generator,Генератор щита
-card_shield_generator_desc,"+1% shield per enemy killed. Stacks with the upgrade. Max 5.","+1% щита за каждого убитого врага. Складывается с улучшением. Максимум 5."
+card_shield_generator_desc,"+1% shield per enemy killed. Stacks with the upgrade.","+1% щита за каждого убитого врага. Складывается с улучшением."
 card_reflective_shield_title,Reflective shield,Отражающий щит
-card_reflective_shield_desc,"Every 60s the shield reflects projectiles for 5s per stack. Max 6.","Каждые 60с щит отражает снаряды 5с за стак. Максимум 6."
+card_reflective_shield_desc,"Every 60s the shield reflects projectiles for 5s per stack.","Каждые 60с щит отражает снаряды 5с за стак."
 ui_location_title,Choose a location,Выбери локацию
 location_orbit_title,Orbit,Орбита
 location_orbit_desc,"A quiet orbit. Weave between asteroids and collect comets.","Спокойная орбита. Лавируй между астероидами и собирай кометы."
