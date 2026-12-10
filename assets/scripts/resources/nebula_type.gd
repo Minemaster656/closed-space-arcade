@@ -32,7 +32,7 @@ class_name NebulaType
 ## Базовая скорость (умножается на speed_multiplier пула = скорость прироста метров).
 @export var speed: float = 100.0
 ## Радиус области обнаружения (накладывает дебафф на попавших внутрь).
-@export var detection_radius: float = 130.0
+@export var detection_radius: float = 65.0
 
 @export_group("Debuff")
 ## Дебафф, накладываемый на попавших в туманность.
