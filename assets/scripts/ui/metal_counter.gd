@@ -8,9 +8,9 @@ var _tween: Tween
 
 
 func _ready() -> void:
-	GameState.metal_changed.connect(_refresh)
+	GameState.meta.metal_changed.connect(_refresh)
 	resized.connect(_update_pivot)
-	_refresh(GameState.metal)
+	_refresh(GameState.meta.metal)
 
 
 func _refresh(value: int) -> void:

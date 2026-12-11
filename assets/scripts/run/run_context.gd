@@ -53,13 +53,13 @@ func setup(
 	add_child(progression)
 	progression.setup(self)
 
-	stats.set_base(&"damage", rocket.damage)
-	stats.set_base(&"shoot_cooldown", rocket.shoot_cooldown)
-	stats.set_base(&"bullet_speed", rocket.bullet_speed)
-	stats.set_base(&"bullet_pierce", float(rocket.bullet_pierce))
-	stats.set_base(&"hp", rocket.max_hp)
-	stats.set_base(&"move_speed", rocket.move_speed_multiplier)
-	stats.set_base(&"world_speed", 1.0)
+	stats.set_base(GameStats.stat(GameStats.Stat.DAMAGE), rocket.damage)
+	stats.set_base(GameStats.stat(GameStats.Stat.SHOOT_COOLDOWN), rocket.shoot_cooldown)
+	stats.set_base(GameStats.stat(GameStats.Stat.BULLET_SPEED), rocket.bullet_speed)
+	stats.set_base(GameStats.stat(GameStats.Stat.BULLET_PIERCE), float(rocket.bullet_pierce))
+	stats.set_base(GameStats.stat(GameStats.Stat.HP), rocket.max_hp)
+	stats.set_base(GameStats.stat(GameStats.Stat.MOVE_SPEED), rocket.move_speed_multiplier)
+	stats.set_base(GameStats.stat(GameStats.Stat.WORLD_SPEED), 1.0)
 	stats.recalculate()
 
 	buffs = BuffSystem.new()
@@ -93,7 +93,7 @@ func _on_enemy_destroyed(_event: Dictionary) -> void:
 ## Шанс получить на выбор 3 карточки вместо 2. Бонусы категории
 ## «большой выбор» (мета-апгрейд + карта кометы) суммируются.
 func get_big_selection_chance() -> float:
-	var levels := GameState.get_upgrade_level(GameState.UPGRADE_BIG_SELECTION)
+	var levels := GameState.get_upgrade_level(MetaCatalog.UPGRADE_BIG_SELECTION)
 	var stacks := get_card_count(&"big_selection_comet")
 	return float(levels + stacks) * 0.05
 
@@ -198,14 +198,14 @@ func multiply_modifier(key: StringName, factor: float) -> void:
 func apply_challenge_modifiers() -> void:
 	if rocket == null:
 		return
-	var hp_mult := get_modifier(&"hp_multiplier", 1.0)
+	var hp_mult := get_modifier(GameStats.modifier(GameStats.Modifier.HP), 1.0)
 	if not is_equal_approx(hp_mult, 1.0):
 		rocket.set_max_hp(rocket.max_hp * hp_mult)
-	var dmg_mult := get_modifier(&"damage_multiplier", 1.0)
+	var dmg_mult := get_modifier(GameStats.modifier(GameStats.Modifier.DAMAGE), 1.0)
 	if not is_equal_approx(dmg_mult, 1.0):
 		rocket.damage *= dmg_mult
-	stats.set_base(&"damage", rocket.damage)
-	stats.set_base(&"hp", rocket.max_hp)
+	stats.set_base(GameStats.stat(GameStats.Stat.DAMAGE), rocket.damage)
+	stats.set_base(GameStats.stat(GameStats.Stat.HP), rocket.max_hp)
 	stats.recalculate()
 	_apply_stats()
 
@@ -223,9 +223,9 @@ func apply_stats() -> void:
 func _apply_stats() -> void:
 	if rocket == null:
 		return
-	rocket.damage = get_stat(&"damage", rocket.damage)
-	rocket.shoot_cooldown = maxf(0.02, get_stat(&"shoot_cooldown", rocket.shoot_cooldown))
-	rocket.bullet_speed = get_stat(&"bullet_speed", rocket.bullet_speed)
-	rocket.bullet_pierce = int(round(get_stat(&"bullet_pierce", float(rocket.bullet_pierce))))
-	rocket.set_max_hp(get_stat(&"hp", rocket.max_hp))
-	rocket.set_move_speed(get_stat(&"move_speed", 1.0))
+	rocket.damage = get_stat(GameStats.stat(GameStats.Stat.DAMAGE), rocket.damage)
+	rocket.shoot_cooldown = maxf(0.02, get_stat(GameStats.stat(GameStats.Stat.SHOOT_COOLDOWN), rocket.shoot_cooldown))
+	rocket.bullet_speed = get_stat(GameStats.stat(GameStats.Stat.BULLET_SPEED), rocket.bullet_speed)
+	rocket.bullet_pierce = int(round(get_stat(GameStats.stat(GameStats.Stat.BULLET_PIERCE), float(rocket.bullet_pierce))))
+	rocket.set_max_hp(get_stat(GameStats.stat(GameStats.Stat.HP), rocket.max_hp))
+	rocket.set_move_speed(get_stat(GameStats.stat(GameStats.Stat.MOVE_SPEED), 1.0))

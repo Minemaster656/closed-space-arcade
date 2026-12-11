@@ -10,8 +10,6 @@ extends Control
 const DESIGN_SIZE := Vector2(720.0, 1280.0)
 const DESIGN_ASPECT := 720.0 / 1280.0
 const GAME_SCENE := "res://assets/scenes/game.tscn"
-const GAME_VIEWPORT_GROUP := &"game_viewport"
-const GAME_ROOT_GROUP := &"game_root"
 
 @onready var _backdrop: TextureRect = $Backdrop
 @onready var _game_container: SubViewportContainer = $GameContainer
@@ -21,13 +19,13 @@ const GAME_ROOT_GROUP := &"game_root"
 
 
 func _ready() -> void:
-	add_to_group(&"app_frame")
+	add_to_group(GameGroups.name(GameGroups.Group.APP_FRAME))
 	# Контейнер и SubViewport должны продолжать обрабатывать ввод, когда
 	# дерево на паузе: иначе кнопка Resume внутри игрового Viewport не кликается.
 	# Сама игровая сцена при этом явно стоит в PROCESS_MODE_PAUSABLE.
 	_game_container.process_mode = Node.PROCESS_MODE_ALWAYS
 	_game_viewport.process_mode = Node.PROCESS_MODE_ALWAYS
-	_game_viewport.add_to_group(GAME_VIEWPORT_GROUP)
+	_game_viewport.add_to_group(GameGroups.name(GameGroups.Group.GAME_VIEWPORT))
 	# 2D-раскладка остаётся в дизайн-размере 720x1280, а рендер идёт в
 	# физическом разрешении окна. Без этого игра рисовалась в 720x1280 и
 	# растягивалась, из-за чего текст и иконки становились мыльными.
@@ -62,12 +60,12 @@ func change_scene(path: String) -> void:
 		return
 
 	for child in _game_viewport.get_children():
-		child.remove_from_group(GAME_ROOT_GROUP)
+		child.remove_from_group(GameGroups.name(GameGroups.Group.GAME_ROOT))
 		_game_viewport.remove_child(child)
 		child.queue_free()
 
 	var instance := packed.instantiate()
-	instance.add_to_group(GAME_ROOT_GROUP)
+	instance.add_to_group(GameGroups.name(GameGroups.Group.GAME_ROOT))
 	_game_viewport.add_child(instance)
 
 

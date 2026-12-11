@@ -43,11 +43,11 @@ func recalculate() -> void:
 			continue
 		var current := float(_values.get(modifier.stat, 0.0))
 		match modifier.operation:
-			"add":
+			GameStats.OP_ADD:
 				current += modifier.value
-			"mul":
+			GameStats.OP_MUL:
 				current *= modifier.value
-			"set":
+			GameStats.OP_SET:
 				current = modifier.value
 		_values[modifier.stat] = current
 

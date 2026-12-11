@@ -47,7 +47,7 @@ func test_pick_offers_clamps_count():
 
 func test_max_stacks_excludes_maxed_card():
 	var pool := CardPool.new()
-	var c := _card(&"stacky", max_stacks: 1)
+	var c := _card(&"stacky", 1.0, 1)
 	pool.cards = [c]
 	var ctx := FakeContext.new()
 	ctx.counts[&"stacky"] = 1
@@ -59,7 +59,7 @@ func test_max_stacks_excludes_maxed_card():
 
 func test_repeat_falloff_reduces_eligibility_weight():
 	var pool := CardPool.new()
-	var c := _card(&"a", weight: 10.0)
+	var c := _card(&"a", 10.0)
 	c.repeat_falloff = 0.0
 	pool.cards = [c]
 	var ctx := FakeContext.new()

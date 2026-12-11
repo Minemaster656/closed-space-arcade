@@ -47,6 +47,14 @@ enemy_bullet=""
 enemy=""
 collectable=""
 damageable=""
+app_frame=""
+game_root=""
+game_viewport=""
+player=""
+asteroid=""
+shard=""
+nebula=""
+lego-break=""
 
 [internationalization]
 

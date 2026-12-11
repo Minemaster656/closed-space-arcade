@@ -105,7 +105,7 @@ var _low_fps_time: float = 0.0
 func _ready() -> void:
     _camera_shake = get_node_or_null(camera_path) as CameraShake2D
     _screen_flash = get_node_or_null(screen_flash_path) as ScreenFlash
-    _rocket = get_tree().get_first_node_in_group("player") as Rocket
+    _rocket = get_tree().get_first_node_in_group(GameGroups.name(GameGroups.Group.PLAYER)) as Rocket
     if _rocket != null:
         _rocket.died.connect(_on_rocket_died)
 
@@ -301,7 +301,7 @@ func _on_comet_collected(event: Dictionary) -> void:
 
 func _on_rocket_died() -> void:
     if not is_instance_valid(_rocket):
-        _rocket = get_tree().get_first_node_in_group("player") as Rocket
+        _rocket = get_tree().get_first_node_in_group(GameGroups.name(GameGroups.Group.PLAYER)) as Rocket
     if not is_instance_valid(_rocket):
         return
     play(&"explosion_player", _rocket.global_position, Vector2.ZERO, PLAYER_TINT, 1.0)

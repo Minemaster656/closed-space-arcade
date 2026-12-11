@@ -9,7 +9,6 @@ class_name Nebula
 
 signal despawned(who: Area2D)
 
-const GROUP_NEBULA := &"nebula"
 const BOUNDS_CHECK_INTERVAL := 0.2
 const DUST_TEXTURE_PATH := "res://assets/sprites/asteroids/dust.png"
 
@@ -77,8 +76,8 @@ func setup(
 
 	visible = true
 	set_process(true)
-	if not is_in_group(GROUP_NEBULA):
-		add_to_group(GROUP_NEBULA)
+	if not is_in_group(GameGroups.name(GameGroups.Group.NEBULA)):
+		add_to_group(GameGroups.name(GameGroups.Group.NEBULA))
 	set_deferred("monitorable", true)
 
 
@@ -125,7 +124,7 @@ func park() -> void:
 		_set_enemy_speed(enemy, 1.0)
 	_enemies_inside.clear()
 	_enemy_linger.clear()
-	remove_from_group(GROUP_NEBULA)
+	remove_from_group(GameGroups.name(GameGroups.Group.NEBULA))
 	set_deferred("monitorable", false)
 	_clear_dust()
 	global_position = Vector2(0.0, 100000.0)
@@ -206,7 +205,7 @@ func _set_enemy_speed(enemy: Node, multiplier: float) -> void:
 func _enemy_slow_factor() -> float:
 	if type != null and type.debuff != null:
 		for modifier in type.debuff.modifiers:
-			if modifier != null and modifier.stat == &"move_speed" and modifier.operation == "mul":
+			if modifier != null and modifier.stat == GameStats.stat(GameStats.Stat.MOVE_SPEED) and modifier.operation == GameStats.OP_MUL:
 				return clampf(modifier.value, 0.0, 1.0)
 	return 0.5
 

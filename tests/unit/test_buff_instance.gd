@@ -1,7 +1,6 @@
 extends GutTest
 
-class FakeRunContext extends Node:
-	var stats = preload("res://assets/scripts/run/stat_sheet.gd").new()
+class FakeRunContext extends RunContext:
 	func apply_stats():
 		pass
 
@@ -40,7 +39,6 @@ func test_begin_applies_modifiers_via_context_stats():
 	def.duration = 5.0
 	def.modifiers = []
 	var ctx := FakeRunContext.new()
-	stats_spy := ctx.stats
 	var inst := preload("res://assets/scripts/buffs/buff_instance.gd").new()
 	inst.setup(ctx, def)
 	inst.begin(Node.new())

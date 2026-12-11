@@ -82,8 +82,8 @@ func setup(
 	_sprite.scale = _sprite_base_scale
 	visible = true
 	set_process(true)
-	add_to_group("damageable")
-	add_to_group("collision_damage")
+	add_to_group(GameGroups.name(GameGroups.Group.DAMAGEABLE))
+	add_to_group(GameGroups.name(GameGroups.Group.COLLISION_DAMAGE))
 	set_deferred("monitorable", true)
 	hp_bar.reset(_max_hp, _hp)
 	_shield.setup(
@@ -101,8 +101,8 @@ func park() -> void:
 	_kill_tweens()
 	visible = false
 	set_process(false)
-	remove_from_group("damageable")
-	remove_from_group("collision_damage")
+	remove_from_group(GameGroups.name(GameGroups.Group.DAMAGEABLE))
+	remove_from_group(GameGroups.name(GameGroups.Group.COLLISION_DAMAGE))
 	set_deferred("monitorable", false)
 	scale = Vector2.ONE
 	modulate = Color.WHITE
@@ -229,8 +229,8 @@ func _die() -> void:
 		return
 	_dead = true
 	_velocity = Vector2.ZERO
-	remove_from_group("damageable")
-	remove_from_group("collision_damage")
+	remove_from_group(GameGroups.name(GameGroups.Group.DAMAGEABLE))
+	remove_from_group(GameGroups.name(GameGroups.Group.COLLISION_DAMAGE))
 	set_deferred("monitorable", false)
 	hp_bar.hide_bar()
 	_shield.hide_shield()
@@ -276,8 +276,8 @@ func _despawn_out_of_bounds() -> void:
 	if _dead:
 		return
 	_dead = true
-	remove_from_group("damageable")
-	remove_from_group("collision_damage")
+	remove_from_group(GameGroups.name(GameGroups.Group.DAMAGEABLE))
+	remove_from_group(GameGroups.name(GameGroups.Group.COLLISION_DAMAGE))
 	set_deferred("monitorable", false)
 	hp_bar.hide_bar()
 	_shield.hide_shield()

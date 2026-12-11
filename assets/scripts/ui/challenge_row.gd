@@ -43,7 +43,7 @@ func get_challenge_id() -> StringName:
 func refresh() -> void:
     if _def == null:
         return
-    var active := GameState.is_challenge_active(_def.id)
+    var active := GameState.meta.is_challenge_active(_def.id)
     _suppress = true
     _toggle.button_pressed = active
     # Тоггл остаётся кликабельным: при активном забеге покажем подсказку,
@@ -58,11 +58,11 @@ func refresh() -> void:
 func _on_toggled(enabled: bool) -> void:
     if _suppress or _def == null:
         return
-    if not GameState.can_change_challenges():
+    if not GameState.meta.can_change_challenges():
         refresh()
         blocked.emit(_def.id)
         return
-    if not GameState.toggle_challenge(_def.id, enabled):
+    if not GameState.meta.toggle_challenge(_def.id, enabled):
         refresh()
         return
     toggled.emit(_def.id, enabled)

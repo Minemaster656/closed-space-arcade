@@ -115,15 +115,15 @@ func _ready() -> void:
     _reset_confirm.confirmed.connect(_on_reset_confirmed)
     _back_button.pressed.connect(_close_shop)
     _buy_button.pressed.connect(_on_buy_point_pressed)
-    GameState.upgrades_changed.connect(_refresh_rows)
-    GameState.upgrades_changed.connect(_refresh_purchase_bar)
-    GameState.metal_changed.connect(_on_metal_changed)
-    GameState.free_points_changed.connect(_on_free_points_changed)
-    GameState.upgrade_point_allocated.connect(_on_point_allocated)
-    GameState.upgrade_point_deallocated.connect(_on_point_deallocated)
-    GameState.record_distance_changed.connect(_on_record_distance_changed)
-    GameState.challenges_changed.connect(_on_challenges_changed)
-    GameState.upgrades_changed.connect(_refresh_challenges_button)
+    GameState.meta.upgrades_changed.connect(_refresh_rows)
+    GameState.meta.upgrades_changed.connect(_refresh_purchase_bar)
+    GameState.meta.metal_changed.connect(_on_metal_changed)
+    GameState.meta.free_points_changed.connect(_on_free_points_changed)
+    GameState.meta.upgrade_point_allocated.connect(_on_point_allocated)
+    GameState.meta.upgrade_point_deallocated.connect(_on_point_deallocated)
+    GameState.meta.record_distance_changed.connect(_on_record_distance_changed)
+    GameState.meta.challenges_changed.connect(_on_challenges_changed)
+    GameState.meta.upgrades_changed.connect(_refresh_challenges_button)
     get_viewport().size_changed.connect(_on_viewport_resized)
 
     _build_rows()
@@ -143,8 +143,8 @@ func _ready() -> void:
 func _build_rows() -> void:
     if upgrade_row_scene == null:
         return
-    for id in GameState.UPGRADE_ORDER:
-        var def := GameState.get_upgrade_def(id)
+    for id in GameState.meta.get_upgrade_order():
+        var def := GameState.meta.get_upgrade_def(id)
         if def == null:
             continue
         var row := upgrade_row_scene.instantiate() as UpgradeRow
@@ -156,7 +156,7 @@ func _build_rows() -> void:
 
 func _on_row_allocate_requested(id: StringName) -> void:
     var row := _find_row(id)
-    var success := GameState.allocate_upgrade_point(id)
+    var success := GameState.meta.unlock_upgrade(id)
     if row != null:
         row.notify_allocation_result(success, true)
 
@@ -164,8 +164,8 @@ func _on_row_allocate_requested(id: StringName) -> void:
 func _build_challenge_rows() -> void:
     if challenge_row_scene == null:
         return
-    for id in GameState.CHALLENGE_ORDER:
-        var def := GameState.get_challenge_def(id)
+    for id in GameState.meta.get_challenge_order():
+        var def := GameState.meta.get_challenge_def(id)
         if def == null:
             continue
         var row := challenge_row_scene.instantiate() as ChallengeRow
@@ -187,16 +187,16 @@ func _on_challenges_changed() -> void:
 
 
 func _refresh_challenges_button() -> void:
-    var unlocked := GameState.get_upgrade_level(GameState.UPGRADE_CHALLENGES) > 0
+    var unlocked := GameState.meta.get_upgrade_level(MetaCatalog.UPGRADE_CHALLENGES) > 0
     _challenges_button.disabled = false
     _challenges_button.modulate = Color.WHITE if unlocked else Color(0.7, 0.72, 0.8, 1.0)
 
 
 func _on_challenges_pressed() -> void:
-    if GameState.get_upgrade_level(GameState.UPGRADE_CHALLENGES) <= 0:
+    if GameState.meta.get_upgrade_level(MetaCatalog.UPGRADE_CHALLENGES) <= 0:
         _challenges_button.shake()
         _open_shop()
-        _highlight_upgrade(GameState.UPGRADE_CHALLENGES)
+        _highlight_upgrade(MetaCatalog.UPGRADE_CHALLENGES)
         return
     _open_challenges()
 
@@ -261,12 +261,12 @@ func _highlight_upgrade(id: StringName) -> void:
 func _on_row_deallocate_requested(id: StringName) -> void:
     var row := _find_row(id)
     # Нельзя снять очко с улучшения «Челленджи» во время забега.
-    if id == GameState.UPGRADE_CHALLENGES and not GameState.can_change_challenges():
+    if id == MetaCatalog.UPGRADE_CHALLENGES and not GameState.meta.can_change_challenges():
         if row != null:
             row.notify_allocation_result(false, false)
         _show_toast(tr("meta_challenges_locked_run"))
         return
-    var success := GameState.deallocate_upgrade_point(id)
+    var success := GameState.meta.lock_upgrade(id)
     if row != null:
         row.notify_allocation_result(success, false)
 
@@ -287,12 +287,12 @@ func _refresh_rows() -> void:
 
 
 func _refresh_purchase_bar(animate: bool = true) -> void:
-    var capacity := GameState.has_upgrade_capacity()
-    var price := GameState.get_next_point_price()
+    var capacity := GameState.meta.has_upgrade_capacity()
+    var price := GameState.meta.get_next_point_price()
     var state := 2
 
     if capacity:
-        var affordable := GameState.metal >= price
+        var affordable := GameState.meta.metal >= price
         state = 0 if affordable else 1
         _next_point_label.text = tr("meta_next_point")
         _buy_button.text = str(price)
@@ -330,11 +330,11 @@ func _set_bar_colors(bg: Color, border: Color, animate: bool) -> void:
 
 
 func _on_buy_point_pressed() -> void:
-    if not GameState.has_upgrade_capacity():
+    if not GameState.meta.has_upgrade_capacity():
         _buy_button.shake()
         return
 
-    if GameState.buy_upgrade_point():
+    if GameState.meta.buy_point():
         _buy_button.punch(1.14)
         _punch_control(_purchase_bar, 1.015)
         var from := _buy_button.get_global_rect().get_center()
@@ -353,7 +353,7 @@ func _on_free_points_changed(_value: int) -> void:
 
 
 func _refresh_free_points(animate: bool = true) -> void:
-    var value := GameState.upgrade_points
+    var value := GameState.meta.upgrade_points
     _free_points_label.text = tr("meta_free_points") % value
     _free_points_label.modulate = Color(1.0, 0.9, 0.55, 1.0) if value > 0 else Color(0.7, 0.72, 0.8, 1.0)
     _free_points_dot.modulate = Color.WHITE if value > 0 else Color(1.0, 1.0, 1.0, 0.35)
@@ -495,13 +495,13 @@ func _on_reset_pressed() -> void:
 
 
 func _on_reset_confirmed() -> void:
-    GameState.reset_save()
+    GameState.meta.reset_progress()
     _update_record()
     _refresh_run_panel()
 
 
 func _update_record() -> void:
-    _record.text = tr("meta_max_distance") % [int(GameState.record_distance), tr("ui_meter")]
+    _record.text = tr("meta_max_distance") % [int(GameState.meta.record_distance), tr("ui_meter")]
 
 
 func _open_shop() -> void:
@@ -617,7 +617,7 @@ func _on_play_pressed() -> void:
 ## локацию, дистанцию и кнопки «продолжить»/«уничтожить корабль». Если забега
 ## нет — предлагает начать новый с первой локации (орбита).
 func _refresh_run_panel() -> void:
-    var snapshot := GameState.get_run_snapshot()
+    var snapshot := GameState.run.get_snapshot()
     var has_run := not snapshot.is_empty()
 
     if has_run:
@@ -644,7 +644,7 @@ func _refresh_run_panel() -> void:
 
     _run_icon.visible = _run_icon.texture != null
 
-    var challenge_count := GameState.get_active_challenge_count()
+    var challenge_count := GameState.meta.get_active_challenge_count()
     _run_challenges.visible = challenge_count > 0
     if challenge_count > 0:
         _run_challenges.text = tr("meta_challenges_active") % challenge_count
@@ -686,7 +686,7 @@ func _on_destroy_pressed() -> void:
 
 
 func _on_destroy_confirmed() -> void:
-    GameState.clear_run_snapshot()
+    GameState.run.destroy_run()
     _refresh_run_panel()
 
 

@@ -43,16 +43,16 @@ func setup(context: RunContext, overlay: RewardOverlay, location_overlay: Locati
 
 
 func on_comet_collected(_comet: Comet) -> void:
-	_enqueue_reward(&"comet", true)
+	_enqueue_reward(RewardSource.name(RewardSource.Type.COMET), true)
 
 
 func on_level_up(_level: int) -> void:
-	_enqueue_reward(&"normal")
+	_enqueue_reward(RewardSource.name(RewardSource.Type.NORMAL))
 
 
 ## Последняя волна локации пройдена — предлагаем выбрать следующую локацию.
 func on_location_completed() -> void:
-	_enqueue_reward(&"location", true)
+	_enqueue_reward(RewardSource.name(RewardSource.Type.LOCATION), true)
 
 
 func on_run_dead() -> void:
@@ -98,7 +98,7 @@ func _begin_reward() -> void:
 func _show_next_offer() -> void:
 	while not _reward_queue.is_empty():
 		var source: StringName = _reward_queue.pop_front()
-		if source == &"location":
+		if source == RewardSource.name(RewardSource.Type.LOCATION):
 			var locations := _pick_location_offers()
 			if locations.is_empty():
 				continue
@@ -117,11 +117,16 @@ func _show_next_offer() -> void:
 	_finish_reward()
 
 
+func can_select_card() -> bool:
+	return state == State.REWARD and _context != null
+
+
+func get_context() -> RunContext:
+	return _context
+
+
 func _on_card_selected(card: CardDef) -> void:
-	if state != State.REWARD:
-		return
-	if _context != null:
-		_context.apply_card(card)
+	SelectCardCommand.new(self, card).execute()
 
 
 func _on_overlay_closed() -> void:

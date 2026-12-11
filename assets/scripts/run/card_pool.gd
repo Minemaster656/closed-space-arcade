@@ -12,7 +12,7 @@ class_name CardPool
 @export_range(1, 4) var max_offers: int = 4
 
 
-func pick_offers(count: int, context: Node, source: StringName = &"normal") -> Array[CardDef]:
+func pick_offers(count: int, context: Node, source: StringName = RewardSource.NORMAL) -> Array[CardDef]:
 	var source_cards := _cards_for_source(source)
 	var eligible: Array[CardDef] = []
 	for card in source_cards:
@@ -41,7 +41,7 @@ func pick_offers(count: int, context: Node, source: StringName = &"normal") -> A
 
 
 func _cards_for_source(source: StringName) -> Array[CardDef]:
-	if source == &"comet" and not comet_cards.is_empty():
+	if source == RewardSource.COMET and not comet_cards.is_empty():
 		return comet_cards
 	return cards
 

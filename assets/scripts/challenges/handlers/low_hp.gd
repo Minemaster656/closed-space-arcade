@@ -7,5 +7,5 @@ class_name LowHpChallenge
 func _on_start() -> void:
     if context == null:
         return
-    context.multiply_modifier(&"hp_multiplier", 0.5)
-    context.multiply_modifier(&"metal_multiplier", 1.15)
+    context.multiply_modifier(GameStats.modifier(GameStats.Modifier.HP), 0.5)
+    context.multiply_modifier(GameStats.modifier(GameStats.Modifier.METAL), 1.15)

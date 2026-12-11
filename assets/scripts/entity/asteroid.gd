@@ -3,10 +3,6 @@ class_name Asteroid
 
 signal despawned(who: Area2D)
 
-const GROUP_DAMAGEABLE := &"damageable"
-const GROUP_COLLISION_DAMAGE := &"collision_damage"
-const GROUP_ASTEROID := &"asteroid"
-const GROUP_SHARD := &"shard"
 const BOUNDS_CHECK_INTERVAL := 0.2
 
 @export_group("Movement")
@@ -122,10 +118,10 @@ func _sync_groups() -> void:
         return
 
     var is_shard := type.collectible
-    _set_group(GROUP_SHARD, is_shard)
-    _set_group(GROUP_ASTEROID, not is_shard)
-    _set_group(GROUP_DAMAGEABLE, type.damageable and not is_shard)
-    _set_group(GROUP_COLLISION_DAMAGE, type.harmful and not is_shard)
+    _set_group(GameGroups.name(GameGroups.Group.SHARD), is_shard)
+    _set_group(GameGroups.name(GameGroups.Group.ASTEROID), not is_shard)
+    _set_group(GameGroups.name(GameGroups.Group.DAMAGEABLE), type.damageable and not is_shard)
+    _set_group(GameGroups.name(GameGroups.Group.COLLISION_DAMAGE), type.harmful and not is_shard)
 
 
 func _set_group(group: StringName, enabled: bool) -> void:
@@ -281,10 +277,10 @@ func park() -> void:
     _kill_tweens()
     visible = false
     set_process(false)
-    remove_from_group(GROUP_DAMAGEABLE)
-    remove_from_group(GROUP_COLLISION_DAMAGE)
-    remove_from_group(GROUP_ASTEROID)
-    remove_from_group(GROUP_SHARD)
+    remove_from_group(GameGroups.name(GameGroups.Group.DAMAGEABLE))
+    remove_from_group(GameGroups.name(GameGroups.Group.COLLISION_DAMAGE))
+    remove_from_group(GameGroups.name(GameGroups.Group.ASTEROID))
+    remove_from_group(GameGroups.name(GameGroups.Group.SHARD))
     set_deferred("monitorable", false)
     hp_bar.hide_bar()
     _shield.hide_shield()
@@ -358,7 +354,7 @@ func _spawn_shatter_children(event: Dictionary = {}) -> void:
 
 func _update_magnet(delta: float) -> void:
     if not is_instance_valid(_player):
-        _player = get_tree().get_first_node_in_group("player") as Node2D
+        _player = get_tree().get_first_node_in_group(GameGroups.name(GameGroups.Group.PLAYER)) as Node2D
     if not is_instance_valid(_player):
         return
 
@@ -415,8 +411,8 @@ func _break_without_reward() -> void:
         return
     _dead = true
     _kill_tweens()
-    remove_from_group(GROUP_DAMAGEABLE)
-    remove_from_group(GROUP_COLLISION_DAMAGE)
+    remove_from_group(GameGroups.name(GameGroups.Group.DAMAGEABLE))
+    remove_from_group(GameGroups.name(GameGroups.Group.COLLISION_DAMAGE))
     set_deferred("monitorable", false)
     hp_bar.hide_bar()
     _shield.hide_shield()

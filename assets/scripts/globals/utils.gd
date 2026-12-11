@@ -24,7 +24,7 @@ func get_visible_world_rect() -> Rect2:
 ## Корень текущей игровой сцены. В обычном запуске это Game/MetaProgression
 ## внутри SubViewport оболочки, а не App из корневого viewport.
 func get_game_root() -> Node:
-	var root := get_tree().get_first_node_in_group(&"game_root")
+	var root := get_tree().get_first_node_in_group(GameGroups.name(GameGroups.Group.GAME_ROOT))
 	if root != null:
 		return root
 	return get_tree().current_scene
@@ -33,5 +33,5 @@ func get_game_root() -> Node:
 ## Игровая сцена живёт в SubViewport оболочки, а этот автолоад — в корневом
 ## viewport. Поэтому размеры мира нужно брать у игрового viewport'а.
 func _game_viewport() -> Viewport:
-	var viewport := get_tree().get_first_node_in_group(&"game_viewport") as Viewport
+	var viewport := get_tree().get_first_node_in_group(GameGroups.name(GameGroups.Group.GAME_VIEWPORT)) as Viewport
 	return viewport if viewport != null else get_viewport()

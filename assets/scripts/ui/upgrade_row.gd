@@ -68,7 +68,7 @@ func refresh() -> void:
     if _def == null:
         return
 
-    var level := GameState.get_upgrade_level(_def.id)
+    var level := GameState.meta.get_upgrade_level(_def.id)
     var maxed := _def.is_maxed(level)
     var level_text := ""
     if _def.max_level > 0:
@@ -78,7 +78,7 @@ func refresh() -> void:
     _level_label.text = level_text
 
     _minus_button.disabled = level <= 0
-    _plus_button.disabled = maxed or GameState.upgrade_points <= 0
+    _plus_button.disabled = maxed or GameState.meta.upgrade_points <= 0
     _plus_button.tooltip_text = tr("upgrade_max") if maxed else tr("upgrade_plus_tip")
 
     # Приглушаем недоступную кнопку, чтобы состояние читалось без наведения.

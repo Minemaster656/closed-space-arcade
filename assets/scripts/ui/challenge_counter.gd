@@ -12,7 +12,7 @@ const TEXT_COLOR := Color(1.0, 1.0, 1.0, 1.0)
 func _ready() -> void:
     mouse_filter = Control.MOUSE_FILTER_IGNORE
     custom_minimum_size = Vector2(RADIUS * 2.0, RADIUS * 2.0)
-    GameState.challenges_changed.connect(_on_changed)
+    GameState.meta.challenges_changed.connect(_on_changed)
     queue_redraw()
 
 
@@ -21,7 +21,7 @@ func _on_changed() -> void:
 
 
 func _draw() -> void:
-    var count := GameState.get_active_challenge_count()
+    var count := GameState.meta.get_active_challenge_count()
     if count <= 0:
         return
     var center := size * 0.5

@@ -213,7 +213,7 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
 
     var asteroid := area as Asteroid
 
-    if area.is_in_group("collectable") and area.has_method("collect"):
+    if area.is_in_group(GameGroups.name(GameGroups.Group.COLLECTABLE)) and area.has_method("collect"):
         area.collect()
         return
 
@@ -251,7 +251,7 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
     if area is EnemyBullet and _try_reflect_enemy_bullet(area as EnemyBullet):
         return
 
-    if area.is_in_group("collision_damage") or hit_damage > 0.0:
+    if area.is_in_group(GameGroups.name(GameGroups.Group.COLLISION_DAMAGE)) or hit_damage > 0.0:
         _take_damage(hit_damage, area)
 
     if area is EnemyBullet:
@@ -407,6 +407,6 @@ func _break_apart() -> void:
 
 func _collect_lego_parts(node: Node, out: Array[Node]) -> void:
     for child in node.get_children():
-        if child.is_in_group("lego-break"):
+        if child.is_in_group(GameGroups.name(GameGroups.Group.LEGO_BREAK)):
             out.append(child)
         _collect_lego_parts(child, out)

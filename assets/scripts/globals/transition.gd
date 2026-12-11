@@ -66,7 +66,7 @@ func goto(path: String, out_duration: float = FADE_DURATION, in_duration: float 
 	# В обычном запуске сцены живут внутри SubViewport оболочки AppFrame, чтобы
 	# сохранять вертикальный аспект. Fallback нужен при запуске сцены напрямую
 	# из редактора (F6).
-	var app := get_tree().get_first_node_in_group(&"app_frame")
+	var app := get_tree().get_first_node_in_group(GameGroups.name(GameGroups.Group.APP_FRAME))
 	if app != null and app.has_method("change_scene"):
 		app.call("change_scene", path)
 	else:

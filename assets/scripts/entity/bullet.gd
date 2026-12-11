@@ -40,7 +40,7 @@ func reset_state() -> void:
 func _on_area_entered(area: Area2D) -> void:
 	if _disposed:
 		return
-	if not area.is_in_group("damageable"):
+	if not area.is_in_group(GameGroups.name(GameGroups.Group.DAMAGEABLE)):
 		return
 	if area.has_method("is_damageable") and not area.is_damageable():
 		return

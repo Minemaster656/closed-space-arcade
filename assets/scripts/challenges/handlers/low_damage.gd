@@ -7,5 +7,5 @@ class_name LowDamageChallenge
 func _on_start() -> void:
     if context == null:
         return
-    context.multiply_modifier(&"damage_multiplier", 1.0 / 1.5)
-    context.multiply_modifier(&"metal_multiplier", 1.2)
+    context.multiply_modifier(GameStats.modifier(GameStats.Modifier.DAMAGE), 1.0 / 1.5)
+    context.multiply_modifier(GameStats.modifier(GameStats.Modifier.METAL), 1.2)

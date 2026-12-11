@@ -26,7 +26,7 @@ func start_run(run_context: RunContext) -> void:
         handler.start()
 
     _context.apply_challenge_modifiers()
-    GameState.run_metal_multiplier = _context.get_modifier(&"metal_multiplier", 1.0)
+    GameState.run_metal_multiplier = _context.get_modifier(GameStats.modifier(GameStats.Modifier.METAL), 1.0)
 
 
 func end_run() -> void:
@@ -42,7 +42,7 @@ func end_run() -> void:
 func get_enemy_spawn_multiplier() -> float:
     if _context == null:
         return 1.0
-    return _context.get_modifier(&"enemy_spawn_multiplier", 1.0)
+    return _context.get_modifier(GameStats.modifier(GameStats.Modifier.ENEMY_SPAWN), 1.0)
 
 
 func get_active_count() -> int:
