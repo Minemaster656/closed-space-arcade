@@ -22,7 +22,7 @@ func _on_shot_requested(event: Dictionary) -> void:
 	if shot == null or shot.specs.is_empty():
 		return
 
-	var count := clampi(1 + context.get_card_count(&"multishot"), 1, MAX_BULLETS)
+	var count := clampi(1 + context.get_card_count(CardIds.MULTISHOT), 1, MAX_BULLETS)
 	if count <= 1:
 		return
 

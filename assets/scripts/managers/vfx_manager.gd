@@ -16,7 +16,7 @@ const PRESETS := {
     &"muzzle": {
         "lifetime": 0.18, "fade": 0.05, "priority": 0, "cooldown": 0.01,
         "sparks": 2, "flash": 1, "flash_tex": &"muzzle", "speed": 0.65,
-        "scale": 0.75, "sound": &"shoot", "sound_volume": -5.0,
+        "scale": 0.75, "sound": AudioKeys.SHOOT, "sound_volume": -5.0,
     },
     &"hit": {
         "lifetime": 0.42, "fade": 0.12, "priority": 0, "cooldown": 0.02,
@@ -32,31 +32,31 @@ const PRESETS := {
         "lifetime": 1.1, "fade": 0.2, "priority": 1, "cooldown": 0.04,
         "sparks": 5, "debris": 6, "debris_tex": &"rock", "smoke": 2,
         "flash": 1, "speed": 1.0, "scale": 0.8, "shake": 0.07,
-        "sound": &"break_rock", "sound_volume": -2.0,
+        "sound": AudioKeys.BREAK_ROCK, "sound_volume": -2.0,
     },
     &"break_rock_large": {
         "lifetime": 1.25, "fade": 0.25, "priority": 2, "cooldown": 0.06,
         "sparks": 8, "debris": 10, "debris_tex": &"rock", "smoke": 4,
         "flash": 1, "speed": 1.15, "scale": 0.95, "shake": 0.14,
-        "sound": &"break_rock", "sound_volume": -1.0,
+        "sound": AudioKeys.BREAK_ROCK, "sound_volume": -1.0,
     },
     &"break_ice": {
         "lifetime": 1.1, "fade": 0.2, "priority": 1, "cooldown": 0.04,
         "sparks": 5, "debris": 6, "debris_tex": &"ice", "smoke": 2,
         "flash": 1, "speed": 1.0, "scale": 0.8, "shake": 0.07,
-        "sound": &"break_ice", "sound_volume": -2.0,
+        "sound": AudioKeys.BREAK_ICE, "sound_volume": -2.0,
     },
     &"break_metal": {
         "lifetime": 1.05, "fade": 0.2, "priority": 1, "cooldown": 0.04,
         "sparks": 6, "debris": 4, "debris_tex": &"metal", "smoke": 1,
         "flash": 1, "speed": 1.0, "scale": 0.8, "shake": 0.07,
-        "sound": &"break_metal", "sound_volume": -2.0,
+        "sound": AudioKeys.HIT_METAL, "sound_volume": -2.0,
     },
     &"explosion_enemy": {
         "lifetime": 1.2, "fade": 0.25, "priority": 2, "cooldown": 0.06,
         "sparks": 10, "debris": 4, "debris_tex": &"metal", "smoke": 4,
         "flash": 1, "speed": 1.25, "scale": 0.9, "shake": 0.18,
-        "sound": &"explosion_enemy", "sound_volume": -1.0,
+        "sound": AudioKeys.EXPLOSION_ENEMY, "sound_volume": -1.0,
     },
     &"explosion_player": {
         "lifetime": 1.25, "fade": 0.25, "priority": 3, "cooldown": 0.0,
@@ -67,13 +67,13 @@ const PRESETS := {
     &"pickup": {
         "lifetime": 0.55, "fade": 0.15, "priority": 0, "cooldown": 0.03,
         "sparkles": 3, "flash": 1, "speed": 0.7, "scale": 0.6,
-        "sound": &"pickup_shard", "sound_volume": -5.0,
+        "sound": AudioKeys.PICKUP_SHARD, "sound_volume": -5.0,
     },
     &"comet_pickup": {
         "lifetime": 0.8, "fade": 0.2, "priority": 1, "cooldown": 0.1,
         "sparkles": 8, "flash": 1, "speed": 0.9,
         "shake": 0.04, "screen_flash": 0.03, "scale": 0.85,
-        "sound": &"pickup_comet", "sound_volume": -3.0,
+        "sound": AudioKeys.PICKUP_COMET, "sound_volume": -3.0,
     },
 }
 
@@ -230,7 +230,7 @@ func _on_hit_resolved(event: Dictionary) -> void:
     var target: Area2D = event.get("target") as Area2D
     var position: Vector2 = event.get("position", Vector2.ZERO)
     var tint := ROCK_TINT
-    var sound := &"hit_rock"
+    var sound := AudioKeys.HIT_ROCK
     var heavy := false
 
     if target is Asteroid:
@@ -239,15 +239,15 @@ func _on_hit_resolved(event: Dictionary) -> void:
             var type_id := String(asteroid.type.id)
             if type_id == "ice":
                 tint = ICE_TINT
-                sound = &"hit_ice"
+                sound = AudioKeys.HIT_ICE
             elif type_id.begins_with("metal"):
                 tint = METAL_TINT
-                sound = &"hit_metal"
+                sound = AudioKeys.HIT_METAL
             if asteroid.type.collision_radius >= 35.0:
                 heavy = true
     elif target is ShooterEnemy:
         tint = ENEMY_TINT
-        sound = &"hit_metal"
+        sound = AudioKeys.HIT_METAL
         heavy = true
 
     play(&"hit_heavy" if heavy else &"hit", position, Vector2.ZERO, tint, 1.0, sound)
@@ -261,17 +261,17 @@ func _on_asteroid_destroyed(event: Dictionary) -> void:
 
     var id := &"break_rock"
     var tint := ROCK_TINT
-    var sound := &"break_rock"
+    var sound := AudioKeys.BREAK_ROCK
     var scale_mult := 1.0
 
     if type_id == "ice":
         id = &"break_ice"
         tint = ICE_TINT
-        sound = &"break_ice"
+        sound = AudioKeys.BREAK_ICE
     elif type_id.begins_with("metal"):
         id = &"break_metal"
         tint = METAL_TINT
-        sound = &"break_metal"
+        sound = AudioKeys.HIT_METAL
     elif type != null and type.collision_radius >= 35.0:
         id = &"break_rock_large"
 
@@ -281,22 +281,22 @@ func _on_asteroid_destroyed(event: Dictionary) -> void:
 func _on_asteroid_broken(event: Dictionary) -> void:
     var position: Vector2 = event.get("position", Vector2.ZERO)
     var direction: Vector2 = event.get("direction", Vector2.ZERO)
-    play(&"break_ice", position, direction, ICE_TINT, 1.0, &"break_ice")
+    play(&"break_ice", position, direction, ICE_TINT, 1.0, AudioKeys.BREAK_ICE)
 
 
 func _on_enemy_destroyed(event: Dictionary) -> void:
     var position: Vector2 = event.get("position", Vector2.ZERO)
-    play(&"explosion_enemy", position, Vector2.ZERO, ENEMY_TINT, 1.0, &"explosion_enemy")
+    play(&"explosion_enemy", position, Vector2.ZERO, ENEMY_TINT, 1.0, AudioKeys.EXPLOSION_ENEMY)
 
 
 func _on_shard_collected(event: Dictionary) -> void:
     var position: Vector2 = event.get("position", Vector2.ZERO)
-    play(&"pickup", position, Vector2.ZERO, GOLD_TINT, 1.0, &"pickup_shard")
+    play(&"pickup", position, Vector2.ZERO, GOLD_TINT, 1.0, AudioKeys.PICKUP_SHARD)
 
 
 func _on_comet_collected(event: Dictionary) -> void:
     var position: Vector2 = event.get("position", Vector2.ZERO)
-    play(&"comet_pickup", position, Vector2.ZERO, COMET_TINT, 1.0, &"pickup_comet")
+    play(&"comet_pickup", position, Vector2.ZERO, COMET_TINT, 1.0, AudioKeys.PICKUP_COMET)
 
 
 func _on_rocket_died() -> void:

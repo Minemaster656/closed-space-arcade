@@ -8,8 +8,8 @@ const SILENT_DB: float = -80.0
 const DEFAULT_VOLUME_DB: float = 0.0
 
 const TRACKS: Dictionary = {
-	"fly": "res://assets/music/fly.ogg",
-	"progression": "res://assets/music/progression.ogg",
+	AudioKeys.TRACK_FLY: "res://assets/music/fly.ogg",
+	AudioKeys.TRACK_PROGRESSION: "res://assets/music/progression.ogg",
 }
 
 var _players: Array[AudioStreamPlayer] = []

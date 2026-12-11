@@ -12,7 +12,7 @@ extends CardBehavior
 
 const CYCLE_SECONDS: float = 60.0
 const SECONDS_PER_STACK: float = 5.0
-const CARD_ID: StringName = &"reflective_shield"
+const CARD_ID: StringName = CardIds.REFLECTIVE_SHIELD
 
 @export var buff_def: BuffDef
 

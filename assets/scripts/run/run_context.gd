@@ -25,7 +25,7 @@ var modifiers: Dictionary = {}
 ## Процент щита, который даёт один уровень «генератора щита» за убитого врага.
 ## Уровень = мета-апгрейд (макс. 3 в магазине) + стаки карточки (макс. 5 в забеге).
 const SHIELD_PER_KILL_PER_LEVEL: float = 1.0
-const SHIELD_GENERATOR_CARD: StringName = &"shield_generator"
+const SHIELD_GENERATOR_CARD: StringName = CardIds.SHIELD_GENERATOR
 
 ## Показывали ли уже упругую подсказку у кометы в этом забеге.
 var hint_shown: bool = false
@@ -94,7 +94,7 @@ func _on_enemy_destroyed(_event: Dictionary) -> void:
 ## «большой выбор» (мета-апгрейд + карта кометы) суммируются.
 func get_big_selection_chance() -> float:
 	var levels := GameState.get_upgrade_level(MetaCatalog.UPGRADE_BIG_SELECTION)
-	var stacks := get_card_count(&"big_selection_comet")
+	var stacks := get_card_count(CardIds.BIG_SELECTION_COMET)
 	return float(levels + stacks) * 0.05
 
 

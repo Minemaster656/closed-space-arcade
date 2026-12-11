@@ -44,7 +44,7 @@ var _starfield: StarfieldController
 func _ready() -> void:
 	add_to_group(PauseManager.FOCUS_PAUSE_GROUP)
 	PauseManager.reset()
-	Music.play("fly")
+	Music.play(AudioKeys.TRACK_FLY)
 	pause_button.tooltip_text = tr("ui_pause")
 	pause_button.pressed.connect(_on_pause_pressed)
 	pause_overlay.shop_requested.connect(_on_exit_to_shop_requested)

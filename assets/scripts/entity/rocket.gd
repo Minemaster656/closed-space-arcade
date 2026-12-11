@@ -359,8 +359,8 @@ func _break_apart() -> void:
     _finger_follower.set_process(false)
     _finger_follower.set_process_unhandled_input(false)
     _sprite.set_process(false)
-    AudioManager.play_2d(&"explosion_player", global_position, break_sound_volume_db)
-    AudioManager.play_2d(&"lego_break", global_position, break_sound_volume_db)
+    AudioManager.play_2d(AudioKeys.EXPLOSION_PLAYER, global_position, break_sound_volume_db)
+    AudioManager.play_2d(AudioKeys.LEGO_BREAK, global_position, break_sound_volume_db)
 
     var host := Utils.get_game_root()
     if host == null:

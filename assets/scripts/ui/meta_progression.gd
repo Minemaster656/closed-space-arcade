@@ -79,7 +79,7 @@ func _ready() -> void:
     # от игровой сцены: иначе Back-твины идут в 5-20 раз медленнее.
     PauseManager.reset()
     PauseManager.set_can_pause(false)
-    Music.play("progression")
+    Music.play(AudioKeys.TRACK_PROGRESSION)
     _title.text = tr("meta_title")
     _shop_title.text = tr("meta_shop_title")
     _shop_button.text = tr("meta_shop_button")

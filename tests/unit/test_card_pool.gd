@@ -21,6 +21,7 @@ func test_pick_offers_capped_by_eligible_size():
 	var pool := CardPool.new()
 	pool.cards = [_card(&"a"), _card(&"b")]
 	var ctx := FakeContext.new()
+	add_child_autofree(ctx)
 	var offers := pool.pick_offers(5, ctx)
 	assert_eq(offers.size(), 2, "capped to eligible card count")
 
@@ -28,6 +29,7 @@ func test_pick_offers_no_duplicates():
 	var pool := CardPool.new()
 	pool.cards = [_card(&"a"), _card(&"b"), _card(&"c")]
 	var ctx := FakeContext.new()
+	add_child_autofree(ctx)
 	var offers := pool.pick_offers(10, ctx)
 	var ids := []
 	for c in offers:
@@ -41,6 +43,7 @@ func test_pick_offers_clamps_count():
 	var pool := CardPool.new()
 	pool.cards = [_card(&"a")]
 	var ctx := FakeContext.new()
+	add_child_autofree(ctx)
 	assert_eq(pool.pick_offers(-3, ctx).size(), 0, "negative count yields none")
 	assert_eq(pool.pick_offers(0, ctx).size(), 0, "zero count yields none")
 	assert_eq(pool.pick_offers(100, ctx).size(), 1, "oversized count capped to pool")
@@ -50,6 +53,7 @@ func test_max_stacks_excludes_maxed_card():
 	var c := _card(&"stacky", 1.0, 1)
 	pool.cards = [c]
 	var ctx := FakeContext.new()
+	add_child_autofree(ctx)
 	ctx.counts[&"stacky"] = 1
 	assert_eq(pool.pick_offers(3, ctx).size(), 0, "maxed stack card excluded")
 
@@ -63,6 +67,7 @@ func test_repeat_falloff_reduces_eligibility_weight():
 	c.repeat_falloff = 0.0
 	pool.cards = [c]
 	var ctx := FakeContext.new()
+	add_child_autofree(ctx)
 	# with one stack, weight -> 10 * 0.0^1 = 0 -> not eligible
 	ctx.counts[&"a"] = 1
 	assert_eq(pool.pick_offers(3, ctx).size(), 0, "zero falloff weight excludes repeated card")
