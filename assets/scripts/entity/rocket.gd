@@ -217,10 +217,6 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
         area.collect()
         return
 
-    if asteroid != null and asteroid.is_collectible():
-        asteroid.collect()
-        return
-
     var hit_damage := _contact_damage_of(area)
 
     var is_reflective := is_shield_reflective() and _shield != null and not _shield.is_empty()

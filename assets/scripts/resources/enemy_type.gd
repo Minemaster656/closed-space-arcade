@@ -36,10 +36,8 @@ class_name EnemyType
 @export var bullet_offset: float = 18.0
 
 @export_group("Drop")
-## Тип осколков, которые выпадают при смерти врага.
-@export var shard_type: AsteroidType
-@export_range(0, 4) var shard_min: int = 1
-@export_range(0, 4) var shard_max: int = 2
+## Таблица дропа при смерти: иконки ресурсов (магнитятся к ракете).
+@export var drops: Array[CollectableDrop] = []
 
 @export_group("Experience")
 ## Сколько XP получает игрок за уничтожение этого типа.

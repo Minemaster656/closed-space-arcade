@@ -163,6 +163,7 @@ func capture_run() -> Dictionary:
 		"asteroids": _asteroid_pool.capture(),
 		"enemies": _enemy_pool.capture(),
 		"nebulas": _nebula_pool.capture(),
+		"graphite": GameState.graphite,
 	}
 
 
@@ -211,6 +212,8 @@ func restore_run(snapshot: Dictionary) -> void:
 	_asteroid_pool.speed_multiplier = 1.0
 	_nebula_pool.speed_multiplier = 1.0
 	_speed_lines.speed_multiplier = 1.0
+
+	GameState.run.set_graphite(int(snapshot.get("graphite", 0)))
 
 	var asteroids: Variant = snapshot.get("asteroids", [])
 	_asteroid_pool.restore(asteroids if typeof(asteroids) == TYPE_ARRAY else [])

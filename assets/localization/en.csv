@@ -2,6 +2,9 @@ keys,en,ru
 meta_title,Upgrades,Улучшения
 meta_play,Let's go!,Поехали!
 ui_metal,"METAL: %d","МЕТАЛЛ: %d"
+resource_metal_name,Metal,Металл
+resource_graphite_name,Graphite,Графит
+resource_golden_sphere_name,Golden sphere,Золотая сфера
 ui_distance,"Distance: %d%s","Дистанция: %d%s"
 ui_distance_progress,"Distance: %d%s/%d","Дистанция: %d%s/%d"
 ui_meter,"m","м"
@@ -27,7 +30,7 @@ meta_shop_title,Upgrades,Улучшения
 meta_back,Back,Назад
 meta_reset,Reset progress,Сбросить прогресс
 meta_reset_title,Reset save,Сброс сохранения
-meta_reset_confirm,"Delete all progress: metal, record and upgrades?","Удалить весь прогресс: металл, рекорд и улучшения?"
+meta_reset_confirm,"Delete all progress: metal, golden spheres, record and upgrades?","Удалить весь прогресс: металл, золотые сферы, рекорд и улучшения?"
 meta_reset_ok,Reset,Сбросить
 meta_reset_cancel,Cancel,Отмена
 meta_next_point,Next upgrade point:,Следующее очко улучшений:

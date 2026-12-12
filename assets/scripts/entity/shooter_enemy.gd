@@ -10,6 +10,7 @@ class_name ShooterEnemy
 signal despawned(who: Area2D)
 
 const POOL_PATH: String = "Managers/AsteroidPool"
+const COLLECTABLE_POOL_PATH: String = "Managers/CollectablePool"
 const BULLET_POOL_PATH: String = "Managers/EnemyBulletPool"
 const DESPAWN_MARGIN: float = 0.15
 
@@ -33,6 +34,7 @@ var _shoot_timer: float = 0.0
 var _dead: bool = false
 var _pool: AsteroidPool
 var _bullet_pool: EnemyBulletPool
+var _collectable_pool: CollectablePool
 var _bounds_timer: float = 0.0
 var _sprite_base_scale: Vector2 = Vector2.ONE
 var _default_texture: Texture2D
@@ -214,6 +216,8 @@ func _resolve_pools() -> void:
 		_pool = scene.get_node_or_null(POOL_PATH) as AsteroidPool
 	if not is_instance_valid(_bullet_pool):
 		_bullet_pool = scene.get_node_or_null(BULLET_POOL_PATH) as EnemyBulletPool
+	if not is_instance_valid(_collectable_pool):
+		_collectable_pool = scene.get_node_or_null(COLLECTABLE_POOL_PATH) as CollectablePool
 
 
 func _shoot() -> void:
@@ -240,18 +244,18 @@ func _die() -> void:
 		"type_id": type.id if type != null else &"",
 		"position": global_position,
 	})
-	_drop_shards()
+	_drop_loot()
 	_play_death_animation()
 
 
-func _drop_shards() -> void:
-	if type == null or type.shard_type == null or not is_instance_valid(_pool):
+func _drop_loot() -> void:
+	if type == null or type.drops.is_empty():
 		return
-	var count := randi_range(type.shard_min, type.shard_max)
-	for i in count:
-		var offset := Vector2(randf_range(-12.0, 12.0), randf_range(-12.0, 12.0))
-		var speed := randf_range(type.shard_type.min_speed, type.shard_type.max_speed)
-		_pool.spawn(type.shard_type, global_position + offset, Vector2.DOWN, speed)
+	if not is_instance_valid(_collectable_pool):
+		_resolve_pools()
+	if not is_instance_valid(_collectable_pool):
+		return
+	_collectable_pool.drop_at(type.drops, global_position, Vector2.DOWN * type.base_drift * 0.4)
 
 
 func _play_death_animation() -> void:

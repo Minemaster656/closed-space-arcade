@@ -1,9 +1,30 @@
-[gd_resource type="Resource" script_class="EnemyType" format=3]
+[gd_resource type="Resource" script_class="EnemyType" format=3 uid="uid://beexxhhq1c8jy"]
 
-[ext_resource type="Script" path="res://assets/scripts/resources/enemy_type.gd" id="1_enemy_type"]
-[ext_resource type="PackedScene" path="res://assets/prefabs/shooter_enemy.tscn" id="2_scene"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/shielded_shooter.png" id="3_texture"]
-[ext_resource type="Resource" path="res://assets/resources/asteroids/metal_shard.tres" id="4_shard"]
+[ext_resource type="Script" uid="uid://dulb6my0d8gk1" path="res://assets/scripts/resources/enemy_type.gd" id="1_enemy_type"]
+[ext_resource type="PackedScene" uid="uid://4xweel8in5xt" path="res://assets/prefabs/shooter_enemy.tscn" id="2_scene"]
+[ext_resource type="Texture2D" uid="uid://c11uinamg42y6" path="res://assets/sprites/enemies/shielded_shooter.png" id="3_texture"]
+[ext_resource type="Script" uid="uid://cypcn7kpejhbl" path="res://assets/scripts/resources/collectable_drop.gd" id="4_drop_script"]
+[ext_resource type="Resource" path="res://assets/resources/collectables/graphite.tres" id="5_graphite"]
+[ext_resource type="Resource" path="res://assets/resources/collectables/metal.tres" id="6_metal"]
+[ext_resource type="Resource" path="res://assets/resources/collectables/golden_sphere.tres" id="7_golden"]
+
+[sub_resource type="Resource" id="Resource_graphite_drop"]
+script = ExtResource("4_drop_script")
+resource = ExtResource("5_graphite")
+min_amount = 2
+max_amount = 3
+
+[sub_resource type="Resource" id="Resource_metal_drop"]
+script = ExtResource("4_drop_script")
+resource = ExtResource("6_metal")
+min_amount = 1
+max_amount = 3
+
+[sub_resource type="Resource" id="Resource_golden_drop"]
+script = ExtResource("4_drop_script")
+resource = ExtResource("7_golden")
+min_amount = 1
+max_amount = 1
 
 [resource]
 script = ExtResource("1_enemy_type")
@@ -13,6 +34,5 @@ scene = ExtResource("2_scene")
 texture = ExtResource("3_texture")
 shield_max_ratio = 0.5
 shield_ratio = 0.5
-contact_damage = 40.0
-shard_type = ExtResource("4_shard")
+drops = Array[ExtResource("4_drop_script")]([SubResource("Resource_graphite_drop"), SubResource("Resource_metal_drop"), SubResource("Resource_golden_drop")])
 xp_value = 8

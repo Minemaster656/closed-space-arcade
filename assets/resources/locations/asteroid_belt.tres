@@ -12,7 +12,7 @@
 [ext_resource type="Resource" uid="uid://6or38fycyiuj" path="res://assets/resources/asteroids/ice.tres" id="9_ice"]
 [ext_resource type="Resource" uid="uid://dfbu0i57ashgc" path="res://assets/resources/enemies/shooter.tres" id="10_shooter"]
 [ext_resource type="Resource" path="res://assets/resources/comets/comet.tres" id="11_comet"]
-[ext_resource type="Resource" path="res://assets/resources/enemies/shielded_shooter.tres" id="13_shielded"]
+[ext_resource type="Resource" uid="uid://beexxhhq1c8jy" path="res://assets/resources/enemies/shielded_shooter.tres" id="13_shielded"]
 [ext_resource type="Resource" uid="uid://rcycs11yk441" path="res://assets/resources/asteroids/hard.tres" id="14_hard"]
 [ext_resource type="Resource" path="res://assets/resources/nebula/nebula.tres" id="15_nebula"]
 

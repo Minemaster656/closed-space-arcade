@@ -41,9 +41,10 @@ class_name AsteroidType
 @export_range(0, 8) var child_min: int = 0
 @export_range(0, 8) var child_max: int = 0
 
-@export_group("Metal")
-@export var collectible: bool = false
-@export var metal_value: int = 1
+@export_group("Drops")
+## Таблица дропа при разрушении: иконки ресурсов (магнитятся к ракете).
+## Пустой список — астероид ничего не роняет.
+@export var drops: Array[CollectableDrop] = []
 
 @export_group("Experience")
 ## Сколько XP получает игрок за уничтожение этого типа.

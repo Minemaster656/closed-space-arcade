@@ -6,6 +6,7 @@ extends Node
 ## PlayerProgress/ChallengeSelection/RunSnapshotStore.
 
 signal metal_changed(total: int)
+signal golden_spheres_changed(total: int)
 signal record_distance_changed(value: float)
 signal upgrades_changed
 signal free_points_changed(value: int)
@@ -22,6 +23,10 @@ var _reset_save: Callable = Callable()
 var metal: int:
 	get:
 		return _progress.metal if _progress != null else 0
+
+var golden_spheres: int:
+	get:
+		return _progress.golden_spheres if _progress != null else 0
 
 var upgrade_points: int:
 	get:
@@ -44,6 +49,7 @@ func setup(
 	_reset_save = reset_save
 
 	_progress.metal_changed.connect(func(value: int) -> void: metal_changed.emit(value))
+	_progress.golden_spheres_changed.connect(func(value: int) -> void: golden_spheres_changed.emit(value))
 	_progress.record_distance_changed.connect(func(value: float) -> void: record_distance_changed.emit(value))
 	_progress.upgrades_changed.connect(func() -> void: upgrades_changed.emit())
 	_progress.free_points_changed.connect(func(value: int) -> void: free_points_changed.emit(value))

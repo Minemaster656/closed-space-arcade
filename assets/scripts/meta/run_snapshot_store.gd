@@ -6,6 +6,8 @@ extends Node
 
 signal run_changed
 signal save_requested(immediate: bool)
+## Дешёвые изменения снимка (графит) пишутся пачкой.
+signal save_queued
 
 var snapshot: Dictionary = {}
 
@@ -23,6 +25,16 @@ func set_snapshot(data: Dictionary, immediate: bool = false) -> void:
 	snapshot = data.duplicate(true)
 	run_changed.emit()
 	save_requested.emit(immediate)
+
+
+## Точечно обновляет ключ снимка без сигнала run_changed (например, графит
+## при подборе): вызывающий сам просит очередь сохранения через queue_save().
+func set_entry(key: StringName, value: Variant) -> void:
+	snapshot[key] = value
+
+
+func queue_save() -> void:
+	save_queued.emit()
 
 
 func clear_snapshot(immediate: bool = true) -> void:

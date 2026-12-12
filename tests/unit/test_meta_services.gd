@@ -37,8 +37,11 @@ func test_player_progress_roundtrip():
 	assert_eq(progress.metal, 16, "fractional metal accumulates")
 	progress.submit_distance(120.5)
 	progress.add_metal(500)
+	progress.add_golden_spheres(50)
+	var metal_before_buy := progress.metal
 	assert_true(progress.buy_upgrade_point(), "first point is affordable")
 	assert_true(progress.buy_upgrade_point(), "second point is affordable")
+	assert_eq(progress.metal, metal_before_buy, "points are bought with golden spheres, not metal")
 	assert_eq(progress.upgrade_points, 2)
 	assert_true(progress.allocate_upgrade_point(MetaCatalog.UPGRADE_DAMAGE))
 	assert_true(progress.allocate_upgrade_point(MetaCatalog.UPGRADE_FIRE_RATE))
@@ -50,6 +53,7 @@ func test_player_progress_roundtrip():
 	restored.apply_save_data(data)
 
 	assert_eq(restored.metal, progress.metal)
+	assert_eq(restored.golden_spheres, progress.golden_spheres, "golden spheres roundtrip")
 	assert_eq(restored.record_distance, 120.5)
 	assert_eq(restored.record_metal, progress.record_metal)
 	assert_eq(restored.get_upgrade_level(MetaCatalog.UPGRADE_DAMAGE), 1)
@@ -60,7 +64,7 @@ func test_player_progress_roundtrip():
 
 func test_player_progress_deallocate_and_reset_keeps_audio():
 	var progress := _new_progress()
-	progress.add_metal(500)
+	progress.add_golden_spheres(50)
 	assert_true(progress.buy_upgrade_point())
 	assert_true(progress.allocate_upgrade_point(MetaCatalog.UPGRADE_DAMAGE))
 	assert_eq(progress.get_upgrade_level(MetaCatalog.UPGRADE_DAMAGE), 1)
@@ -72,6 +76,7 @@ func test_player_progress_deallocate_and_reset_keeps_audio():
 	progress.set_sfx_muted(true)
 	progress.reset_state()
 	assert_eq(progress.metal, 0)
+	assert_eq(progress.golden_spheres, 0)
 	assert_eq(progress.upgrade_points, 0)
 	assert_eq(progress.record_distance, 0.0)
 	assert_true(progress.music_muted, "audio setting survives reset")
@@ -128,6 +133,8 @@ func test_meta_service_commands_and_run_locks():
 
 	progress.add_metal(1000)
 	assert_eq(service.metal, 1000)
+	progress.add_golden_spheres(100)
+	assert_eq(service.golden_spheres, 100)
 	assert_true(service.buy_point())
 	assert_eq(service.upgrade_points, 1)
 	assert_true(service.unlock_upgrade(MetaCatalog.UPGRADE_DAMAGE))

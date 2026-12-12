@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" uid="uid://dcw8161178g05" path="res://assets/scripts/ui/meta_progression.gd" id="1_mp"]
 [ext_resource type="Script" uid="uid://f0xd2gobp401" path="res://assets/scripts/components/juicy_button.gd" id="2_juicy"]
-[ext_resource type="Script" uid="uid://c2842u7awm2yr" path="res://assets/scripts/ui/metal_counter.gd" id="3_metal"]
 [ext_resource type="PackedScene" path="res://assets/prefabs/vignette.tscn" id="4_vignette"]
-[ext_resource type="Texture2D" uid="uid://c3o7cadsqgn4g" path="res://assets/sprites/asteroids/metal_small.png" id="5_metal"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/golden_sphere.png" id="5_metal"]
+[ext_resource type="Script" path="res://assets/scripts/ui/resource_bar.gd" id="6_resbar"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_purchase_bar"]
 bg_color = Color(0.08, 0.22, 0.13, 0.95)
@@ -133,12 +133,12 @@ theme_override_font_sizes/font_size = 20
 text = "meta_max_distance"
 horizontal_alignment = 1
 
-[node name="Metal" type="Label" parent="Pages/MainPage/Center/VBox" unique_id=1812287062]
+[node name="Resources" type="HBoxContainer" parent="Pages/MainPage/Center/VBox" unique_id=1812287062]
 layout_mode = 2
-theme_override_font_sizes/font_size = 24
-text = "ui_metal"
-horizontal_alignment = 1
-script = ExtResource("3_metal")
+theme_override_constants/separation = 26
+alignment = 1
+script = ExtResource("6_resbar")
+compact = true
 
 [node name="Spacer" type="Control" parent="Pages/MainPage/Center/VBox" unique_id=846136789]
 custom_minimum_size = Vector2(0, 12)
@@ -290,12 +290,12 @@ theme_override_font_sizes/font_size = 28
 text = "meta_shop_title"
 horizontal_alignment = 1
 
-[node name="Metal" type="Label" parent="Pages/ShopPage/Margin/VBox/TopBar" unique_id=1484049493]
+[node name="Resources" type="HBoxContainer" parent="Pages/ShopPage/Margin/VBox/TopBar" unique_id=1484049493]
 layout_mode = 2
-theme_override_font_sizes/font_size = 18
-text = "ui_metal"
-horizontal_alignment = 2
-script = ExtResource("3_metal")
+theme_override_constants/separation = 18
+alignment = 2
+script = ExtResource("6_resbar")
+compact = true
 
 [node name="PurchaseBar" type="PanelContainer" parent="Pages/ShopPage/Margin/VBox"]
 layout_mode = 2

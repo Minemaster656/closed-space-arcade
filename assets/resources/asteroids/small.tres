@@ -4,6 +4,14 @@
 [ext_resource type="Texture2D" uid="uid://0enbaqc14bbu" path="res://assets/sprites/asteroids/asteroid_shard_0.png" id="2_shard0"]
 [ext_resource type="Texture2D" uid="uid://4bu617w3a7aj" path="res://assets/sprites/asteroids/asteroid_shard_1.png" id="3_shard1"]
 [ext_resource type="Texture2D" uid="uid://cifge4e2tpkvk" path="res://assets/sprites/asteroids/asteroid_shard_2.png" id="4_shard2"]
+[ext_resource type="Script" uid="uid://cypcn7kpejhbl" path="res://assets/scripts/resources/collectable_drop.gd" id="5_drop_script"]
+[ext_resource type="Resource" path="res://assets/resources/collectables/graphite.tres" id="6_graphite"]
+
+[sub_resource type="Resource" id="Resource_graphite_drop"]
+script = ExtResource("5_drop_script")
+resource = ExtResource("6_graphite")
+min_amount = 1
+max_amount = 1
 
 [resource]
 script = ExtResource("1_script")
@@ -12,9 +20,8 @@ display_name = "Small"
 min_speed = 150.0
 max_speed = 220.0
 max_hp = 1.0
-damage = 0.0
-damageable = false
-harmful = false
+damage = 5.0
+break_on_rocket_collision = true
 textures = Array[Texture2D]([ExtResource("2_shard0"), ExtResource("3_shard1"), ExtResource("4_shard2")])
 collision_radius = 7.0
-collectible = true
+drops = Array[ExtResource("5_drop_script")]([SubResource("Resource_graphite_drop")])

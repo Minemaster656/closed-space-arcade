@@ -9,12 +9,6 @@ const BOUNDS_CHECK_INTERVAL := 0.2
 @export var despawn_margin: float = 0.15
 @export var spin_speed: float = 0.9
 
-@export_group("Magnet")
-@export var magnet_radius: float = 210.0
-@export var collect_radius: float = 40.0
-@export var magnet_speed_min: float = 200.0
-@export var magnet_speed_max: float = 1000.0
-
 var type: AsteroidType
 var pool: AsteroidPool
 var pool_scene: PackedScene
@@ -34,11 +28,11 @@ var _spin: float = 0.0
 var _sprite_base_scale: Vector2 = Vector2.ONE
 var _player: Node2D
 var _dead: bool = false
-var _magnetized: bool = false
 var _bounds_timer: float = 0.0
 var _spawn_tween: Tween
 var _flash_tween: Tween
 var _enemy_bullet_pool: EnemyBulletPool
+var _collectable_pool: CollectablePool
 ## Внешний импульс (отдача от снаряда/отражения щитом). Пиксели в секунду.
 var _velocity: Vector2 = Vector2.ZERO
 ## Затухание импульса в секунду.
@@ -69,7 +63,6 @@ func setup(
     _max_hp = type.max_hp * _hp_multiplier
     _hp = _max_hp
     _dead = false
-    _magnetized = false
     _bounds_timer = randf_range(0.0, BOUNDS_CHECK_INTERVAL)
 
     global_position = spawn_position
@@ -117,11 +110,9 @@ func _sync_groups() -> void:
     if type == null:
         return
 
-    var is_shard := type.collectible
-    _set_group(GameGroups.name(GameGroups.Group.SHARD), is_shard)
-    _set_group(GameGroups.name(GameGroups.Group.ASTEROID), not is_shard)
-    _set_group(GameGroups.name(GameGroups.Group.DAMAGEABLE), type.damageable and not is_shard)
-    _set_group(GameGroups.name(GameGroups.Group.COLLISION_DAMAGE), type.harmful and not is_shard)
+    _set_group(GameGroups.name(GameGroups.Group.ASTEROID), true)
+    _set_group(GameGroups.name(GameGroups.Group.DAMAGEABLE), type.damageable)
+    _set_group(GameGroups.name(GameGroups.Group.COLLISION_DAMAGE), type.harmful)
 
 
 func _set_group(group: StringName, enabled: bool) -> void:
@@ -150,9 +141,6 @@ func _process(delta: float) -> void:
         _velocity = Vector2.ZERO
 
     rotation += _spin * delta
-
-    if type.collectible:
-        _update_magnet(delta)
 
     _bounds_timer -= delta
     if _bounds_timer <= 0.0:
@@ -219,12 +207,12 @@ func is_dead() -> bool:
 
 
 func is_damageable() -> bool:
-    return not _dead and type != null and type.damageable and not type.collectible
+    return not _dead and type != null and type.damageable
 
 
 
 func is_harmful() -> bool:
-    return not _dead and type != null and type.harmful and not type.collectible
+    return not _dead and type != null and type.harmful
 
 
 func get_contact_damage() -> float:
@@ -238,17 +226,6 @@ func apply_impulse(impulse: Vector2) -> void:
     if _dead:
         return
     _velocity += impulse
-
-
-func is_collectible() -> bool:
-    return not _dead and type != null and type.collectible
-
-
-## Принудительный сбор (например, при касании корпуса ракеты).
-func collect() -> void:
-    if not is_collectible():
-        return
-    _collect()
 
 
 ## Вызывается ракетой при касании. Может наложить бафф и/или разбить астероид.
@@ -280,7 +257,6 @@ func park() -> void:
     remove_from_group(GameGroups.name(GameGroups.Group.DAMAGEABLE))
     remove_from_group(GameGroups.name(GameGroups.Group.COLLISION_DAMAGE))
     remove_from_group(GameGroups.name(GameGroups.Group.ASTEROID))
-    remove_from_group(GameGroups.name(GameGroups.Group.SHARD))
     set_deferred("monitorable", false)
     hp_bar.hide_bar()
     _shield.hide_shield()
@@ -334,6 +310,7 @@ func _shatter() -> void:
     GameState.xp_granted.emit(int(event.get("xp", 0)))
     if not event.get("handled", false):
         _spawn_shatter_children(event)
+        _spawn_drops()
     despawned.emit(self)
 
 
@@ -352,57 +329,16 @@ func _spawn_shatter_children(event: Dictionary = {}) -> void:
         pool.spawn(ctype, global_position + offset, child_direction, child_speed, _hp_multiplier, _damage_multiplier)
 
 
-func _update_magnet(delta: float) -> void:
-    if not is_instance_valid(_player):
-        _player = get_tree().get_first_node_in_group(GameGroups.name(GameGroups.Group.PLAYER)) as Node2D
-    if not is_instance_valid(_player):
+func _spawn_drops() -> void:
+    if type == null or type.drops.is_empty():
         return
-
-    var distance := global_position.distance_to(_player.global_position)
-    if distance > magnet_radius:
+    if _collectable_pool == null:
+        var root := Utils.get_game_root()
+        if root != null:
+            _collectable_pool = root.get_node_or_null("Managers/CollectablePool") as CollectablePool
+    if _collectable_pool == null:
         return
-
-    if not _magnetized:
-        _magnetized = true
-        if _spawn_tween != null and _spawn_tween.is_valid():
-            _spawn_tween.kill()
-        _spawn_tween = create_tween()
-        _spawn_tween.tween_property(self, "scale", Vector2.ONE * 0.55, 0.18) \
-            .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-
-    var pull := 1.0 - clampf(distance / magnet_radius, 0.0, 1.0)
-    var pull_speed := lerpf(magnet_speed_min, magnet_speed_max, pull)
-    global_position = global_position.move_toward(_player.global_position, pull_speed * delta)
-    rotation += _spin * 4.0 * delta
-
-    if distance <= collect_radius:
-        _collect()
-
-
-func _collect() -> void:
-    if _dead:
-        return
-    _dead = true
-    hp_bar.hide_bar()
-    _shield.hide_shield()
-    GameState.add_metal(type.metal_value)
-    GameState.xp_granted.emit(_xp_reward())
-    GameState.shard_collected.emit({
-        "asteroid": self,
-        "type": type,
-        "position": global_position,
-    })
-    if _spawn_tween != null and _spawn_tween.is_valid():
-        _spawn_tween.kill()
-    _spawn_tween = create_tween().set_parallel(true)
-    _spawn_tween.tween_property(self, "scale", Vector2.ZERO, 0.12) \
-        .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-    _spawn_tween.tween_property(self, "rotation", rotation + 2.5, 0.12)
-    _spawn_tween.finished.connect(_on_collect_finished)
-
-
-func _on_collect_finished() -> void:
-    despawned.emit(self)
+    _collectable_pool.drop_at(type.drops, global_position, _direction * _speed)
 
 
 ## Разбитие без дропа и XP — например, ледяной астероид об ракету.

@@ -179,6 +179,7 @@ func _load_local_save() -> Dictionary:
 	if cfg.load(SAVE_PATH) == OK:
 		data["record_distance"] = float(cfg.get_value(SAVE_SECTION, "record_distance", 0.0))
 		data["metal"] = int(cfg.get_value(SAVE_SECTION, "metal", 0))
+		data["golden_spheres"] = int(cfg.get_value(SAVE_SECTION, "golden_spheres", 0))
 		data["record_metal"] = int(cfg.get_value(SAVE_SECTION, "record_metal", 0))
 		data["metal_fraction"] = float(cfg.get_value(SAVE_SECTION, "metal_fraction", 0.0))
 		data["music_muted"] = bool(cfg.get_value(SETTINGS_SECTION, "music_muted", false))
@@ -230,6 +231,7 @@ func _save_local_save(data: Dictionary) -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value(SAVE_SECTION, "record_distance", float(data.get("record_distance", 0.0)))
 	cfg.set_value(SAVE_SECTION, "metal", int(data.get("metal", 0)))
+	cfg.set_value(SAVE_SECTION, "golden_spheres", int(data.get("golden_spheres", 0)))
 	cfg.set_value(SAVE_SECTION, "record_metal", int(data.get("record_metal", 0)))
 	cfg.set_value(SAVE_SECTION, "metal_fraction", float(data.get("metal_fraction", 0.0)))
 	cfg.set_value(SETTINGS_SECTION, "music_muted", bool(data.get("music_muted", false)))

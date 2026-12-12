@@ -5,6 +5,19 @@
 [ext_resource type="Texture2D" uid="uid://tfb0ab5fev8" path="res://assets/sprites/asteroids/asteroid_big_1.png" id="3_big1"]
 [ext_resource type="Texture2D" uid="uid://doe81igfte8r3" path="res://assets/sprites/asteroids/asteroid_big_2.png" id="4_big2"]
 [ext_resource type="Resource" uid="uid://dqvyj84dgt41p" path="res://assets/resources/asteroids/medium.tres" id="5_medium"]
+[ext_resource type="Script" uid="uid://cypcn7kpejhbl" path="res://assets/scripts/resources/collectable_drop.gd" id="6_drop_script"]
+[ext_resource type="Resource" path="res://assets/resources/collectables/golden_sphere.tres" id="7_golden"]
+[ext_resource type="Resource" path="res://assets/resources/collectables/graphite.tres" id="8_graphite"]
+
+[sub_resource type="Resource" id="Resource_golden_drop"]
+script = ExtResource("6_drop_script")
+resource = ExtResource("7_golden")
+max_amount = 1
+
+[sub_resource type="Resource" id="Resource_graphite_drop"]
+script = ExtResource("6_drop_script")
+resource = ExtResource("8_graphite")
+max_amount = 1
 
 [resource]
 script = ExtResource("1_script")
@@ -19,5 +32,5 @@ collision_radius = 44.0
 child_type = ExtResource("5_medium")
 child_min = 2
 child_max = 4
-metal_value = 0
+drops = Array[ExtResource("6_drop_script")]([SubResource("Resource_golden_drop"), SubResource("Resource_graphite_drop")])
 xp_value = 4

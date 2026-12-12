@@ -117,7 +117,7 @@ func _ready() -> void:
     _buy_button.pressed.connect(_on_buy_point_pressed)
     GameState.meta.upgrades_changed.connect(_refresh_rows)
     GameState.meta.upgrades_changed.connect(_refresh_purchase_bar)
-    GameState.meta.metal_changed.connect(_on_metal_changed)
+    GameState.meta.golden_spheres_changed.connect(_on_golden_spheres_changed)
     GameState.meta.free_points_changed.connect(_on_free_points_changed)
     GameState.meta.upgrade_point_allocated.connect(_on_point_allocated)
     GameState.meta.upgrade_point_deallocated.connect(_on_point_deallocated)
@@ -292,7 +292,7 @@ func _refresh_purchase_bar(animate: bool = true) -> void:
     var state := 2
 
     if capacity:
-        var affordable := GameState.meta.metal >= price
+        var affordable := GameState.meta.golden_spheres >= price
         state = 0 if affordable else 1
         _next_point_label.text = tr("meta_next_point")
         _buy_button.text = str(price)
@@ -344,7 +344,7 @@ func _on_buy_point_pressed() -> void:
         _shake_control(_purchase_bar)
 
 
-func _on_metal_changed(_total: int) -> void:
+func _on_golden_spheres_changed(_total: int) -> void:
     _refresh_purchase_bar()
 
 

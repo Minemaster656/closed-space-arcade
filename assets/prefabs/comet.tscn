@@ -1,7 +1,7 @@
-[gd_scene load_steps=3 format=3 uid="uid://dmax1aimq3xee"]
+[gd_scene format=3 uid="uid://dmax1aimq3xee"]
 
 [ext_resource type="Texture2D" uid="uid://cjqsspu1yskka" path="res://assets/sprites/asteroids/comet.png" id="1_ld2xt"]
-[ext_resource type="Script" path="res://assets/scripts/entity/comet.gd" id="2_comet"]
+[ext_resource type="Script" uid="uid://b1jpmbxo6u5pn" path="res://assets/scripts/entity/comet.gd" id="2_comet"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_351fr"]
 radius = 14.0
