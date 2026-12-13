@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://cwwa3wtt2dv7s" path="res://assets/sprites/enemies/aimer.png" id="1_texture"]
+[ext_resource type="Script" path="res://assets/scripts/entity/aimer_enemy.gd" id="2_script"]
+[ext_resource type="PackedScene" path="res://assets/prefabs/hp_bar.tscn" id="3_hpbar"]
+[ext_resource type="PackedScene" path="res://assets/prefabs/shield.tscn" id="4_shield"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_aimer"]
+radius = 26.0
+
+[node name="AimerEnemy" type="Area2D" groups=["collision_damage", "damageable", "enemy", "aimer"]]
+script = ExtResource("2_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_aimer")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
+texture = ExtResource("1_texture")
+
+[node name="HPBar" parent="." instance=ExtResource("3_hpbar")]
+position = Vector2(-28, 42)
+size = Vector2(56, 6)
+
+[node name="Shield" parent="." instance=ExtResource("4_shield")]
+bar_offset = Vector2(-28, 35)
+bar_size = Vector2(56, 4)
+glow_radius = 38.0

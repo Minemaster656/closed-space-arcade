@@ -23,12 +23,16 @@ const PARK_POSITION := Vector2(0.0, -100000.0)
 func reset_state() -> void:
 	_dead = false
 	direction = Vector2.DOWN
+	rotation = 0.0
 
 
 func set_direction(value: Vector2) -> void:
 	direction = value.normalized()
 	if direction == Vector2.ZERO:
 		direction = Vector2.DOWN
+	# Разворачиваем спрайт/шлейф по направлению полёта: локальный низ пули
+	# смотрит туда, куда она летит.
+	rotation = Vector2.DOWN.angle_to(direction)
 
 
 ## Убирает пулю в пул. Не трогаем monitoring/monitorable: у Area2D, у которой

@@ -39,6 +39,19 @@ window/handheld/orientation=1
 
 enabled=PackedStringArray("res://addons/playgama_bridge/plugin.cfg")
 
+[file_customization]
+
+folder_colors={
+"res://assets/music/": "green",
+"res://assets/prefabs/": "teal",
+"res://assets/resources/": "gray",
+"res://assets/scenes/": "teal",
+"res://assets/scripts/": "red",
+"res://assets/shaders/": "red",
+"res://assets/sounds/": "green",
+"res://assets/sprites/": "yellow"
+}
+
 [global_group]
 
 player_bullet=""
