@@ -11,11 +11,14 @@ const FX_IN: float = 0.3
 const FX_OUT: float = 0.18
 const CONTENT_IN: float = 0.32
 const CARD_STAGGER: float = 0.06
+## Отступ панели от краёв экрана, когда карточки не влезают в один ряд.
+const SCREEN_MARGIN: float = 16.0
 
 @onready var _root: Control = $Root
 @onready var _fx: ColorRect = $Root/Fx
 @onready var _center: CenterContainer = $Root/Center
 @onready var _panel: PanelContainer = $Root/Center/Panel
+@onready var _margin: MarginContainer = $Root/Center/Panel/Margin
 @onready var _title: Label = $Root/Center/Panel/Margin/VBox/Title
 @onready var _cards: HFlowContainer = $Root/Center/Panel/Margin/VBox/Cards
 
@@ -31,6 +34,7 @@ func _ready() -> void:
 	_set_intensity(0.0)
 	_title.text = tr("ui_location_title")
 	_panel.resized.connect(_update_pivot)
+	_root.resized.connect(_update_cards_row_width)
 	_update_pivot()
 
 
@@ -53,6 +57,7 @@ func show_offers(offers: Array[LocationDef]) -> void:
 		_prepare_card_animation(view, index)
 		index += 1
 
+	_update_cards_row_width()
 	_update_pivot()
 	_panel.modulate.a = 1.0
 	_panel.scale = Vector2(0.92, 0.92)
@@ -137,6 +142,38 @@ func _set_intensity(value: float) -> void:
 
 func _update_pivot() -> void:
 	_panel.pivot_offset = _panel.size * 0.5
+
+
+## HFlowContainer внутри сжимающейся панели иначе получает ширину одной
+## карточки и всегда складывает остальные вниз. Задаём ему минимальную
+## ширину по числу карточек: в один ряд, если влезает на экран, либо
+## по ширине экрана — тогда перенос произойдёт только при нехватке места.
+func _update_cards_row_width() -> void:
+	var count := _cards.get_child_count()
+	if count <= 0:
+		_cards.custom_minimum_size = Vector2.ZERO
+		return
+	var card_width := 0.0
+	for child in _cards.get_children():
+		card_width = maxf(card_width, (child as Control).get_combined_minimum_size().x)
+	if card_width <= 0.0:
+		return
+	var separation := float(_cards.get_theme_constant("h_separation"))
+	var desired := card_width * float(count) + separation * float(count - 1)
+	var viewport_width := get_viewport().get_visible_rect().size.x
+	var available := viewport_width - _panel_chrome_width() - SCREEN_MARGIN * 2.0
+	_cards.custom_minimum_size.x = clampf(desired, card_width, maxf(card_width, available))
+
+
+func _panel_chrome_width() -> float:
+	var width := 0.0
+	var stylebox := _panel.get_theme_stylebox("panel")
+	if stylebox != null:
+		width += stylebox.content_margin_left
+		width += stylebox.content_margin_right
+	width += float(_margin.get_theme_constant("margin_left"))
+	width += float(_margin.get_theme_constant("margin_right"))
+	return width
 
 
 func _kill_tween() -> void:
