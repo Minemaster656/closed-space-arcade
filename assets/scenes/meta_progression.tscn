@@ -139,6 +139,7 @@ theme_override_constants/separation = 26
 alignment = 1
 script = ExtResource("6_resbar")
 compact = true
+show_graphite = false
 
 [node name="Spacer" type="Control" parent="Pages/MainPage/Center/VBox" unique_id=846136789]
 custom_minimum_size = Vector2(0, 12)
@@ -296,6 +297,7 @@ theme_override_constants/separation = 18
 alignment = 2
 script = ExtResource("6_resbar")
 compact = true
+show_graphite = false
 
 [node name="PurchaseBar" type="PanelContainer" parent="Pages/ShopPage/Margin/VBox"]
 layout_mode = 2

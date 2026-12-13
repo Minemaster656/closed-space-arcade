@@ -16,10 +16,14 @@ const COLOR_GOLDEN := Color(1.0, 0.85, 0.35)
 
 ## Уменьшенный вариант для мета-экрана (магазин/главная).
 @export var compact: bool = false
+## Графит — валюта забега: в HUD он всегда виден, а на мета-экранах
+## (меню/магазин) его счётчик выключен — забега там нет.
+@export var show_graphite: bool = true
 @export var punch_scale: float = 1.3
 
 var _labels: Dictionary = {}
 var _pills: Dictionary = {}
+var _graphite_pill: Control
 var _tweens: Dictionary = {}
 
 
@@ -31,6 +35,7 @@ func _ready() -> void:
 	_set_count(&"metal", GameState.metal, false)
 	_set_count(&"graphite", GameState.graphite, false)
 	_set_count(&"golden_sphere", GameState.golden_spheres, false)
+	_update_graphite_visibility()
 
 
 func _build() -> void:
@@ -65,7 +70,14 @@ func _build() -> void:
 		add_child(pill)
 		_labels[entry["id"]] = label
 		_pills[entry["id"]] = pill
+		if entry["id"] == &"graphite":
+			_graphite_pill = pill
 		pill.resized.connect(func() -> void: pill.pivot_offset = pill.size * 0.5)
+
+
+func _update_graphite_visibility() -> void:
+	if _graphite_pill != null:
+		_graphite_pill.visible = show_graphite
 
 
 func _refresh(id: StringName, value: int) -> void:

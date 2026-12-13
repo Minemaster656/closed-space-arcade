@@ -12,6 +12,7 @@ script = ExtResource("5_drop_script")
 resource = ExtResource("6_graphite")
 min_amount = 1
 max_amount = 1
+chance = 0.1
 
 [resource]
 script = ExtResource("1_script")
