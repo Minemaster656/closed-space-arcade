@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://assets/scripts/ships/rocket_visual.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://1yhxt7follnw" path="res://assets/sprites/rocket/rocket_body.png" id="2_body"]
@@ -43,6 +43,10 @@ color_initial_ramp = SubResource("GradientTexture1D_initial")
 turbulence_noise_strength = 0.19
 turbulence_noise_scale = 3.97
 
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hurtbox"]
+radius = 14.0
+height = 70.0
+
 [node name="RocketVisual" type="Node2D"]
 script = ExtResource("1_script")
 
@@ -63,3 +67,12 @@ amount = 21
 texture = ExtResource("5_fire")
 lifetime = 1.6700000000000002
 process_material = SubResource("ParticleProcessMaterial_flame")
+
+[node name="ShootPoint" type="Node2D" parent="."]
+position = Vector2(0, -63)
+
+[node name="Hurtbox" type="Area2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+position = Vector2(0, 4)
+shape = SubResource("CapsuleShape2D_hurtbox")

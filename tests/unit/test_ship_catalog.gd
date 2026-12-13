@@ -33,5 +33,11 @@ func test_ship_visual_scenes_implement_interface():
 		var visual := ship.visual_scene.instantiate()
 		assert_true(visual is ShipVisual, "visual root for %s implements ShipVisual" % ship.id)
 		if visual is ShipVisual:
-			assert_false((visual as ShipVisual).is_locked(), "visual starts unlocked")
+			var ship_visual := visual as ShipVisual
+			assert_false(ship_visual.is_locked(), "visual starts unlocked")
+			assert_not_null(ship_visual.get_shoot_point(), "ship %s has a ShootPoint" % ship.id)
+			var hurtbox := ship_visual.get_hurtbox()
+			assert_not_null(hurtbox, "ship %s has a Hurtbox" % ship.id)
+			if hurtbox != null:
+				assert_gt(hurtbox.get_child_count(), 0, "ship %s has a collision shape" % ship.id)
 		visual.free()

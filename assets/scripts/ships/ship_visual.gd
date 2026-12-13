@@ -5,10 +5,24 @@ extends Node2D
 ##
 ## Верфь и Rocket работают только с этим типом, поэтому кораблю не важно,
 ## из скольких спрайтов/частей он собран: сцена-визуал сама решает, что
-## показывать. Базовые методы необязательны к переопределению.
+## показывать. В этой же сцене лежат ShootPoint и Hurtbox — у каждого
+## корабля свои точка выстрела и форма столкновения.
+
+const SHOOT_POINT_NAME: StringName = &"ShootPoint"
+const HURTBOX_NAME: StringName = &"Hurtbox"
 
 var _idle_tween: Tween
 var _locked: bool = false
+
+
+## Точка, из которой корабль стреляет. Должна быть в сцене корабля.
+func get_shoot_point() -> Node2D:
+	return get_node_or_null(NodePath(SHOOT_POINT_NAME)) as Node2D
+
+
+## Область получения урона/подбора. Должна быть в сцене корабля.
+func get_hurtbox() -> Area2D:
+	return get_node_or_null(NodePath(HURTBOX_NAME)) as Area2D
 
 
 ## Мягкое покачивание на витрине верфи. В бою не запускается.

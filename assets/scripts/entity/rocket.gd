@@ -37,11 +37,12 @@ signal shield_reflective_changed(reflective: bool)
 @export var break_sound_volume_db: float = -4.0
 @export var break_cleanup_delay: float = 1.15
 
-@onready var _shoot_point: Node2D = $ShootPoint
 @onready var _shake: SmoothShake2D = $ShakeRoot
-@onready var _hurtbox: Area2D = $Hurtbox
 @onready var _finger_follower: FollowFinger2D = $FingerFollower
 @onready var _shield: Shield = $Shield
+
+var _shoot_point: Node2D
+var _hurtbox: Area2D
 
 var hp: float = 100.0
 var _shoot_timer: float = 0.0
@@ -54,7 +55,8 @@ var _damage_flash_tween: Tween
 func _ready() -> void:
     _apply_selected_ship()
     hp = max_hp
-    _hurtbox.area_entered.connect(_on_hurtbox_area_entered)
+    if _hurtbox != null:
+        _hurtbox.area_entered.connect(_on_hurtbox_area_entered)
     _shake.strength = shake_strength_min
     _finger_follower.speed_multiplier = move_speed_multiplier
     _shield.changed.connect(_on_shield_changed)
@@ -64,21 +66,41 @@ func _ready() -> void:
 
 
 ## Подставляет визуал выбранного в верфи корабля. Скрипт ракеты отвечает
-## только за бой и общие узлы, а внешний вид живёт в отдельной ShipVisual-сцене.
+## только за бой и общие узлы, а внешний вид, ShootPoint и Hurtbox живут
+## в отдельной ShipVisual-сцене.
 func _apply_selected_ship() -> void:
     var def := ShipCatalog.get_default()
     if GameState.meta != null:
         def = GameState.meta.get_selected_ship()
     if def == null or def.visual_scene == null:
+        _bind_existing_visual()
         return
-    var visual := def.visual_scene.instantiate()
+    var visual := def.visual_scene.instantiate() as ShipVisual
     if visual == null:
-        push_warning("Rocket: не удалось создать визуал корабля %s" % def.id)
+        push_warning("Rocket: корень визуала корабля %s должен реализовывать ShipVisual" % def.id)
+        _bind_existing_visual()
         return
     for child in _shake.get_children():
         _shake.remove_child(child)
         child.queue_free()
     _shake.add_child(visual)
+    _bind_ship_nodes(visual)
+
+
+func _bind_existing_visual() -> void:
+    for child in _shake.get_children():
+        if child is ShipVisual:
+            _bind_ship_nodes(child as ShipVisual)
+            return
+
+
+func _bind_ship_nodes(visual: ShipVisual) -> void:
+    _shoot_point = visual.get_shoot_point()
+    _hurtbox = visual.get_hurtbox()
+    if _shoot_point == null:
+        push_warning("Rocket: у корабля %s нет ShootPoint" % visual.name)
+    if _hurtbox == null:
+        push_warning("Rocket: у корабля %s нет Hurtbox" % visual.name)
 
 
 func _process(delta: float) -> void:
@@ -198,6 +220,8 @@ func set_move_speed(multiplier: float) -> void:
 
 
 func _shoot() -> void:
+    if _shoot_point == null:
+        return
     var origin := _shoot_point.global_position
     var direction := -_shoot_point.global_transform.y.normalized()
     var shot := ShotContext.create(origin, direction)
@@ -370,7 +394,8 @@ func _break_apart() -> void:
     _shield.hide_shield()
     died.emit()
     set_process(false)
-    _hurtbox.set_deferred("monitoring", false)
+    if _hurtbox != null:
+        _hurtbox.set_deferred("monitoring", false)
     _finger_follower.set_process(false)
     _finger_follower.set_process_unhandled_input(false)
     _shake.set_process(false)

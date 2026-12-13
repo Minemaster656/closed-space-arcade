@@ -1,6 +1,6 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3 uid="uid://4sa2mle1efp1"]
 
-[ext_resource type="Script" path="res://assets/scripts/ships/tin_can_visual.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://clbwqkbk82xpk" path="res://assets/scripts/ships/tin_can_visual.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://cp47t83ufsngd" path="res://assets/sprites/rocket/ship_tin_can.png" id="2_body"]
 [ext_resource type="Texture2D" uid="uid://bj6fw7bq7voue" path="res://assets/sprites/fx/fire.png" id="3_fire"]
 
@@ -29,16 +29,28 @@ linear_accel_max = 12.0
 scale_curve = SubResource("CurveTexture_scale")
 color_initial_ramp = SubResource("GradientTexture1D_initial")
 
-[node name="TinCanVisual" type="Node2D"]
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hurtbox"]
+radius = 23.124998
+height = 48.749996
+
+[node name="TinCanVisual" type="Node2D" unique_id=429491309]
 scale = Vector2(1.6, 1.6)
 script = ExtResource("1_script")
 
-[node name="Body" type="Sprite2D" parent="." groups=["lego-break"]]
+[node name="Body" type="Sprite2D" parent="." unique_id=437556538 groups=["lego-break"]]
 texture = ExtResource("2_body")
 
-[node name="Flame" type="GPUParticles2D" parent="."]
-position = Vector2(0, 33)
+[node name="Flame" type="GPUParticles2D" parent="." unique_id=1963587185]
+position = Vector2(0, 23.125)
 amount = 15
 texture = ExtResource("3_fire")
 lifetime = 1.2
 process_material = SubResource("ParticleProcessMaterial_flame")
+
+[node name="ShootPoint" type="Node2D" parent="." unique_id=1411152195]
+position = Vector2(0.625, -25.000008)
+
+[node name="Hurtbox" type="Area2D" parent="." unique_id=31723696]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=997207966]
+shape = SubResource("CapsuleShape2D_hurtbox")

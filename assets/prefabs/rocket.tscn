@@ -6,10 +6,6 @@
 [ext_resource type="PackedScene" path="res://assets/prefabs/shield.tscn" id="4_shield"]
 [ext_resource type="PackedScene" path="res://assets/scenes/ships/rocket_visual.tscn" id="5_visual"]
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_rocket"]
-radius = 14.0
-height = 70.0
-
 [node name="Rocket" type="Node2D" unique_id=2068974179 groups=["player"]]
 script = ExtResource("2_rocket")
 
@@ -19,15 +15,6 @@ strength = 0.35
 speed = 5.4
 
 [node name="RocketVisual" parent="ShakeRoot" unique_id=1325621622 instance=ExtResource("5_visual")]
-
-[node name="ShootPoint" type="Node2D" parent="." unique_id=1229020257]
-position = Vector2(0, -63)
-
-[node name="Hurtbox" type="Area2D" parent="." unique_id=59125892]
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1141457365]
-position = Vector2(0, 4)
-shape = SubResource("CapsuleShape2D_rocket")
 
 [node name="FingerFollower" type="Node2D" parent="." unique_id=1469828954 node_paths=PackedStringArray("target")]
 script = ExtResource("3_follower")
