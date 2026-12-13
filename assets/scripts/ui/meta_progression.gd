@@ -5,6 +5,7 @@ extends Control
 ## остаётся адаптивным при любом разрешении/аспекте.
 
 const GAME_SCENE: String = "res://assets/scenes/game.tscn"
+const SHIPYARD_SCENE: String = "res://assets/scenes/shipyard.tscn"
 const PAGE_DURATION: float = 0.45
 
 ## Стартовая локация нового забега (первая в цепочке).
@@ -37,6 +38,8 @@ const FLIGHT_DURATION: float = 0.52
 @onready var _record: Label = $Pages/MainPage/Center/VBox/Record
 @onready var _shop_button: Button = $Pages/MainPage/Center/VBox/ShopButton
 @onready var _challenges_button: Button = $Pages/MainPage/Center/VBox/ChallengesButton
+@onready var _shipyard_button: Button = $Pages/MainPage/Center/VBox/ShipyardButton
+@onready var _shipyard_lock: Label = $Pages/MainPage/Center/VBox/ShipyardLock
 @onready var _run_panel: PanelContainer = $Pages/MainPage/Center/VBox/RunPanel
 @onready var _run_challenges: Label = $Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Header/Info/ChallengesInfo
 @onready var _run_icon: TextureRect = $Pages/MainPage/Center/VBox/RunPanel/Margin/VBox/Header/Icon
@@ -83,6 +86,8 @@ func _ready() -> void:
     _title.text = tr("meta_title")
     _shop_title.text = tr("meta_shop_title")
     _shop_button.text = tr("meta_shop_button")
+    _shipyard_button.text = tr("meta_shipyard_button")
+    _shipyard_lock.text = tr("shipyard_locked_run")
     _reset_button.text = tr("meta_reset")
     _back_button.text = tr("meta_back")
     _reset_confirm.title = tr("meta_reset_title")
@@ -110,6 +115,7 @@ func _ready() -> void:
     _destroy_confirm.confirmed.connect(_on_destroy_confirmed)
     _shop_button.pressed.connect(_open_shop)
     _challenges_button.pressed.connect(_on_challenges_pressed)
+    _shipyard_button.pressed.connect(_on_shipyard_pressed)
     _challenges_back_button.pressed.connect(_close_challenges)
     _reset_button.pressed.connect(_on_reset_pressed)
     _reset_confirm.confirmed.connect(_on_reset_confirmed)
@@ -124,6 +130,7 @@ func _ready() -> void:
     GameState.meta.record_distance_changed.connect(_on_record_distance_changed)
     GameState.meta.challenges_changed.connect(_on_challenges_changed)
     GameState.meta.upgrades_changed.connect(_refresh_challenges_button)
+    GameState.run.run_changed.connect(_refresh_run_panel)
     get_viewport().size_changed.connect(_on_viewport_resized)
 
     _build_rows()
@@ -199,6 +206,14 @@ func _on_challenges_pressed() -> void:
         _highlight_upgrade(MetaCatalog.UPGRADE_CHALLENGES)
         return
     _open_challenges()
+
+
+func _on_shipyard_pressed() -> void:
+    if GameState.run.has_run():
+        _shipyard_button.shake()
+        _show_toast(tr("shipyard_locked_run"))
+        return
+    Transition.goto(SHIPYARD_SCENE, Transition.FADE_DURATION, Transition.FADE_DURATION)
 
 
 func _open_challenges() -> void:
@@ -619,6 +634,10 @@ func _on_play_pressed() -> void:
 func _refresh_run_panel() -> void:
     var snapshot := GameState.run.get_snapshot()
     var has_run := not snapshot.is_empty()
+
+    _shipyard_button.disabled = has_run
+    _shipyard_lock.visible = has_run
+    _shipyard_button.tooltip_text = tr("shipyard_locked_run") if has_run else ""
 
     if has_run:
         _run_title.text = tr("meta_run_current")

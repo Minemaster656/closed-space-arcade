@@ -12,6 +12,7 @@ signal upgrades_changed
 signal free_points_changed(value: int)
 signal upgrade_point_allocated(id: StringName)
 signal upgrade_point_deallocated(id: StringName)
+signal selected_ship_changed(id: StringName)
 ## Запрос на сохранение: false — обычное, true — немедленное (обходит троттлинг).
 signal save_requested(immediate: bool)
 ## Дешёвые изменения (металл) пишутся пачкой.
@@ -31,6 +32,10 @@ var upgrade_points: int = 0
 var unlocked_cards: Dictionary = {}
 var music_muted: bool = false
 var sfx_muted: bool = false
+
+## Выбранный в верфи корабль. Пустая строка — ещё не выбирали, тогда берётся
+## корабль по умолчанию из ShipCatalog.
+var selected_ship: StringName = &""
 
 ## Множитель металла от активных челленджей. Выставляется ChallengeSystem
 ## на время забега и сбрасывается в 1.0 при выходе.
@@ -79,6 +84,7 @@ func reset_state() -> void:
     upgrade_points = 0
     unlocked_cards.clear()
     run_metal_multiplier = 1.0
+    selected_ship = &""
 
     metal_changed.emit(metal)
     golden_spheres_changed.emit(golden_spheres)
@@ -86,6 +92,7 @@ func reset_state() -> void:
     record_metal_changed.emit(record_metal)
     free_points_changed.emit(upgrade_points)
     upgrades_changed.emit()
+    selected_ship_changed.emit(selected_ship)
 
 
 func submit_distance(distance: float) -> void:
@@ -264,6 +271,17 @@ func set_run_metal_multiplier(value: float) -> void:
     run_metal_multiplier = value
 
 
+## Выбор корабля — обычное мета-состояние, но менять его во время забега
+## запрещает MetaProgressionService.
+func set_selected_ship(id: StringName) -> bool:
+    if id == &"" or id == selected_ship:
+        return false
+    selected_ship = id
+    selected_ship_changed.emit(selected_ship)
+    save_requested.emit(false)
+    return true
+
+
 func to_save_data() -> Dictionary:
     var upgrades: Dictionary = {}
     for id in MetaCatalog.UPGRADE_ORDER:
@@ -287,6 +305,7 @@ func to_save_data() -> Dictionary:
         "unlocked_cards": unlocks,
         "music_muted": music_muted,
         "sfx_muted": sfx_muted,
+        "selected_ship": String(selected_ship),
     }
 
 
@@ -299,6 +318,7 @@ func apply_save_data(data: Dictionary) -> void:
     upgrade_points = maxi(int(data.get("upgrade_points", 0)), 0)
     music_muted = bool(data.get("music_muted", false))
     sfx_muted = bool(data.get("sfx_muted", false))
+    selected_ship = StringName(String(data.get("selected_ship", "")))
 
     upgrade_levels.clear()
     var upgrades: Variant = data.get("upgrade_levels", {})
@@ -327,6 +347,7 @@ func apply_save_data(data: Dictionary) -> void:
     record_metal_changed.emit(record_metal)
     free_points_changed.emit(upgrade_points)
     upgrades_changed.emit()
+    selected_ship_changed.emit(selected_ship)
 
 
 func _update_record_metal(value: int) -> void:

@@ -117,3 +117,12 @@ location_orbit_title,Orbit,Орбита
 location_orbit_desc,"A quiet orbit. Weave between asteroids and collect comets.","Спокойная орбита. Лавируй между астероидами и собирай кометы."
 location_asteroid_belt_title,Asteroid Belt,Пояс астероидов
 location_asteroid_belt_desc,"A dense belt of rock and metal. More targets, more danger.","Плотный пояс камня и металла. Больше целей, больше опасности."
+meta_shipyard_button,Shipyard,Верфь
+shipyard_title,Shipyard,Верфь
+shipyard_back,<- Back to menu,<- В меню
+shipyard_locked_run,Finish the current run first,Сначала завершите текущий забег
+shipyard_hint,Switch ships with the arrows,Переключайте корабль стрелками
+ship_rocket_title,Rocket,Ракета
+ship_rocket_desc,"A classic multi-part rocket. Balanced and reliable.","Классическая многочастная ракета. Надёжная и сбалансированная."
+ship_tin_can_title,Tin Can,Консервная банка
+ship_tin_can_desc,"A tiny can with a big engine. Looks fragile, flies loud.","Маленькая банка с большим двигателем. Выглядит хрупко, летает громко."

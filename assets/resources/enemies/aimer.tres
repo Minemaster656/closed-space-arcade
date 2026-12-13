@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="EnemyType" format=3]
+[gd_resource type="Resource" script_class="EnemyType" format=3 uid="uid://cg0tvcffh6gw"]
 
 [ext_resource type="Script" uid="uid://dulb6my0d8gk1" path="res://assets/scripts/resources/enemy_type.gd" id="1_enemy_type"]
 [ext_resource type="PackedScene" path="res://assets/prefabs/aimer_enemy.tscn" id="2_scene"]

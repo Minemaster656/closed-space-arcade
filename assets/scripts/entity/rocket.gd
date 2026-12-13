@@ -38,7 +38,7 @@ signal shield_reflective_changed(reflective: bool)
 @export var break_cleanup_delay: float = 1.15
 
 @onready var _shoot_point: Node2D = $ShootPoint
-@onready var _sprite: SmoothShake2D = $Sprite
+@onready var _shake: SmoothShake2D = $ShakeRoot
 @onready var _hurtbox: Area2D = $Hurtbox
 @onready var _finger_follower: FollowFinger2D = $FingerFollower
 @onready var _shield: Shield = $Shield
@@ -52,14 +52,33 @@ var _damage_flash_tween: Tween
 
 
 func _ready() -> void:
+    _apply_selected_ship()
     hp = max_hp
     _hurtbox.area_entered.connect(_on_hurtbox_area_entered)
-    _sprite.strength = shake_strength_min
+    _shake.strength = shake_strength_min
     _finger_follower.speed_multiplier = move_speed_multiplier
     _shield.changed.connect(_on_shield_changed)
     _shield.reflective_changed.connect(_on_shield_reflective_changed)
     _shield.setup(max_hp * shield_max_ratio, 0.0, false)
     health_changed.emit(hp, max_hp)
+
+
+## Подставляет визуал выбранного в верфи корабля. Скрипт ракеты отвечает
+## только за бой и общие узлы, а внешний вид живёт в отдельной ShipVisual-сцене.
+func _apply_selected_ship() -> void:
+    var def := ShipCatalog.get_default()
+    if GameState.meta != null:
+        def = GameState.meta.get_selected_ship()
+    if def == null or def.visual_scene == null:
+        return
+    var visual := def.visual_scene.instantiate()
+    if visual == null:
+        push_warning("Rocket: не удалось создать визуал корабля %s" % def.id)
+        return
+    for child in _shake.get_children():
+        _shake.remove_child(child)
+        child.queue_free()
+    _shake.add_child(visual)
 
 
 func _process(delta: float) -> void:
@@ -169,7 +188,7 @@ func set_danger(multiplier: float) -> void:
     if _dead:
         return
     var base := lerpf(shake_strength_min, shake_strength_max, 0.5)
-    _sprite.strength = base * multiplier * 0.5
+    _shake.strength = base * multiplier * 0.5
 
 
 func set_move_speed(multiplier: float) -> void:
@@ -354,7 +373,7 @@ func _break_apart() -> void:
     _hurtbox.set_deferred("monitoring", false)
     _finger_follower.set_process(false)
     _finger_follower.set_process_unhandled_input(false)
-    _sprite.set_process(false)
+    _shake.set_process(false)
     AudioManager.play_2d(AudioKeys.EXPLOSION_PLAYER, global_position, break_sound_volume_db)
     AudioManager.play_2d(AudioKeys.LEGO_BREAK, global_position, break_sound_volume_db)
 
@@ -395,7 +414,7 @@ func _break_apart() -> void:
         tween.tween_property(node, "scale", target_scale, duration)
         tween.finished.connect(node.queue_free)
 
-    _sprite.visible = false
+    _shake.visible = false
 
     await get_tree().create_timer(break_cleanup_delay).timeout
     queue_free()

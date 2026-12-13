@@ -184,6 +184,7 @@ func _load_local_save() -> Dictionary:
 		data["metal_fraction"] = float(cfg.get_value(SAVE_SECTION, "metal_fraction", 0.0))
 		data["music_muted"] = bool(cfg.get_value(SETTINGS_SECTION, "music_muted", false))
 		data["sfx_muted"] = bool(cfg.get_value(SETTINGS_SECTION, "sfx_muted", false))
+		data["selected_ship"] = String(cfg.get_value(SAVE_SECTION, "selected_ship", ""))
 
 		var upgrades: Dictionary = {}
 		for id in MetaCatalog.UPGRADE_ORDER:
@@ -236,6 +237,7 @@ func _save_local_save(data: Dictionary) -> void:
 	cfg.set_value(SAVE_SECTION, "metal_fraction", float(data.get("metal_fraction", 0.0)))
 	cfg.set_value(SETTINGS_SECTION, "music_muted", bool(data.get("music_muted", false)))
 	cfg.set_value(SETTINGS_SECTION, "sfx_muted", bool(data.get("sfx_muted", false)))
+	cfg.set_value(SAVE_SECTION, "selected_ship", String(data.get("selected_ship", "")))
 
 	var upgrades: Variant = data.get("upgrade_levels", {})
 	if typeof(upgrades) == TYPE_DICTIONARY:

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ShipDef" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/resources/ship_def.gd" id="1_ship"]
+[ext_resource type="PackedScene" path="res://assets/scenes/ships/rocket_visual.tscn" id="2_visual"]
+
+[resource]
+script = ExtResource("1_ship")
+id = &"rocket"
+title_key = "ship_rocket_title"
+description_key = "ship_rocket_desc"
+order = 0
+visual_scene = ExtResource("2_visual")
+preview_scale = 3.4

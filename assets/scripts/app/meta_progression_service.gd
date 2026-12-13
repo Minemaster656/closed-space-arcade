@@ -14,6 +14,7 @@ signal upgrade_point_allocated(id: StringName)
 signal upgrade_point_deallocated(id: StringName)
 signal challenges_changed
 signal run_changed
+signal selected_ship_changed(id: StringName)
 
 var _progress: PlayerProgress
 var _challenges: ChallengeSelection
@@ -55,6 +56,7 @@ func setup(
 	_progress.free_points_changed.connect(func(value: int) -> void: free_points_changed.emit(value))
 	_progress.upgrade_point_allocated.connect(func(id: StringName) -> void: upgrade_point_allocated.emit(id))
 	_progress.upgrade_point_deallocated.connect(func(id: StringName) -> void: upgrade_point_deallocated.emit(id))
+	_progress.selected_ship_changed.connect(func(id: StringName) -> void: selected_ship_changed.emit(id))
 	_challenges.challenges_changed.connect(func() -> void: challenges_changed.emit())
 	_runs.run_changed.connect(func() -> void: run_changed.emit())
 
@@ -114,6 +116,26 @@ func has_run() -> bool:
 	return _runs != null and _runs.has_run()
 
 
+## --- Корабли ---------------------------------------------------------------
+
+## Id выбранного корабля. Если игрок ещё не выбирал, отдаёт корабль по умолчанию.
+func get_selected_ship_id() -> StringName:
+	if _progress != null and _progress.selected_ship != &"":
+		return _progress.selected_ship
+	var fallback := ShipCatalog.get_default()
+	return fallback.id if fallback != null else &""
+
+
+func get_selected_ship() -> ShipDef:
+	var def := ShipCatalog.get_by_id(get_selected_ship_id())
+	return def if def != null else ShipCatalog.get_default()
+
+
+## Во время забега корабль менять нельзя: с ним вышли, с ним и продолжаем.
+func can_change_ship() -> bool:
+	return not has_run()
+
+
 # --- Мета-множители для забега ---------------------------------------------
 
 func get_damage_bonus() -> float:
@@ -166,6 +188,14 @@ func toggle_challenge(id: StringName, enabled: bool) -> bool:
 	if _challenges == null or not can_change_challenges():
 		return false
 	return _challenges.toggle(id, enabled)
+
+
+func select_ship(id: StringName) -> bool:
+	if _progress == null or not can_change_ship():
+		return false
+	if ShipCatalog.get_by_id(id) == null:
+		return false
+	return _progress.set_selected_ship(id)
 
 
 func reset_progress() -> void:

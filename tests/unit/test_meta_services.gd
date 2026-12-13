@@ -83,6 +83,22 @@ func test_player_progress_deallocate_and_reset_keeps_audio():
 	assert_true(progress.sfx_muted, "audio setting survives reset")
 
 
+func test_player_progress_selected_ship_roundtrip():
+	var progress := _new_progress()
+	assert_false(progress.set_selected_ship(&""), "empty ship id rejected")
+	assert_true(progress.set_selected_ship(&"tin_can"))
+	assert_false(progress.set_selected_ship(&"tin_can"), "same ship is not re-saved")
+
+	var data := progress.to_save_data()
+	assert_eq(String(data.get("selected_ship", "")), "tin_can")
+	var restored := _new_progress()
+	restored.apply_save_data(data)
+	assert_eq(restored.selected_ship, &"tin_can")
+
+	restored.reset_state()
+	assert_eq(restored.selected_ship, &"", "reset clears ship selection")
+
+
 func test_challenge_selection_roundtrip_filters_unknown():
 	var challenges := _new_challenges()
 	assert_true(challenges.toggle(MetaCatalog.CHALLENGE_LOW_HP, true))
@@ -176,3 +192,27 @@ func test_meta_service_forwards_signals():
 	assert_eq(challenge_events[0], 1)
 	runs.set_snapshot({"distance": 5.0})
 	assert_eq(run_events[0], 1)
+
+
+func test_meta_service_ship_selection_locked_during_run():
+	var progress := _new_progress()
+	var challenges := _new_challenges()
+	var runs := _new_runs()
+	var service := _new_service(progress, challenges, runs)
+
+	assert_true(service.can_change_ship())
+	assert_eq(service.get_selected_ship_id(), &"rocket", "default ship is used before selection")
+	assert_true(service.select_ship(&"tin_can"))
+	assert_eq(service.get_selected_ship_id(), &"tin_can")
+	assert_eq(service.get_selected_ship().id, &"tin_can")
+	assert_false(service.select_ship(&"unknown"), "unknown ship rejected")
+
+	runs.set_snapshot({"distance": 1.0})
+	assert_false(service.can_change_ship(), "run locks ship changes")
+	assert_false(service.select_ship(&"rocket"))
+	assert_eq(service.get_selected_ship_id(), &"tin_can", "ship stays locked to the run")
+
+	service.destroy_run()
+	assert_true(service.can_change_ship(), "run destroyed unlocks ship selection")
+	assert_true(service.select_ship(&"rocket"))
+	assert_eq(service.get_selected_ship_id(), &"rocket")

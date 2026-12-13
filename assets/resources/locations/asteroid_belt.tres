@@ -98,6 +98,10 @@ script = ExtResource("6_spawn_entry")
 spawn = ExtResource("15_nebula")
 weight = 2.0
 
+[sub_resource type="Resource" id="SE_aimer_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("16_aimer")
+
 [sub_resource type="Resource" id="Var_shooter"]
 script = ExtResource("5_variant")
 definition = ExtResource("10_shooter")
@@ -119,11 +123,6 @@ group = Array[ExtResource("5_variant")]([SubResource("Var_nebula")])
 [sub_resource type="Resource" id="Pool_w1_start"]
 script = ExtResource("3_pool")
 entries = Array[ExtResource("4_pool_entry")]([SubResource("PE_w1_start"), SubResource("PE_nebula_start")])
-
-[sub_resource type="Resource" id="SE_aimer_w1"]
-script = ExtResource("6_spawn_entry")
-spawn = ExtResource("16_aimer")
-weight = 1.0
 
 [sub_resource type="Resource" id="Wave1"]
 script = ExtResource("2_wave")
@@ -166,6 +165,11 @@ script = ExtResource("6_spawn_entry")
 spawn = ExtResource("13_shielded")
 weight = 3.0
 
+[sub_resource type="Resource" id="SE_aimer_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("16_aimer")
+weight = 1.5
+
 [sub_resource type="Resource" id="Var_large"]
 script = ExtResource("5_variant")
 definition = ExtResource("7_large")
@@ -187,11 +191,6 @@ group = Array[ExtResource("5_variant")]([SubResource("Var_ice")])
 [sub_resource type="Resource" id="Pool_w2_start"]
 script = ExtResource("3_pool")
 entries = Array[ExtResource("4_pool_entry")]([SubResource("PE_w2_large"), SubResource("PE_w2_ice"), SubResource("PE_nebula_start")])
-
-[sub_resource type="Resource" id="SE_aimer_w2"]
-script = ExtResource("6_spawn_entry")
-spawn = ExtResource("16_aimer")
-weight = 1.5
 
 [sub_resource type="Resource" id="Wave2"]
 script = ExtResource("2_wave")

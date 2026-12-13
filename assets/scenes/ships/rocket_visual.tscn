@@ -1,0 +1,65 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/ships/rocket_visual.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://1yhxt7follnw" path="res://assets/sprites/rocket/rocket_body.png" id="2_body"]
+[ext_resource type="Texture2D" uid="uid://b5uqi6i6h514r" path="res://assets/sprites/rocket/rocket_illuminator.png" id="3_illuminator"]
+[ext_resource type="Texture2D" uid="uid://cpeoycey03xyj" path="res://assets/sprites/rocket/rocket_parts_white.png" id="4_parts"]
+[ext_resource type="Texture2D" uid="uid://bj6fw7bq7voue" path="res://assets/sprites/fx/fire.png" id="5_fire"]
+
+[sub_resource type="Gradient" id="Gradient_fire"]
+colors = PackedColorArray(1, 0.38431373, 0, 1, 1, 0.8039216, 0.6392157, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_initial"]
+gradient = SubResource("Gradient_fire")
+
+[sub_resource type="Gradient" id="Gradient_ramp"]
+colors = PackedColorArray(1, 0.3254902, 0.039215688, 1, 1, 1, 0, 1)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_ramp"]
+gradient = SubResource("Gradient_ramp")
+
+[sub_resource type="Curve" id="Curve_scale"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.3357664, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -4.332017, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_scale"]
+curve = SubResource("Curve_scale")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_flame"]
+lifetime_randomness = 0.05
+particle_flag_disable_z = true
+emission_shape = 1
+emission_sphere_radius = 14.25
+angle_min = -22.99999
+angle_max = 71.000015
+angular_velocity_min = -51.430016
+angular_velocity_max = 65.789986
+gravity = Vector3(0, 98, 0)
+linear_accel_min = -6.1200023
+linear_accel_max = 17.259998
+scale_curve = SubResource("CurveTexture_scale")
+color_ramp = SubResource("GradientTexture1D_ramp")
+color_initial_ramp = SubResource("GradientTexture1D_initial")
+turbulence_noise_strength = 0.19
+turbulence_noise_scale = 3.97
+
+[node name="RocketVisual" type="Node2D"]
+script = ExtResource("1_script")
+
+[node name="RocketBody" type="Sprite2D" parent="." groups=["lego-break"]]
+texture = ExtResource("2_body")
+
+[node name="RocketIlluminator" type="Sprite2D" parent="." groups=["lego-break"]]
+modulate = Color(0.83383757, 0.4976669, 0.6872924, 1)
+texture = ExtResource("3_illuminator")
+
+[node name="RocketPartsWhite" type="Sprite2D" parent="." groups=["lego-break"]]
+modulate = Color(0.9373738, 0.3587074, 0.46902663, 1)
+texture = ExtResource("4_parts")
+
+[node name="Flame" type="GPUParticles2D" parent="."]
+position = Vector2(0, 49)
+amount = 21
+texture = ExtResource("5_fire")
+lifetime = 1.6700000000000002
+process_material = SubResource("ParticleProcessMaterial_flame")
