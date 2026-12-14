@@ -30,7 +30,7 @@ scale_curve = SubResource("CurveTexture_scale")
 color_initial_ramp = SubResource("GradientTexture1D_initial")
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_hurtbox"]
-radius = 23.124998
+radius = 17.499998
 height = 48.749996
 
 [node name="TinCanVisual" type="Node2D" unique_id=429491309]
@@ -48,7 +48,7 @@ lifetime = 1.2
 process_material = SubResource("ParticleProcessMaterial_flame")
 
 [node name="ShootPoint" type="Node2D" parent="." unique_id=1411152195]
-position = Vector2(0.625, -25.000008)
+position = Vector2(3.5527137e-15, -26.25)
 
 [node name="Hurtbox" type="Area2D" parent="." unique_id=31723696]
 

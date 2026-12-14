@@ -254,6 +254,13 @@ func _on_hurtbox_area_entered(area: Area2D) -> void:
     if _dead or _death_pending:
         return
 
+    # Свои снаряды не должны задевать корпус: у консервной банки ShootPoint
+    # стоит вплотную к Hurtbox, и пуля при спавне пересекает её.
+    if area is Bullet and (area as Bullet).team == "player":
+        return
+    if area is EnemyBullet and (area as EnemyBullet).team == "player":
+        return
+
     var asteroid := area as Asteroid
 
     if area.is_in_group(GameGroups.name(GameGroups.Group.COLLECTABLE)) and area.has_method("collect"):
@@ -338,7 +345,11 @@ func _contact_damage_of(area: Area2D) -> float:
     var asteroid := area as Asteroid
     if asteroid != null and asteroid.type != null:
         return maxf(0.0, asteroid.type.damage)
-    return default_contact_damage
+    # default_contact_damage — только для источников из collision_damage.
+    # Незнакомые Area2D (например, свои пули) не должны наносить урон.
+    if area.is_in_group(GameGroups.name(GameGroups.Group.COLLISION_DAMAGE)):
+        return default_contact_damage
+    return 0.0
 
 
 func _take_damage(amount: float, source: Area2D) -> void:
