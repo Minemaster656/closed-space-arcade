@@ -21,10 +21,10 @@ func _new_runs() -> RunSnapshotStore:
 	return runs
 
 
-func _new_service(progress: PlayerProgress, challenges: ChallengeSelection, runs: RunSnapshotStore, reset_save: Callable = Callable()) -> MetaProgressionService:
+func _new_service(progress: PlayerProgress, challenges: ChallengeSelection, runs: RunSnapshotStore, reset_save: Callable = Callable(), unlocks: UnlockService = null) -> MetaProgressionService:
 	var service := MetaProgressionService.new()
 	add_child_autofree(service)
-	service.setup(progress, challenges, runs, reset_save)
+	service.setup(progress, challenges, runs, reset_save, unlocks)
 	return service
 
 
@@ -196,23 +196,37 @@ func test_meta_service_forwards_signals():
 
 func test_meta_service_ship_selection_locked_during_run():
 	var progress := _new_progress()
+	var unlocks := UnlockService.new()
+	add_child_autofree(unlocks)
+	unlocks.setup(progress)
 	var challenges := _new_challenges()
 	var runs := _new_runs()
-	var service := _new_service(progress, challenges, runs)
+	var service := _new_service(progress, challenges, runs, Callable(), unlocks)
 
 	assert_true(service.can_change_ship())
-	assert_eq(service.get_selected_ship_id(), &"rocket", "default ship is used before selection")
+	assert_eq(service.get_selected_ship_id(), &"tin_can", "tin can is the default ship")
+	assert_false(service.select_ship(&"rocket"), "rocket is locked until bought")
+	assert_false(service.select_ship(&"unknown"), "unknown ship rejected")
 	assert_true(service.select_ship(&"tin_can"))
 	assert_eq(service.get_selected_ship_id(), &"tin_can")
 	assert_eq(service.get_selected_ship().id, &"tin_can")
-	assert_false(service.select_ship(&"unknown"), "unknown ship rejected")
+
+	progress.add_metal(100)
+	unlocks.visit_location(load("res://assets/resources/locations/asteroid_belt.tres") as LocationDef)
+	unlocks.refresh()
+	assert_true(service.is_ship_unlockable(&"rocket"))
+	assert_true(service.can_buy_ship(&"rocket"))
+	assert_true(service.buy_ship(&"rocket"))
+	assert_eq(progress.metal, 0, "ship purchase spends metal")
+	assert_true(service.select_ship(&"rocket"))
+	assert_eq(service.get_selected_ship_id(), &"rocket")
 
 	runs.set_snapshot({"distance": 1.0})
 	assert_false(service.can_change_ship(), "run locks ship changes")
-	assert_false(service.select_ship(&"rocket"))
-	assert_eq(service.get_selected_ship_id(), &"tin_can", "ship stays locked to the run")
+	assert_false(service.select_ship(&"tin_can"))
+	assert_eq(service.get_selected_ship_id(), &"rocket", "ship stays locked to the run")
 
 	service.destroy_run()
 	assert_true(service.can_change_ship(), "run destroyed unlocks ship selection")
-	assert_true(service.select_ship(&"rocket"))
-	assert_eq(service.get_selected_ship_id(), &"rocket")
+	assert_true(service.select_ship(&"tin_can"))
+	assert_eq(service.get_selected_ship_id(), &"tin_can")

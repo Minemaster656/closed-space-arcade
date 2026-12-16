@@ -126,3 +126,7 @@ ship_rocket_title,Rocket,Ракета
 ship_rocket_desc,"A classic multi-part rocket. Balanced and reliable.","Классическая многочастная ракета. Надёжная и сбалансированная."
 ship_tin_can_title,Tin Can,Консервная банка
 ship_tin_can_desc,"A tiny can with a big engine. Looks fragile, flies loud.","Маленькая банка с большим двигателем. Выглядит хрупко, летает громко."
+shipyard_ship_locked,Locked,Заблокировано
+shipyard_buy_button,"Buy: %d metal","Купить: %d металла"
+shipyard_not_enough_metal,Not enough metal,Недостаточно металла
+unlock_ship_rocket_hint,Reach the Asteroid Belt to unlock,Долетите до пояса астероидов, чтобы открыть

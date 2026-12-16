@@ -19,6 +19,11 @@ extends Resource
 ## Порядок в верфи. Меньше — раньше.
 @export var order: int = 0
 
+@export_group("Unlock")
+## true — корабль доступен сразу. false — открывается через UnlockCatalog
+## (например, покупка ship.rocket после выполнения условия).
+@export var unlocked_by_default: bool = true
+
 @export_group("Visual")
 ## Сцена-визуал. Корень сцены должен реализовывать ShipVisual.
 @export var visual_scene: PackedScene

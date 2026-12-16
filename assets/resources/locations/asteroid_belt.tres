@@ -202,6 +202,7 @@ hp_multiplier = 5.0
 [resource]
 script = ExtResource("1_loc")
 id = &"asteroid_belt"
+visit_stat_key = &"location.asteroids_belt.visited"
 display_name = "Asteroid Belt"
 title_key = "location_asteroid_belt_title"
 description_key = "location_asteroid_belt_desc"

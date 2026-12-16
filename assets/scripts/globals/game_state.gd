@@ -14,6 +14,8 @@ signal free_points_changed(value: int)
 signal challenges_changed
 signal upgrade_point_allocated(id: StringName)
 signal upgrade_point_deallocated(id: StringName)
+signal unlock_granted(id: StringName)
+signal unlock_available(id: StringName)
 signal loaded
 
 # Gameplay events (interceptable/modifiable by perks via listeners)
@@ -33,9 +35,10 @@ signal xp_granted(amount: int)
 ## Запрос на наложение временного баффа/дебаффа.
 signal buff_requested(buff: BuffDef, event: Dictionary)
 
-const SAVE_VERSION := 5
+const SAVE_VERSION := 6
 
 var progress: PlayerProgress
+var unlocks: UnlockService
 var challenge_selection: ChallengeSelection
 var runs: RunSnapshotStore
 var saves: SaveRepository
@@ -101,6 +104,11 @@ func _build_services() -> void:
     progress.name = "Progress"
     add_child(progress)
 
+    unlocks = UnlockService.new()
+    unlocks.name = "Unlocks"
+    add_child(unlocks)
+    unlocks.setup(progress)
+
     challenge_selection = ChallengeSelection.new()
     challenge_selection.name = "ChallengeSelection"
     add_child(challenge_selection)
@@ -112,7 +120,7 @@ func _build_services() -> void:
     meta = MetaProgressionService.new()
     meta.name = "Meta"
     add_child(meta)
-    meta.setup(progress, challenge_selection, runs, Callable(self, "reset_save"))
+    meta.setup(progress, challenge_selection, runs, Callable(self, "reset_save"), unlocks)
 
     run = RunSessionService.new()
     run.name = "Run"
@@ -128,6 +136,10 @@ func _build_services() -> void:
     _connect_progress_signals()
     progress.save_requested.connect(_on_save_requested)
     progress.save_queued.connect(queue_save)
+    unlocks.save_requested.connect(_on_save_requested)
+    unlocks.save_queued.connect(queue_save)
+    unlocks.unlock_granted.connect(_on_unlock_granted)
+    unlocks.unlock_available.connect(_on_unlock_available)
     challenge_selection.save_requested.connect(_on_save_requested)
     runs.save_requested.connect(_on_save_requested)
     runs.save_queued.connect(queue_save)
@@ -211,6 +223,8 @@ func reset_metal() -> void:
 func reset_save() -> void:
     if progress != null:
         progress.reset_state()
+    if unlocks != null:
+        unlocks.reset_state()
     if challenge_selection != null:
         challenge_selection.reset_state()
     if runs != null:
@@ -288,6 +302,32 @@ func is_card_unlocked(id: StringName) -> bool:
 func unlock_card(id: StringName) -> void:
     if progress != null:
         progress.unlock_card(id)
+
+
+# --- Разблокировки ---------------------------------------------------------
+
+func is_unlocked(id: StringName) -> bool:
+    return unlocks != null and unlocks.is_unlocked(id)
+
+
+func get_unlock_def(id: StringName) -> UnlockDef:
+    return UnlockCatalog.get_def(id)
+
+
+func record_unlock_stat(key: StringName, amount: int = 1) -> void:
+    if unlocks != null:
+        unlocks.record_stat(key, amount)
+
+
+func record_unlock_max(key: StringName, value: float) -> void:
+    if unlocks != null:
+        unlocks.record_max(key, value)
+
+
+## Отметить, что игрок добрался до локации (её visit_stat_key в unlocks_progress).
+func visit_location(location: LocationDef) -> void:
+    if unlocks != null:
+        unlocks.visit_location(location)
 
 
 # --- Челленджи -------------------------------------------------------------
@@ -376,6 +416,8 @@ func _build_save_data(include_run: bool = true) -> Dictionary:
     var data: Dictionary = {"version": SAVE_VERSION}
     if progress != null:
         data.merge(progress.to_save_data(), true)
+    if unlocks != null:
+        data.merge(unlocks.to_save_data(), true)
     if challenge_selection != null:
         data.merge(challenge_selection.to_save_data(), true)
     if include_run and runs != null:
@@ -386,10 +428,14 @@ func _build_save_data(include_run: bool = true) -> Dictionary:
 func _on_save_loaded(data: Dictionary) -> void:
     if progress != null:
         progress.apply_save_data(data)
+    if unlocks != null:
+        unlocks.apply_save_data(data)
     if challenge_selection != null:
         challenge_selection.apply_save_data(data)
     if runs != null:
         runs.apply_save_data(data)
+    if unlocks != null:
+        unlocks.refresh()
     loaded.emit()
 
 
@@ -437,3 +483,11 @@ func _on_upgrade_point_deallocated(id: StringName) -> void:
 
 func _on_challenges_changed() -> void:
     challenges_changed.emit()
+
+
+func _on_unlock_granted(id: StringName) -> void:
+    unlock_granted.emit(id)
+
+
+func _on_unlock_available(id: StringName) -> void:
+    unlock_available.emit(id)

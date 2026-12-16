@@ -59,6 +59,17 @@ func add_metal(amount: int = 1) -> void:
     save_queued.emit()
 
 
+## Списать металл (покупка в мета-прогрессе). Возвращает false, если не хватает.
+func spend_metal(amount: int, request_save: bool = true) -> bool:
+    if amount <= 0 or metal < amount:
+        return false
+    metal -= amount
+    metal_changed.emit(metal)
+    if request_save:
+        save_requested.emit(false)
+    return true
+
+
 func add_golden_spheres(amount: int = 1) -> void:
     if amount <= 0:
         return

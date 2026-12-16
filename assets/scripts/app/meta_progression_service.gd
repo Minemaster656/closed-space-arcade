@@ -15,10 +15,13 @@ signal upgrade_point_deallocated(id: StringName)
 signal challenges_changed
 signal run_changed
 signal selected_ship_changed(id: StringName)
+signal unlock_granted(id: StringName)
+signal unlock_available(id: StringName)
 
 var _progress: PlayerProgress
 var _challenges: ChallengeSelection
 var _runs: RunSnapshotStore
+var _unlocks: UnlockService
 var _reset_save: Callable = Callable()
 
 var metal: int:
@@ -42,12 +45,18 @@ func setup(
 	progress: PlayerProgress,
 	challenges: ChallengeSelection,
 	runs: RunSnapshotStore,
-	reset_save: Callable = Callable()
+	reset_save: Callable = Callable(),
+	unlocks: UnlockService = null
 ) -> void:
 	_progress = progress
 	_challenges = challenges
 	_runs = runs
 	_reset_save = reset_save
+	_unlocks = unlocks
+
+	if _unlocks != null:
+		_unlocks.unlock_granted.connect(func(id: StringName) -> void: unlock_granted.emit(id))
+		_unlocks.unlock_available.connect(func(id: StringName) -> void: unlock_available.emit(id))
 
 	_progress.metal_changed.connect(func(value: int) -> void: metal_changed.emit(value))
 	_progress.golden_spheres_changed.connect(func(value: int) -> void: golden_spheres_changed.emit(value))
@@ -116,12 +125,75 @@ func has_run() -> bool:
 	return _runs != null and _runs.has_run()
 
 
+## --- Разблокировки ---------------------------------------------------------
+
+func get_unlock_def(id: StringName) -> UnlockDef:
+	return UnlockCatalog.get_def(id)
+
+
+func is_unlocked(id: StringName) -> bool:
+	return _unlocks != null and _unlocks.is_unlocked(id)
+
+
+func is_unlock_available(id: StringName) -> bool:
+	return _unlocks != null and _unlocks.is_available(id)
+
+
+func get_ship_unlock_id(ship_id: StringName) -> StringName:
+	return UnlockCatalog.get_ship_unlock_id(ship_id)
+
+
+func get_ship_unlock_def(ship_id: StringName) -> UnlockDef:
+	return UnlockCatalog.get_def(UnlockCatalog.get_ship_unlock_id(ship_id))
+
+
+func get_ship_unlock_cost(ship_id: StringName) -> int:
+	var def := get_ship_unlock_def(ship_id)
+	return def.cost_metal if def != null else 0
+
+
+func is_ship_unlocked(ship_id: StringName) -> bool:
+	var ship := ShipCatalog.get_by_id(ship_id)
+	if ship == null:
+		return false
+	if ship.unlocked_by_default:
+		return true
+	return _unlocks != null and _unlocks.is_unlocked(UnlockCatalog.get_ship_unlock_id(ship_id))
+
+
+## Условие разблокировки корабля выполнено, но он ещё не куплен.
+func is_ship_unlockable(ship_id: StringName) -> bool:
+	if is_ship_unlocked(ship_id):
+		return false
+	if _unlocks == null:
+		return false
+	return _unlocks.is_available(UnlockCatalog.get_ship_unlock_id(ship_id))
+
+
+func can_buy_ship(ship_id: StringName) -> bool:
+	if not can_change_ship() or is_ship_unlocked(ship_id):
+		return false
+	if ShipCatalog.get_by_id(ship_id) == null or _unlocks == null:
+		return false
+	return _unlocks.can_purchase(UnlockCatalog.get_ship_unlock_id(ship_id))
+
+
+func buy_ship(ship_id: StringName) -> bool:
+	if not can_change_ship() or is_ship_unlocked(ship_id):
+		return false
+	if ShipCatalog.get_by_id(ship_id) == null or _unlocks == null:
+		return false
+	return _unlocks.purchase(UnlockCatalog.get_ship_unlock_id(ship_id))
+
+
 ## --- Корабли ---------------------------------------------------------------
 
-## Id выбранного корабля. Если игрок ещё не выбирал, отдаёт корабль по умолчанию.
+## Id выбранного корабля. Если игрок ещё не выбирал (или выбранный корабль
+## ещё не открыт), отдаёт корабль по умолчанию.
 func get_selected_ship_id() -> StringName:
 	if _progress != null and _progress.selected_ship != &"":
-		return _progress.selected_ship
+		if is_ship_unlocked(_progress.selected_ship):
+			return _progress.selected_ship
 	var fallback := ShipCatalog.get_default()
 	return fallback.id if fallback != null else &""
 
@@ -193,7 +265,7 @@ func toggle_challenge(id: StringName, enabled: bool) -> bool:
 func select_ship(id: StringName) -> bool:
 	if _progress == null or not can_change_ship():
 		return false
-	if ShipCatalog.get_by_id(id) == null:
+	if ShipCatalog.get_by_id(id) == null or not is_ship_unlocked(id):
 		return false
 	return _progress.set_selected_ship(id)
 
@@ -204,6 +276,8 @@ func reset_progress() -> void:
 		return
 	if _progress != null:
 		_progress.reset_state()
+	if _unlocks != null:
+		_unlocks.reset_state()
 	if _challenges != null:
 		_challenges.reset_state()
 	if _runs != null:

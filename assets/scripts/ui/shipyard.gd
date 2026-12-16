@@ -25,7 +25,9 @@ const EXIT_MARGIN: float = 260.0
 @onready var _description_label: Label = $Margin/VBox/Info/Description
 @onready var _dots: HBoxContainer = $Margin/VBox/Info/Dots
 @onready var _locked_label: Label = $Margin/VBox/Info/Locked
+@onready var _unlock_hint: Label = $Margin/VBox/Info/UnlockHint
 @onready var _back_button: JuicyButton = $Margin/VBox/Bottom/BackButton
+@onready var _buy_button: JuicyButton = $Margin/VBox/Bottom/BuyButton
 
 var _ships: Array[ShipDef] = []
 var _index: int = 0
@@ -50,9 +52,11 @@ func _ready() -> void:
 	_locked = GameState.meta.has_run()
 
 	_back_button.pressed.connect(_on_back_pressed)
+	_buy_button.pressed.connect(_on_buy_pressed)
 	_left_button.pressed.connect(_on_left_pressed)
 	_right_button.pressed.connect(_on_right_pressed)
 	_stage.resized.connect(_center_ship)
+	GameState.metal_changed.connect(_on_metal_changed)
 	call_deferred("_center_ship")
 
 	_build_dots()
@@ -111,7 +115,7 @@ func _instantiate_ship(def: ShipDef) -> ShipVisual:
 	_base_scale = visual.scale * def.preview_scale
 	visual.scale = _base_scale
 	visual.position = Vector2.ZERO
-	visual.set_locked(_locked)
+	visual.set_locked(_locked or not _is_ship_unlocked(def))
 	_ship_holder.add_child(visual)
 	_current = visual
 	return visual
@@ -174,8 +178,14 @@ func _spawn_incoming(direction: int) -> void:
 	visual.play_idle()
 
 
+func _is_ship_unlocked(def: ShipDef) -> bool:
+	return def != null and GameState.meta.is_ship_unlocked(def.id)
+
+
 func _ensure_selection() -> void:
 	if _locked or _index < 0 or _index >= _ships.size():
+		return
+	if not _is_ship_unlocked(_ships[_index]):
 		return
 	GameState.meta.select_ship(_ships[_index].id)
 
@@ -187,6 +197,55 @@ func _update_info(animate_dots: bool = false) -> void:
 	_name_label.text = tr(def.title_key) if not def.title_key.is_empty() else String(def.id)
 	_description_label.text = tr(def.description_key) if not def.description_key.is_empty() else ""
 	_update_dots(animate_dots)
+	_refresh_unlock_ui()
+
+
+func _refresh_unlock_ui() -> void:
+	if _index < 0 or _index >= _ships.size():
+		return
+	_unlock_hint.visible = false
+	_buy_button.visible = false
+	_buy_button.disabled = true
+	if _locked:
+		return
+
+	var def := _ships[_index]
+	if _is_ship_unlocked(def):
+		return
+
+	var unlock_def := GameState.meta.get_ship_unlock_def(def.id)
+	if GameState.meta.is_ship_unlockable(def.id):
+		var cost := GameState.meta.get_ship_unlock_cost(def.id)
+		_buy_button.text = tr("shipyard_buy_button") % cost
+		_buy_button.visible = true
+		_buy_button.disabled = not GameState.meta.can_buy_ship(def.id)
+		_buy_button.modulate.a = 1.0 if not _buy_button.disabled else 0.55
+		_buy_button.tooltip_text = "" if not _buy_button.disabled else tr("shipyard_not_enough_metal")
+		return
+
+	var hint_key := unlock_def.locked_hint_key if unlock_def != null else ""
+	_unlock_hint.text = tr(hint_key) if not hint_key.is_empty() else tr("shipyard_ship_locked")
+	_unlock_hint.visible = true
+
+
+func _on_metal_changed(_total: int) -> void:
+	if not _locked:
+		_refresh_unlock_ui()
+
+
+func _on_buy_pressed() -> void:
+	if _locked or _index < 0 or _index >= _ships.size():
+		return
+	var def := _ships[_index]
+	if not GameState.meta.buy_ship(def.id):
+		_buy_button.shake()
+		return
+
+	_buy_button.punch(1.12)
+	if _current != null:
+		_current.set_locked(_locked)
+	_ensure_selection()
+	_update_info()
 
 
 func _build_dots() -> void:

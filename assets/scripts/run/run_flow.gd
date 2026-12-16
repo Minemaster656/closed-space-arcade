@@ -40,6 +40,8 @@ func setup(context: RunContext, overlay: RewardOverlay, location_overlay: Locati
 		_context.progression.level_up.connect(on_level_up)
 	if _context != null and _context.asteroid_spawner != null:
 		_context.asteroid_spawner.location_completed.connect(on_location_completed)
+		if _context.asteroid_spawner.location != null:
+			GameState.visit_location(_context.asteroid_spawner.location)
 
 
 func on_comet_collected(_comet: Comet) -> void:
@@ -143,6 +145,8 @@ func _on_location_selected(location: LocationDef) -> void:
 		return
 	if _context != null and _context.asteroid_spawner != null:
 		_context.asteroid_spawner.set_location(location)
+		if location != null:
+			GameState.visit_location(location)
 
 
 func _on_location_overlay_closed() -> void:

@@ -10,7 +10,9 @@ func test_ship_catalog_discovers_ship_resources():
 	assert_gte(ships.size(), 2, "rocket and tin can are discovered")
 	assert_not_null(ShipCatalog.get_by_id(&"rocket"), "rocket resource exists")
 	assert_not_null(ShipCatalog.get_by_id(&"tin_can"), "tin can resource exists")
-	assert_eq(ShipCatalog.get_default().id, &"rocket", "rocket is the default ship")
+	assert_eq(ShipCatalog.get_default().id, &"tin_can", "tin can is the default ship")
+	assert_true(ShipCatalog.get_by_id(&"tin_can").unlocked_by_default, "tin can is unlocked from the start")
+	assert_false(ShipCatalog.get_by_id(&"rocket").unlocked_by_default, "rocket is unlocked via progress")
 
 	var seen := {}
 	for i in ships.size():

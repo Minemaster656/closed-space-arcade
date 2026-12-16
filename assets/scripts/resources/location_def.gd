@@ -28,8 +28,19 @@ class_name LocationDef
 ## активной волны.
 @export var damage_multiplier: float = 1.0
 
+@export_group("Unlocks")
+## Ключ счётчика посещения в unlocks_progress. Пусто — выводится из id:
+## `location.<id>.visited`.
+@export var visit_stat_key: StringName = &""
+
 @export_group("Progression")
 ## Варианты локаций, которые могут последовать за этой. Когда последняя волна
 ## локации пройдена, игра показывает выбор одной из них (как карточки перков).
 ## Пустой список — локация финальная, забег продолжается в ней бесконечно.
 @export var next_locations: Array[LocationDef] = []
+
+
+func get_visit_stat_key() -> StringName:
+	if visit_stat_key != &"":
+		return visit_stat_key
+	return StringName("location.%s.visited" % String(id))

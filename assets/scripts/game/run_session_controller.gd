@@ -209,6 +209,8 @@ func restore_run(snapshot: Dictionary) -> void:
 	var loc_path := String(snapshot.get("location", ""))
 	var loc: LocationDef = load(loc_path) as LocationDef if not loc_path.is_empty() else _asteroid_spawner.location
 	_asteroid_spawner.restore_progress(distance, float(snapshot.get("base", 0.0)), loc)
+	if loc != null:
+		GameState.visit_location(loc)
 	_asteroid_pool.speed_multiplier = 1.0
 	_nebula_pool.speed_multiplier = 1.0
 	_speed_lines.speed_multiplier = 1.0

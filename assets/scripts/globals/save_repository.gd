@@ -10,6 +10,8 @@ const SAVE_PATH := "user://save.cfg"
 const SAVE_SECTION := "records"
 const UPGRADES_SECTION := "upgrades"
 const UNLOCKS_SECTION := "unlocks"
+const UNLOCK_IDS_SECTION := "unlock_ids"
+const UNLOCK_PROGRESS_SECTION := "unlock_progress"
 const CHALLENGES_SECTION := "challenges"
 const SETTINGS_SECTION := "settings"
 
@@ -201,6 +203,21 @@ func _load_local_save() -> Dictionary:
 					unlocks[String(key)] = true
 		data["unlocked_cards"] = unlocks
 
+		var unlock_ids: Array[String] = []
+		if cfg.has_section(UNLOCK_IDS_SECTION):
+			for key in cfg.get_section_keys(UNLOCK_IDS_SECTION):
+				if bool(cfg.get_value(UNLOCK_IDS_SECTION, key, false)):
+					unlock_ids.append(String(key))
+		data["unlocks"] = unlock_ids
+
+		var unlock_progress: Dictionary = {}
+		if cfg.has_section(UNLOCK_PROGRESS_SECTION):
+			for key in cfg.get_section_keys(UNLOCK_PROGRESS_SECTION):
+				var value: Variant = cfg.get_value(UNLOCK_PROGRESS_SECTION, key, 0.0)
+				if typeof(value) == TYPE_INT or typeof(value) == TYPE_FLOAT:
+					unlock_progress[String(key)] = value
+		data["unlocks_progress"] = unlock_progress
+
 		var challenges: Array = []
 		if cfg.has_section(CHALLENGES_SECTION):
 			for key in cfg.get_section_keys(CHALLENGES_SECTION):
@@ -250,6 +267,17 @@ func _save_local_save(data: Dictionary) -> void:
 		for key in unlocks:
 			if bool(unlocks[key]):
 				cfg.set_value(UNLOCKS_SECTION, String(key), true)
+
+	var unlock_ids: Variant = data.get("unlocks", [])
+	if typeof(unlock_ids) == TYPE_ARRAY or typeof(unlock_ids) == TYPE_PACKED_STRING_ARRAY:
+		for id in unlock_ids:
+			if String(id) != "":
+				cfg.set_value(UNLOCK_IDS_SECTION, String(id), true)
+
+	var unlock_progress: Variant = data.get("unlocks_progress", {})
+	if typeof(unlock_progress) == TYPE_DICTIONARY:
+		for key in unlock_progress:
+			cfg.set_value(UNLOCK_PROGRESS_SECTION, String(key), unlock_progress[key])
 
 	var challenges: Variant = data.get("active_challenges", [])
 	if typeof(challenges) == TYPE_ARRAY:
