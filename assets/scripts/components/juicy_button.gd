@@ -9,7 +9,8 @@ class_name JuicyButton
 @export var press_time: float = 0.08
 @export var release_time: float = 0.22
 
-var _tween: Tween
+var _scale_tween: Tween
+var _rotation_tween: Tween
 var _hovered: bool = false
 
 
@@ -23,37 +24,37 @@ func _ready() -> void:
 
 
 func punch(target_scale: float = 1.16, duration: float = 0.28) -> void:
-	_kill_tween()
-	rotation = 0.0
+	_kill_scale_tween()
+	_update_pivot()
 	scale = Vector2.ONE * target_scale
-	_tween = create_tween()
-	_tween.tween_property(self, "scale", Vector2.ONE, duration) \
+	_scale_tween = create_tween()
+	_scale_tween.tween_property(self, "scale", Vector2.ONE, duration) \
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## Упругая резиновая анимация размера для подтверждения выбора.
 func rubber() -> void:
-	_kill_tween()
-	rotation = 0.0
+	_kill_scale_tween()
 	_update_pivot()
 	scale = Vector2(0.88, 1.16)
-	_tween = create_tween()
-	_tween.tween_property(self, "scale", Vector2(1.08, 0.94), 0.09) \
+	_scale_tween = create_tween()
+	_scale_tween.tween_property(self, "scale", Vector2(1.08, 0.94), 0.09) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
-	_tween.tween_property(self, "scale", Vector2.ONE, 0.55) \
+	_scale_tween.tween_property(self, "scale", Vector2.ONE, 0.55) \
 		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
+## Покачивание при недоступном действии. Анимирует только поворот, чтобы
+## параллельный hover/press-скейл не убивал твин и не оставлял кнопку под углом.
 func shake(strength_deg: float = 2.2, duration: float = 0.05) -> void:
-	_kill_tween()
-	scale = Vector2.ONE
+	_kill_rotation_tween()
 	_update_pivot()
 	var strength := deg_to_rad(strength_deg)
 	rotation = -strength
-	_tween = create_tween()
-	_tween.tween_property(self, "rotation", strength, duration)
-	_tween.tween_property(self, "rotation", -strength * 0.7, duration * 2.0)
-	_tween.tween_property(self, "rotation", 0.0, duration)
+	_rotation_tween = create_tween()
+	_rotation_tween.tween_property(self, "rotation", strength, duration)
+	_rotation_tween.tween_property(self, "rotation", -strength * 0.7, duration * 2.0)
+	_rotation_tween.tween_property(self, "rotation", 0.0, duration)
 
 
 func _on_mouse_entered() -> void:
@@ -78,9 +79,9 @@ func _on_button_up() -> void:
 
 
 func _animate_scale(target: float, duration: float, trans: Tween.TransitionType, ease_type: Tween.EaseType) -> void:
-	_kill_tween()
-	_tween = create_tween()
-	_tween.tween_property(self, "scale", Vector2.ONE * target, duration) \
+	_kill_scale_tween()
+	_scale_tween = create_tween()
+	_scale_tween.tween_property(self, "scale", Vector2.ONE * target, duration) \
 		.set_trans(trans).set_ease(ease_type)
 
 
@@ -88,6 +89,12 @@ func _update_pivot() -> void:
 	pivot_offset = size * 0.5
 
 
-func _kill_tween() -> void:
-	if _tween != null and _tween.is_valid():
-		_tween.kill()
+func _kill_scale_tween() -> void:
+	if _scale_tween != null and _scale_tween.is_valid():
+		_scale_tween.kill()
+
+
+func _kill_rotation_tween() -> void:
+	if _rotation_tween != null and _rotation_tween.is_valid():
+		_rotation_tween.kill()
+	rotation = 0.0

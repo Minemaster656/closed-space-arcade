@@ -26,14 +26,14 @@ func get_hurtbox() -> Area2D:
 
 
 ## Мягкое покачивание на витрине верфи. В бою не запускается.
+## Два крайних положения без промежуточного нуля: центр проходится на
+## максимальной скорости, без остановки посередине.
 func play_idle() -> void:
 	stop_idle()
 	_idle_tween = create_tween().set_loops()
 	_idle_tween.tween_property(self, "rotation", deg_to_rad(2.2), 1.15) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_idle_tween.tween_property(self, "rotation", deg_to_rad(-2.2), 1.15) \
-		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_idle_tween.tween_property(self, "rotation", 0.0, 1.15) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 

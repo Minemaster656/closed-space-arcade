@@ -13,6 +13,7 @@ const SWITCH_OUT_TIME: float = 0.30
 const SWITCH_IN_TIME: float = 0.42
 const ENTER_TIME: float = 0.50
 const ARROW_PULSE_TIME: float = 0.70
+const ARROW_SWAY_DEG: float = 4.0
 const EXIT_MARGIN: float = 260.0
 
 enum ActionMode { NONE, SELECT, BUY, LOCKED }
@@ -332,13 +333,17 @@ func _start_arrow_idle() -> void:
 
 func _animate_arrow(button: JuicyButton, direction: float) -> void:
 	button.pivot_offset = button.size * 0.5
+	var angle := deg_to_rad(ARROW_SWAY_DEG) * direction
+	var highlight := Color(1.18, 1.24, 1.32, 1.0)
 	var tween := create_tween().set_loops()
-	tween.tween_property(button, "rotation", deg_to_rad(6.0) * direction, ARROW_PULSE_TIME) \
+	tween.tween_property(button, "rotation", angle, ARROW_PULSE_TIME) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.parallel().tween_property(button, "modulate", Color(1.18, 1.24, 1.32, 1.0), ARROW_PULSE_TIME)
-	tween.tween_property(button, "rotation", deg_to_rad(-3.0) * direction, ARROW_PULSE_TIME) \
+	tween.parallel().tween_property(button, "modulate", highlight, ARROW_PULSE_TIME) \
 		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.parallel().tween_property(button, "modulate", Color.WHITE, ARROW_PULSE_TIME)
+	tween.tween_property(button, "rotation", -angle, ARROW_PULSE_TIME) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.parallel().tween_property(button, "modulate", Color.WHITE, ARROW_PULSE_TIME) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _apply_lock_state() -> void:
