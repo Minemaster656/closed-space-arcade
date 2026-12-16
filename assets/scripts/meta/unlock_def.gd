@@ -16,6 +16,9 @@ var cost_metal: int = 0
 var locked_hint_key: String = ""
 ## Опциональная функция прогресса `func(ctx) -> Vector2(current, target)`.
 var progress: Callable = Callable()
+## Короткий стабильный код для сохранения. В коде используется полный id,
+## в сейве — этот код, чтобы облачное сохранение оставалось компактным.
+var save_key: String = ""
 
 
 func _init(
@@ -23,13 +26,15 @@ func _init(
 	p_condition: Callable,
 	p_cost_metal: int = 0,
 	p_locked_hint_key: String = "",
-	p_progress: Callable = Callable()
+	p_progress: Callable = Callable(),
+	p_save_key: String = ""
 ) -> void:
 	id = p_id
 	condition = p_condition
 	cost_metal = p_cost_metal
 	locked_hint_key = p_locked_hint_key
 	progress = p_progress
+	save_key = p_save_key
 
 
 func is_free() -> bool:

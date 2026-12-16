@@ -1,11 +1,11 @@
 extends Control
 
-## Верфь: витрина кораблей с переключением стрелками.
+## Верфь: витрина кораблей с переключением стрелками и кнопкой действия.
 ##
-## Слева и справа — «сочные» кнопки-стрелки с idle-анимацией. При переключении
-## старый корабль уменьшается, темнеет и уезжает за экран в сторону стрелки,
-## а новый влетает с противоположной стороны. Выбор сразу сохраняется, но во
-## время забега верфь заблокирована: корабль менять нельзя.
+## Стрелки только листают витрину, выбор корабля происходит по кнопке:
+## «Выбрать» для открытого, «Купить» для доступного к покупке. Если корабль
+## ещё заблокирован, кнопка показывает условие разблокировки и трясётся при
+## попытке нажатия. Во время забега верфь заблокирована целиком.
 
 const META_SCENE: String = "res://assets/scenes/meta_progression.tscn"
 const FADE_TIME: float = 0.35
@@ -15,19 +15,19 @@ const ENTER_TIME: float = 0.50
 const ARROW_PULSE_TIME: float = 0.70
 const EXIT_MARGIN: float = 260.0
 
+enum ActionMode { NONE, SELECT, BUY, LOCKED }
+
 @onready var _title: Label = $Margin/VBox/TopBar/Title
 @onready var _stage: Control = $Margin/VBox/Stage
 @onready var _ship_holder: Node2D = $Margin/VBox/Stage/ShipHolder
 @onready var _left_button: JuicyButton = $Margin/VBox/Stage/LeftButton
 @onready var _right_button: JuicyButton = $Margin/VBox/Stage/RightButton
-@onready var _hint: Label = $Margin/VBox/Stage/Hint
 @onready var _name_label: Label = $Margin/VBox/Info/Name
 @onready var _description_label: Label = $Margin/VBox/Info/Description
 @onready var _dots: HBoxContainer = $Margin/VBox/Info/Dots
 @onready var _locked_label: Label = $Margin/VBox/Info/Locked
-@onready var _unlock_hint: Label = $Margin/VBox/Info/UnlockHint
+@onready var _action_button: JuicyButton = $Margin/VBox/Bottom/ActionButton
 @onready var _back_button: JuicyButton = $Margin/VBox/Bottom/BackButton
-@onready var _buy_button: JuicyButton = $Margin/VBox/Bottom/BuyButton
 
 var _ships: Array[ShipDef] = []
 var _index: int = 0
@@ -35,7 +35,9 @@ var _current: ShipVisual
 var _base_scale: Vector2 = Vector2.ONE
 var _locked: bool = false
 var _switching: bool = false
+var _action_mode: int = ActionMode.NONE
 var _dot_marks: Array[Panel] = []
+var _rubber_tween: Tween
 
 
 func _ready() -> void:
@@ -44,7 +46,6 @@ func _ready() -> void:
 	Music.play(AudioKeys.TRACK_PROGRESSION)
 
 	_title.text = tr("shipyard_title")
-	_hint.text = tr("shipyard_hint")
 	_locked_label.text = tr("shipyard_locked_run")
 	_back_button.text = tr("shipyard_back")
 
@@ -52,7 +53,7 @@ func _ready() -> void:
 	_locked = GameState.meta.has_run()
 
 	_back_button.pressed.connect(_on_back_pressed)
-	_buy_button.pressed.connect(_on_buy_pressed)
+	_action_button.pressed.connect(_on_action_pressed)
 	_left_button.pressed.connect(_on_left_pressed)
 	_right_button.pressed.connect(_on_right_pressed)
 	_stage.resized.connect(_center_ship)
@@ -68,7 +69,6 @@ func _ready() -> void:
 
 	var selected_index := ShipCatalog.get_index(GameState.meta.get_selected_ship_id())
 	_index = selected_index if selected_index >= 0 else 0
-	_ensure_selection()
 	_update_info()
 	_spawn_initial()
 
@@ -146,7 +146,6 @@ func _switch(direction: int) -> void:
 	_current = null
 	_index = wrapi(_index + direction, 0, _ships.size())
 	_update_info(true)
-	_ensure_selection()
 	_spawn_incoming(direction)
 
 
@@ -182,14 +181,6 @@ func _is_ship_unlocked(def: ShipDef) -> bool:
 	return def != null and GameState.meta.is_ship_unlocked(def.id)
 
 
-func _ensure_selection() -> void:
-	if _locked or _index < 0 or _index >= _ships.size():
-		return
-	if not _is_ship_unlocked(_ships[_index]):
-		return
-	GameState.meta.select_ship(_ships[_index].id)
-
-
 func _update_info(animate_dots: bool = false) -> void:
 	if _index < 0 or _index >= _ships.size():
 		return
@@ -197,55 +188,102 @@ func _update_info(animate_dots: bool = false) -> void:
 	_name_label.text = tr(def.title_key) if not def.title_key.is_empty() else String(def.id)
 	_description_label.text = tr(def.description_key) if not def.description_key.is_empty() else ""
 	_update_dots(animate_dots)
-	_refresh_unlock_ui()
+	_refresh_action_button()
 
 
-func _refresh_unlock_ui() -> void:
+func _refresh_action_button() -> void:
 	if _index < 0 or _index >= _ships.size():
 		return
-	_unlock_hint.visible = false
-	_buy_button.visible = false
-	_buy_button.disabled = true
+
 	if _locked:
+		_action_mode = ActionMode.LOCKED
+		_action_button.text = tr("shipyard_select")
+		_set_action_look(false)
+		_action_button.tooltip_text = tr("shipyard_locked_run")
 		return
 
 	var def := _ships[_index]
 	if _is_ship_unlocked(def):
+		if GameState.meta.get_selected_ship_id() == def.id:
+			_action_mode = ActionMode.NONE
+			_action_button.text = tr("shipyard_selected")
+			_set_action_look(false)
+			_action_button.tooltip_text = ""
+		else:
+			_action_mode = ActionMode.SELECT
+			_action_button.text = tr("shipyard_select")
+			_set_action_look(true)
+			_action_button.tooltip_text = ""
 		return
 
-	var unlock_def := GameState.meta.get_ship_unlock_def(def.id)
 	if GameState.meta.is_ship_unlockable(def.id):
+		_action_mode = ActionMode.BUY
 		var cost := GameState.meta.get_ship_unlock_cost(def.id)
-		_buy_button.text = tr("shipyard_buy_button") % cost
-		_buy_button.visible = true
-		_buy_button.disabled = not GameState.meta.can_buy_ship(def.id)
-		_buy_button.modulate.a = 1.0 if not _buy_button.disabled else 0.55
-		_buy_button.tooltip_text = "" if not _buy_button.disabled else tr("shipyard_not_enough_metal")
+		_action_button.text = tr("shipyard_buy_button") % cost
+		var affordable := GameState.meta.can_buy_ship(def.id)
+		_set_action_look(affordable)
+		_action_button.tooltip_text = "" if affordable else tr("shipyard_not_enough_metal")
 		return
 
+	_action_mode = ActionMode.LOCKED
+	var unlock_def := GameState.meta.get_ship_unlock_def(def.id)
 	var hint_key := unlock_def.locked_hint_key if unlock_def != null else ""
-	_unlock_hint.text = tr(hint_key) if not hint_key.is_empty() else tr("shipyard_ship_locked")
-	_unlock_hint.visible = true
+	_action_button.text = tr(hint_key) if not hint_key.is_empty() else tr("shipyard_ship_locked")
+	_set_action_look(false)
+	_action_button.tooltip_text = ""
+
+
+func _set_action_look(enabled: bool) -> void:
+	_action_button.modulate = Color.WHITE if enabled else Color(0.6, 0.62, 0.7, 1.0)
 
 
 func _on_metal_changed(_total: int) -> void:
 	if not _locked:
-		_refresh_unlock_ui()
+		_refresh_action_button()
 
 
-func _on_buy_pressed() -> void:
-	if _locked or _index < 0 or _index >= _ships.size():
+func _on_action_pressed() -> void:
+	if _index < 0 or _index >= _ships.size():
+		_action_button.shake()
 		return
+	if _locked or _switching:
+		_action_button.shake()
+		return
+
 	var def := _ships[_index]
-	if not GameState.meta.buy_ship(def.id):
-		_buy_button.shake()
-		return
+	match _action_mode:
+		ActionMode.SELECT:
+			if not GameState.meta.select_ship(def.id):
+				_action_button.shake()
+				return
+		ActionMode.BUY:
+			if not GameState.meta.buy_ship(def.id):
+				_action_button.shake()
+				return
+			GameState.meta.select_ship(def.id)
+			if _current != null:
+				_current.set_locked(false)
+		_:
+			_action_button.shake()
+			return
 
-	_buy_button.punch(1.12)
-	if _current != null:
-		_current.set_locked(_locked)
-	_ensure_selection()
 	_update_info()
+	_play_ship_rubber()
+	_action_button.call_deferred(&"rubber")
+
+
+func _play_ship_rubber() -> void:
+	if _current == null:
+		return
+	if _rubber_tween != null and _rubber_tween.is_valid():
+		_rubber_tween.kill()
+	var base := _base_scale
+	_current.scale = Vector2(base.x * 1.16, base.y * 0.8)
+	_rubber_tween = create_tween()
+	_rubber_tween.tween_property(_current, "scale", Vector2(base.x * 0.92, base.y * 1.08), 0.10) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_rubber_tween.tween_property(_current, "scale", base, 0.6) \
+		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 func _build_dots() -> void:
@@ -306,7 +344,6 @@ func _animate_arrow(button: JuicyButton, direction: float) -> void:
 func _apply_lock_state() -> void:
 	_left_button.disabled = _locked
 	_right_button.disabled = _locked
-	_hint.visible = not _locked
 	_locked_label.visible = _locked
 	if _locked:
 		var grey := Color(0.62, 0.65, 0.74, 1.0)
@@ -321,7 +358,7 @@ func _show_empty() -> void:
 	_description_label.text = ""
 	_left_button.disabled = true
 	_right_button.disabled = true
-	_hint.visible = false
+	_action_button.visible = false
 
 
 func _on_left_pressed() -> void:

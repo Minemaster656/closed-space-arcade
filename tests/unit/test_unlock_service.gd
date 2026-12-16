@@ -22,6 +22,8 @@ func test_rocket_unlock_def_matches_requirements():
 	assert_eq(def.cost_metal, 100, "rocket costs 100 metal")
 	assert_eq(UnlockCatalog.get_ship_unlock_id(&"rocket"), &"ship.rocket")
 	assert_eq(UnlockCatalog.STAT_LOCATION_ASTEROID_BELT_VISITED, &"location.asteroids_belt.visited")
+	assert_eq(UnlockCatalog.UNLOCK_SHIP_ROCKET_SAVE_KEY, "s.r", "short save code is stable")
+	assert_eq(UnlockCatalog.STAT_LOCATION_ASTEROID_BELT_VISITED_SAVE_KEY, "lc.ab.v", "short stat code is stable")
 
 
 func _asteroid_belt() -> LocationDef:
@@ -62,7 +64,7 @@ func test_rocket_requires_asteroid_belt_visit_and_metal():
 	assert_false(service.purchase(UnlockCatalog.UNLOCK_SHIP_ROCKET), "already unlocked")
 
 
-func test_unlock_save_roundtrip_and_reset():
+func test_unlock_save_roundtrip_is_minified_and_reads_legacy_names():
 	var progress := _new_progress()
 	var service := _new_service(progress)
 	progress.add_metal(100)
@@ -71,9 +73,24 @@ func test_unlock_save_roundtrip_and_reset():
 	assert_true(service.purchase(UnlockCatalog.UNLOCK_SHIP_ROCKET))
 
 	var data := service.to_save_data()
-	assert_eq(data.get("unlocks", []), ["ship.rocket"], "unlocks saved as list of strings")
+	assert_eq(
+		data.get("unlocks", []),
+		[UnlockCatalog.UNLOCK_SHIP_ROCKET_SAVE_KEY],
+		"save uses short unlock code instead of full id"
+	)
 	var stats: Dictionary = data.get("unlocks_progress", {})
-	assert_eq(int(stats.get("location.asteroids_belt.visited", 0)), 1)
+	assert_true(
+		stats.has(UnlockCatalog.STAT_LOCATION_ASTEROID_BELT_VISITED_SAVE_KEY),
+		"save uses short progress key"
+	)
+	assert_false(
+		stats.has(String(UnlockCatalog.STAT_LOCATION_ASTEROID_BELT_VISITED)),
+		"full progress key is not written to save"
+	)
+	assert_eq(
+		int(stats.get(UnlockCatalog.STAT_LOCATION_ASTEROID_BELT_VISITED_SAVE_KEY, 0)),
+		1
+	)
 
 	var restored_progress := _new_progress()
 	var restored := _new_service(restored_progress)
@@ -85,9 +102,21 @@ func test_unlock_save_roundtrip_and_reset():
 		"unlocks": ["ship.rocket", "", 42],
 		"unlocks_progress": {"location.asteroids_belt.visited": 1, "bad": "x", "neg": -5},
 	})
-	assert_true(restored.is_unlocked(UnlockCatalog.UNLOCK_SHIP_ROCKET))
+	assert_true(restored.is_unlocked(UnlockCatalog.UNLOCK_SHIP_ROCKET), "legacy full unlock id loads")
+	assert_eq(
+		restored.get_stat(&"location.asteroids_belt.visited"),
+		1.0,
+		"legacy full progress key loads"
+	)
 	assert_eq(restored.get_stat(&"bad"), 0.0, "non-numeric stats ignored")
 	assert_eq(restored.get_stat(&"neg"), 0.0, "non-positive stats ignored")
+
+	restored.apply_save_data({
+		"unlocks": [UnlockCatalog.UNLOCK_SHIP_ROCKET_SAVE_KEY],
+		"unlocks_progress": {UnlockCatalog.STAT_LOCATION_ASTEROID_BELT_VISITED_SAVE_KEY: 1},
+	})
+	assert_true(restored.is_unlocked(UnlockCatalog.UNLOCK_SHIP_ROCKET))
+	assert_eq(restored.get_stat(&"location.asteroids_belt.visited"), 1.0)
 
 	restored.reset_state()
 	assert_false(restored.is_unlocked(UnlockCatalog.UNLOCK_SHIP_ROCKET))

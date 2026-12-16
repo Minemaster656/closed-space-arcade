@@ -31,6 +31,19 @@ func punch(target_scale: float = 1.16, duration: float = 0.28) -> void:
 		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+## Упругая резиновая анимация размера для подтверждения выбора.
+func rubber() -> void:
+	_kill_tween()
+	rotation = 0.0
+	_update_pivot()
+	scale = Vector2(0.88, 1.16)
+	_tween = create_tween()
+	_tween.tween_property(self, "scale", Vector2(1.08, 0.94), 0.09) \
+		.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+	_tween.tween_property(self, "scale", Vector2.ONE, 0.55) \
+		.set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
 func shake(strength_deg: float = 2.2, duration: float = 0.05) -> void:
 	_kill_tween()
 	scale = Vector2.ONE

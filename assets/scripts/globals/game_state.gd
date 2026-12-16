@@ -35,7 +35,7 @@ signal xp_granted(amount: int)
 ## Запрос на наложение временного баффа/дебаффа.
 signal buff_requested(buff: BuffDef, event: Dictionary)
 
-const SAVE_VERSION := 6
+const SAVE_VERSION := 7
 
 var progress: PlayerProgress
 var unlocks: UnlockService

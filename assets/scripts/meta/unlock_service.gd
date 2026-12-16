@@ -159,14 +159,24 @@ func reset_state() -> void:
 func to_save_data() -> Dictionary:
 	var ids: Array[String] = []
 	for id in _unlocked.keys():
-		ids.append(String(id))
+		var code := UnlockCatalog.to_save_unlock_id(id)
+		if not code.is_empty():
+			ids.append(code)
 	ids.sort()
 
+	var entries: Array = []
+	for key in _stats.keys():
+		var code := UnlockCatalog.to_save_stat_key(key)
+		if code.is_empty():
+			continue
+		entries.append({"key": code, "value": _serialize_stat(float(_stats[key]))})
+	entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return String(a["key"]) < String(b["key"])
+	)
+
 	var stats: Dictionary = {}
-	var keys := _stats.keys()
-	keys.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
-	for key in keys:
-		stats[String(key)] = _serialize_stat(float(_stats[key]))
+	for entry in entries:
+		stats[entry["key"]] = entry["value"]
 
 	return {
 		"unlocks": ids,
@@ -184,14 +194,14 @@ func apply_save_data(data: Dictionary) -> void:
 		for entry in ids:
 			if typeof(entry) != TYPE_STRING and typeof(entry) != TYPE_STRING_NAME:
 				continue
-			var id := StringName(String(entry))
+			var id := UnlockCatalog.from_save_unlock_id(String(entry))
 			if id != &"":
 				_unlocked[id] = true
 
 	var stats: Variant = data.get("unlocks_progress", {})
 	if typeof(stats) == TYPE_DICTIONARY:
 		for key in stats:
-			var stat_key := StringName(String(key))
+			var stat_key := UnlockCatalog.from_save_stat_key(String(key))
 			if stat_key == &"":
 				continue
 			var value: Variant = stats[key]
