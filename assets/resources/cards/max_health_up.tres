@@ -16,6 +16,7 @@ id = &"max_health_up"
 title_key = "card_max_health_title"
 description_key = "card_max_health_desc"
 icon = ExtResource("2_icon")
+category = &"defense"
 weight = 0.8
 repeat_falloff = 0.7
 max_stacks = 4

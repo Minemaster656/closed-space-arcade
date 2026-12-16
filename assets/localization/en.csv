@@ -112,6 +112,11 @@ card_shield_generator_title,Shield generator,Генератор щита
 card_shield_generator_desc,"+1% shield per enemy killed. Stacks with the upgrade.","+1% щита за каждого убитого врага. Складывается с улучшением."
 card_reflective_shield_title,Reflective shield,Отражающий щит
 card_reflective_shield_desc,"Every 60s the shield reflects projectiles for 5s per stack.","Каждые 60с щит отражает снаряды 5с за стак."
+card_category_attack,Attack,Атака
+card_category_defense,Defense,Защита
+card_category_utility,Utility,Утилиты
+card_category_risk,Risk,Риск
+card_category_other,Other,Прочее
 ui_location_title,Choose a location,Выбери локацию
 location_orbit_title,Orbit,Орбита
 location_orbit_desc,"A quiet orbit. Weave between asteroids and collect comets.","Спокойная орбита. Лавируй между астероидами и собирай кометы."

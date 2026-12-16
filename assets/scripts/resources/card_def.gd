@@ -18,6 +18,9 @@ class_name CardDef
 
 @export_group("Offers")
 @export var rarity: StringName = &"common"
+## Категория для окраски карточки и разведения типов в одном предложении.
+## Значения должны совпадать с CardCategory.ALL.
+@export var category: StringName = &"other"
 @export var weight: float = 1.0
 ## Во сколько раз падает вес карточки за каждый уже взятый стак.
 @export_range(0.05, 1.0, 0.05) var repeat_falloff: float = 0.65

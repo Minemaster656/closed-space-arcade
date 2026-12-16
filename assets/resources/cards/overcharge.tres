@@ -20,6 +20,7 @@ id = &"overcharge"
 title_key = "card_overcharge_title"
 description_key = "card_overcharge_desc"
 icon = ExtResource("2_icon")
+category = &"attack"
 rarity = &"rare"
 max_stacks = 1
 tags = Array[StringName]([&"stat", &"damage", &"comet"])

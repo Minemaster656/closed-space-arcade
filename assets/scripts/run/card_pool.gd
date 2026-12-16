@@ -30,7 +30,7 @@ func pick_offers(count: int, context: Node, source: StringName = RewardSource.NO
 	var result: Array[CardDef] = []
 	var target := clampi(count, 0, eligible.size())
 	for i in target:
-		var picked := _pick_weighted(eligible, context)
+		var picked := _pick_weighted(_prefer_new_categories(eligible, result), context)
 		if picked == null:
 			break
 		result.append(picked)
@@ -38,6 +38,21 @@ func pick_offers(count: int, context: Node, source: StringName = RewardSource.NO
 
 	_guarantee_new_card(result, eligible, context)
 	return result
+
+
+## В одном предложении не должно быть двух карточек одной категории,
+## если в пуле ещё есть карточки других категорий. Сначала пробуем
+## категории, которых в наборе ещё нет; если таких не осталось —
+## разрешаем повтор, иначе выбор станет невозможен.
+func _prefer_new_categories(eligible: Array[CardDef], chosen: Array[CardDef]) -> Array[CardDef]:
+	var used := {}
+	for card in chosen:
+		used[CardCategory.normalize(card.category)] = true
+	var preferred: Array[CardDef] = []
+	for card in eligible:
+		if not used.has(CardCategory.normalize(card.category)):
+			preferred.append(card)
+	return preferred if not preferred.is_empty() else eligible
 
 
 func _cards_for_source(source: StringName) -> Array[CardDef]:
@@ -74,6 +89,8 @@ func _pick_weighted(eligible: Array[CardDef], context: Node) -> CardDef:
 
 ## Если в наборе нет ни одной новой карточки, но новые ещё есть в пуле,
 ## заменяем последнюю карточку на новую. Так игрок не застревает на повторах.
+## Замену выбираем из категории, которой нет среди остальных карточек набора:
+## так замена не создаёт дубль категории, если этого можно избежать.
 func _guarantee_new_card(result: Array[CardDef], remaining: Array[CardDef], context: Node) -> void:
 	if result.is_empty() or context == null:
 		return
@@ -81,7 +98,22 @@ func _guarantee_new_card(result: Array[CardDef], remaining: Array[CardDef], cont
 		if int(context.get_card_count(card.id)) == 0:
 			return
 
-	for card in remaining:
-		if int(context.get_card_count(card.id)) == 0:
-			result[result.size() - 1] = card
-			return
+	var used := {}
+	for i in range(result.size() - 1):
+		used[CardCategory.normalize(result[i].category)] = true
+
+	var replacement := _find_new_card(remaining, context, used)
+	if replacement == null:
+		replacement = _find_new_card(remaining, context, {})
+	if replacement != null:
+		result[result.size() - 1] = replacement
+
+
+func _find_new_card(cards: Array[CardDef], context: Node, excluded_categories: Dictionary) -> CardDef:
+	for card in cards:
+		if int(context.get_card_count(card.id)) != 0:
+			continue
+		if excluded_categories.has(CardCategory.normalize(card.category)):
+			continue
+		return card
+	return null

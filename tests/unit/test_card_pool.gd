@@ -8,12 +8,13 @@ class FakeContext extends Node:
 	func get_card_count(id: StringName) -> int:
 		return int(counts.get(id, 0))
 
-func _card(id: StringName, weight: float = 1.0, max_stacks: int = 0, unlocked: bool = true) -> CardDef:
+func _card(id: StringName, weight: float = 1.0, max_stacks: int = 0, unlocked: bool = true, category: StringName = CardCategory.OTHER) -> CardDef:
 	var c := CardDef.new()
 	c.id = id
 	c.weight = weight
 	c.max_stacks = max_stacks
 	c.unlocked_by_default = unlocked
+	c.category = category
 	c.repeat_falloff = 1.0
 	return c
 
@@ -71,3 +72,34 @@ func test_repeat_falloff_reduces_eligibility_weight():
 	# with one stack, weight -> 10 * 0.0^1 = 0 -> not eligible
 	ctx.counts[&"a"] = 1
 	assert_eq(pool.pick_offers(3, ctx).size(), 0, "zero falloff weight excludes repeated card")
+
+func test_offers_spread_categories_when_possible():
+	var pool := CardPool.new()
+	pool.cards = [
+		_card(&"a1", 1.0, 0, true, CardCategory.ATTACK),
+		_card(&"a2", 1.0, 0, true, CardCategory.ATTACK),
+		_card(&"d1", 1.0, 0, true, CardCategory.DEFENSE),
+		_card(&"u1", 1.0, 0, true, CardCategory.UTILITY),
+	]
+	var ctx := FakeContext.new()
+	add_child_autofree(ctx)
+	for i in 20:
+		var offers := pool.pick_offers(3, ctx)
+		assert_eq(offers.size(), 3, "all three cards offered")
+		var categories := {}
+		for card in offers:
+			categories[CardCategory.normalize(card.category)] = true
+		assert_eq(categories.size(), 3, "three offers use three distinct categories")
+
+func test_offers_repeat_category_only_when_unavoidable():
+	var pool := CardPool.new()
+	pool.cards = [
+		_card(&"a1", 1.0, 0, true, CardCategory.ATTACK),
+		_card(&"a2", 1.0, 0, true, CardCategory.ATTACK),
+	]
+	var ctx := FakeContext.new()
+	add_child_autofree(ctx)
+	var offers := pool.pick_offers(2, ctx)
+	assert_eq(offers.size(), 2, "both cards offered")
+	for card in offers:
+		assert_eq(CardCategory.normalize(card.category), CardCategory.ATTACK, "duplicate category only when unavoidable")

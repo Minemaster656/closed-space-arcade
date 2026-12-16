@@ -16,6 +16,7 @@ id = &"move_speed_up"
 title_key = "card_move_speed_title"
 description_key = "card_move_speed_desc"
 icon = ExtResource("2_icon")
+category = &"utility"
 repeat_falloff = 0.7
 max_stacks = 7
 tags = Array[StringName]([&"stat", &"move_speed"])

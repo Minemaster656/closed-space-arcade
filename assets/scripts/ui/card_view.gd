@@ -8,6 +8,7 @@ signal card_chosen(card: CardDef)
 
 const BASE_WIDTH: float = 272.0
 const TITLE_BASE_SIZE: int = 26
+const CATEGORY_BASE_SIZE: int = 14
 const DESC_BASE_SIZE: int = 18
 const MIN_SCALE: float = 0.62
 
@@ -21,6 +22,7 @@ var _fit_attempts: int = 0
 @onready var _vbox: VBoxContainer = $Margin/VBox
 @onready var _icon: TextureRect = $Margin/VBox/Icon
 @onready var _title: Label = $Margin/VBox/Title
+@onready var _category: Label = $Margin/VBox/Category
 @onready var _description: Label = $Margin/VBox/Description
 
 
@@ -41,7 +43,30 @@ func setup(def: CardDef) -> void:
 	_description.text = tr(def.description_key) if not def.description_key.is_empty() else ""
 	_icon.texture = def.icon
 	_icon.visible = def.icon != null
+	_apply_category(def.category)
 	_update_responsive_scale()
+
+
+## Категория задаёт цвет рамки и подписи карточки. Стиль-боксы сцены
+## общие для всех экземпляров, поэтому перед изменением их дублируем.
+func _apply_category(category: StringName) -> void:
+	var color := CardCategory.color(category)
+	_category.text = tr(CardCategory.title_key(category)).to_upper()
+	_category.add_theme_color_override("font_color", color)
+	_tint_stylebox(&"normal", color, 0.55)
+	_tint_stylebox(&"hover", color, 0.9)
+	_tint_stylebox(&"pressed", color, 1.0)
+
+
+func _tint_stylebox(theme_item: StringName, color: Color, alpha: float) -> void:
+	var style := get_theme_stylebox(theme_item)
+	if style == null:
+		return
+	var flat := style.duplicate() as StyleBoxFlat
+	if flat == null:
+		return
+	flat.border_color = Color(color.r, color.g, color.b, alpha)
+	add_theme_stylebox_override(theme_item, flat)
 
 
 func _update_responsive_scale() -> void:
@@ -53,6 +78,7 @@ func _update_responsive_scale() -> void:
 		_applied_scale = target
 		_fit_attempts = 0
 		_title.add_theme_font_size_override("font_size", int(round(TITLE_BASE_SIZE * target)))
+		_category.add_theme_font_size_override("font_size", int(round(CATEGORY_BASE_SIZE * target)))
 		_description.add_theme_font_size_override("font_size", int(round(DESC_BASE_SIZE * target)))
 	_queue_fit_height()
 
@@ -92,6 +118,7 @@ func _update_fit_height() -> void:
 		return
 	_fit_attempts = 0
 	_fit_label_font(_title)
+	_fit_label_font(_category)
 	_fit_label_font(_description)
 	var needed := float(
 		_margin_container.get_theme_constant("margin_top")
@@ -116,7 +143,11 @@ func _update_fit_height() -> void:
 func _fit_label_font(label: Label) -> void:
 	if _applied_scale < 0.0 or label.size.x <= 0.0 or label.text.is_empty():
 		return
-	var base_size := DESC_BASE_SIZE if label == _description else TITLE_BASE_SIZE
+	var base_size := TITLE_BASE_SIZE
+	if label == _description:
+		base_size = DESC_BASE_SIZE
+	elif label == _category:
+		base_size = CATEGORY_BASE_SIZE
 	var font_size := int(round(float(base_size) * _applied_scale))
 	var font := label.get_theme_font("font")
 	if font == null:

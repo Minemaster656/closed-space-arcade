@@ -10,6 +10,7 @@ id = &"multishot"
 title_key = "card_multishot_title"
 description_key = "card_multishot_desc"
 icon = ExtResource("2_icon")
+category = &"attack"
 rarity = &"common"
 weight = 1.2
 repeat_falloff = 0.6

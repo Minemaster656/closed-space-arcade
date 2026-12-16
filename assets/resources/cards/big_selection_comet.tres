@@ -9,6 +9,7 @@ id = &"big_selection_comet"
 title_key = "card_big_selection_title"
 description_key = "card_big_selection_desc"
 icon = ExtResource("2_icon")
+category = &"utility"
 rarity = &"rare"
 weight = 0.9
 repeat_falloff = 0.8

@@ -16,6 +16,7 @@ id = &"projectile_speed_up"
 title_key = "card_projectile_speed_title"
 description_key = "card_projectile_speed_desc"
 icon = ExtResource("2_icon")
+category = &"attack"
 weight = 0.7
 repeat_falloff = 0.75
 max_stacks = 5

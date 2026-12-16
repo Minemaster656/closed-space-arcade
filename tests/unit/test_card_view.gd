@@ -1,0 +1,37 @@
+extends GutTest
+
+const CardViewScene = preload("res://assets/prefabs/card_view.tscn")
+const CardDef = preload("res://assets/scripts/resources/card_def.gd")
+
+
+func _make_view(category: StringName) -> CardView:
+	var view := CardViewScene.instantiate() as CardView
+	add_child_autofree(view)
+	var card := CardDef.new()
+	card.id = &"test"
+	card.category = category
+	view.setup(card)
+	return view
+
+
+func test_setup_applies_category_color_and_label():
+	var view := _make_view(CardCategory.ATTACK)
+	assert_eq(view._category.text, tr(CardCategory.title_key(CardCategory.ATTACK)).to_upper(), "category label is shown")
+	var style := view.get_theme_stylebox("normal") as StyleBoxFlat
+	assert_not_null(style, "card has flat normal style")
+	var expected := CardCategory.color(CardCategory.ATTACK)
+	assert_almost_eq(style.border_color.r, expected.r, 0.001, "border uses category red")
+	assert_almost_eq(style.border_color.g, expected.g, 0.001, "border uses category green")
+	assert_almost_eq(style.border_color.b, expected.b, 0.001, "border uses category blue")
+
+
+func test_category_styleboxes_are_not_shared_between_cards():
+	var attack := _make_view(CardCategory.ATTACK)
+	var defense := _make_view(CardCategory.DEFENSE)
+	var attack_style := attack.get_theme_stylebox("normal") as StyleBoxFlat
+	var defense_style := defense.get_theme_stylebox("normal") as StyleBoxFlat
+	assert_ne(attack_style, defense_style, "each card owns its stylebox copy")
+	var attack_color := CardCategory.color(CardCategory.ATTACK)
+	var defense_color := CardCategory.color(CardCategory.DEFENSE)
+	assert_almost_eq(attack_style.border_color.g, attack_color.g, 0.001, "attack card keeps attack color")
+	assert_almost_eq(defense_style.border_color.g, defense_color.g, 0.001, "defense card keeps defense color")

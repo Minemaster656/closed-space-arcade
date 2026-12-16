@@ -15,6 +15,7 @@ id = &"pierce_up"
 title_key = "card_pierce_title"
 description_key = "card_pierce_desc"
 icon = ExtResource("2_icon")
+category = &"attack"
 weight = 0.7
 repeat_falloff = 0.7
 max_stacks = 3

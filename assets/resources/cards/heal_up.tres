@@ -10,6 +10,7 @@ id = &"heal_up"
 title_key = "card_heal_title"
 description_key = "card_heal_desc"
 icon = ExtResource("2_icon")
+category = &"defense"
 rarity = &"common"
 weight = 0.8
 repeat_falloff = 0.7

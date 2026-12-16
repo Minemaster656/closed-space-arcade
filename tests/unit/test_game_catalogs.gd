@@ -101,6 +101,27 @@ func test_meta_catalog_orders_match_defs():
 	assert_null(MetaCatalog.get_challenge_def(&"missing"))
 
 
+func test_card_categories_have_distinct_colors_and_titles():
+	var seen_colors := {}
+	for category in CardCategory.ALL:
+		assert_false(seen_colors.has(CardCategory.color(category)), "duplicate category color for %s" % category)
+		seen_colors[CardCategory.color(category)] = true
+		assert_false(CardCategory.title_key(category).is_empty(), "category %s has title key" % category)
+	assert_eq(CardCategory.normalize(&"unknown"), CardCategory.OTHER, "unknown category falls back to other")
+	assert_eq(CardCategory.color(&"unknown"), CardCategory.color(CardCategory.OTHER), "unknown category uses other color")
+
+
+func test_card_pool_cards_have_known_categories():
+	var pool: CardPool = load("res://assets/resources/cards/card_pool.tres")
+	assert_not_null(pool, "card pool resource loads")
+	var all_cards: Array[CardDef] = []
+	all_cards.append_array(pool.cards)
+	all_cards.append_array(pool.comet_cards)
+	assert_false(all_cards.is_empty(), "card pool is not empty")
+	for card in all_cards:
+		assert_true(CardCategory.ALL.has(card.category), "card %s has a known category" % card.id)
+
+
 func test_card_and_audio_keys_are_unique_and_non_empty():
 	var card_seen := {}
 	for id in CardIds.ALL:

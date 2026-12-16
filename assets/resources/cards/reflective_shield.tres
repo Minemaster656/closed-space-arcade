@@ -10,6 +10,7 @@ id = &"reflective_shield"
 title_key = "card_reflective_shield_title"
 description_key = "card_reflective_shield_desc"
 icon = ExtResource("2_icon")
+category = &"defense"
 rarity = &"rare"
 weight = 0.8
 repeat_falloff = 0.8

@@ -14,6 +14,7 @@ id = &"damage_up"
 title_key = "card_damage_title"
 description_key = "card_damage_desc"
 icon = ExtResource("2_icon")
+category = &"attack"
 repeat_falloff = 0.7
 max_stacks = 5
 tags = Array[StringName]([&"stat", &"damage"])

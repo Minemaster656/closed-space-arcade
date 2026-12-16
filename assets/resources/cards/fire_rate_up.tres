@@ -16,6 +16,7 @@ id = &"fire_rate_up"
 title_key = "card_fire_rate_title"
 description_key = "card_fire_rate_desc"
 icon = ExtResource("2_icon")
+category = &"attack"
 weight = 0.9
 repeat_falloff = 0.7
 max_stacks = 5
