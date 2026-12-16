@@ -15,13 +15,13 @@ shadow_size = 4
 shadow_offset = Vector2(0, 2)
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
-font_size = 22
+font_size = 24
 
 [sub_resource type="LabelSettings" id="LabelSettings_desc"]
-font_size = 14
+font_size = 18
 
 [node name="ChallengeRow" type="PanelContainer"]
-custom_minimum_size = Vector2(0, 128)
+custom_minimum_size = Vector2(0, 136)
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_row")
@@ -78,7 +78,7 @@ expand_mode = 1
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
-theme_override_constants/separation = 2
+theme_override_constants/separation = 4
 
 [node name="Title" type="Label" parent="Margin/HBox/Info"]
 layout_mode = 2
@@ -95,7 +95,7 @@ autowrap_mode = 3
 [node name="Bonus" type="Label" parent="Margin/HBox/Info"]
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.85, 0.35, 1)
-theme_override_font_sizes/font_size = 14
+theme_override_font_sizes/font_size = 16
 text = ""
 
 [node name="Toggle" type="Button" parent="Margin/HBox"]
