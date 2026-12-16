@@ -7,9 +7,9 @@ class_name CardView
 signal card_chosen(card: CardDef)
 
 const BASE_WIDTH: float = 272.0
-const TITLE_BASE_SIZE: int = 34
-const CATEGORY_BASE_SIZE: int = 18
-const DESC_BASE_SIZE: int = 24
+const TITLE_BASE_SIZE: int = 30
+const CATEGORY_BASE_SIZE: int = 16
+const DESC_BASE_SIZE: int = 20
 const MIN_SCALE: float = 0.78
 
 var card: CardDef
