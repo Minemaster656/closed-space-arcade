@@ -14,7 +14,7 @@ const HEAD_DAMAGE_REDUCTION: float = 0.15
 
 @export_group("Movement")
 ## Амплитуда горизонтальной синусоиды, пиксели.
-@export var wave_amplitude: float = 70.0
+@export var wave_amplitude: float = 35.0
 ## Длина волны по пройденному пути, пиксели.
 @export var wave_length: float = 260.0
 ## Расстояние между соседними частями по пути, пиксели.

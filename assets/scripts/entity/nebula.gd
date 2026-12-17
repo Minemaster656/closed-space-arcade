@@ -211,9 +211,13 @@ func _enemy_slow_factor() -> float:
 
 
 func _as_rocket(area: Area2D) -> Rocket:
-	var parent := area.get_parent()
-	if parent is Rocket:
-		return parent as Rocket
+	# Hurtbox живёт внутри визуала корабля (ShipVisual -> ShakeRoot -> Rocket),
+	# поэтому поднимаемся по предкам, а не проверяем только прямого родителя.
+	var node: Node = area
+	while node != null:
+		if node is Rocket:
+			return node as Rocket
+		node = node.get_parent()
 	return null
 
 
