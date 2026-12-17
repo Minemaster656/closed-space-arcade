@@ -1,0 +1,122 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" uid="uid://ynw64nlq6kvf" path="res://assets/sprites/enemies/snake/snake_head.png" id="1_head_tex"]
+[ext_resource type="Script" path="res://assets/scripts/entity/snake_enemy.gd" id="2_snake_script"]
+[ext_resource type="PackedScene" path="res://assets/prefabs/hp_bar.tscn" id="3_hpbar"]
+[ext_resource type="PackedScene" path="res://assets/prefabs/shield.tscn" id="4_shield"]
+[ext_resource type="Script" path="res://assets/scripts/entity/snake_part.gd" id="5_part_script"]
+[ext_resource type="Texture2D" uid="uid://bckswtqsf2pue" path="res://assets/sprites/enemies/snake/snake_segment.png" id="6_segment_tex"]
+[ext_resource type="Texture2D" uid="uid://er08kgm7pe51" path="res://assets/sprites/enemies/snake/snake_empty.png" id="7_tail_tex"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_snake"]
+radius = 26.0
+
+[node name="SnakeEnemy" type="Area2D" groups=["collision_damage", "damageable", "enemy", "snake"]]
+script = ExtResource("2_snake_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_snake")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(2, 2)
+texture = ExtResource("1_head_tex")
+
+[node name="HPBar" parent="." instance=ExtResource("3_hpbar")]
+position = Vector2(-28, 42)
+size = Vector2(56, 6)
+
+[node name="Shield" parent="." instance=ExtResource("4_shield")]
+bar_offset = Vector2(-28, 35)
+bar_size = Vector2(56, 4)
+glow_radius = 38.0
+
+[node name="Segment1" type="Area2D" parent="." groups=["collision_damage", "damageable", "enemy"]]
+visible = false
+script = ExtResource("5_part_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Segment1"]
+shape = SubResource("CircleShape2D_snake")
+
+[node name="Sprite2D" type="Sprite2D" parent="Segment1"]
+scale = Vector2(2, 2)
+texture = ExtResource("6_segment_tex")
+
+[node name="HPBar" parent="Segment1" instance=ExtResource("3_hpbar")]
+position = Vector2(-22, 34)
+size = Vector2(44, 5)
+
+[node name="Segment2" type="Area2D" parent="." groups=["collision_damage", "damageable", "enemy"]]
+visible = false
+script = ExtResource("5_part_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Segment2"]
+shape = SubResource("CircleShape2D_snake")
+
+[node name="Sprite2D" type="Sprite2D" parent="Segment2"]
+scale = Vector2(2, 2)
+texture = ExtResource("6_segment_tex")
+
+[node name="HPBar" parent="Segment2" instance=ExtResource("3_hpbar")]
+position = Vector2(-22, 34)
+size = Vector2(44, 5)
+
+[node name="Segment3" type="Area2D" parent="." groups=["collision_damage", "damageable", "enemy"]]
+visible = false
+script = ExtResource("5_part_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Segment3"]
+shape = SubResource("CircleShape2D_snake")
+
+[node name="Sprite2D" type="Sprite2D" parent="Segment3"]
+scale = Vector2(2, 2)
+texture = ExtResource("6_segment_tex")
+
+[node name="HPBar" parent="Segment3" instance=ExtResource("3_hpbar")]
+position = Vector2(-22, 34)
+size = Vector2(44, 5)
+
+[node name="Segment4" type="Area2D" parent="." groups=["collision_damage", "damageable", "enemy"]]
+visible = false
+script = ExtResource("5_part_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Segment4"]
+shape = SubResource("CircleShape2D_snake")
+
+[node name="Sprite2D" type="Sprite2D" parent="Segment4"]
+scale = Vector2(2, 2)
+texture = ExtResource("6_segment_tex")
+
+[node name="HPBar" parent="Segment4" instance=ExtResource("3_hpbar")]
+position = Vector2(-22, 34)
+size = Vector2(44, 5)
+
+[node name="Segment5" type="Area2D" parent="." groups=["collision_damage", "damageable", "enemy"]]
+visible = false
+script = ExtResource("5_part_script")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Segment5"]
+shape = SubResource("CircleShape2D_snake")
+
+[node name="Sprite2D" type="Sprite2D" parent="Segment5"]
+scale = Vector2(2, 2)
+texture = ExtResource("6_segment_tex")
+
+[node name="HPBar" parent="Segment5" instance=ExtResource("3_hpbar")]
+position = Vector2(-22, 34)
+size = Vector2(44, 5)
+
+[node name="Tail" type="Area2D" parent="." groups=["collision_damage", "damageable", "enemy"]]
+visible = false
+script = ExtResource("5_part_script")
+kind = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Tail"]
+shape = SubResource("CircleShape2D_snake")
+
+[node name="Sprite2D" type="Sprite2D" parent="Tail"]
+scale = Vector2(2, 2)
+texture = ExtResource("7_tail_tex")
+
+[node name="HPBar" parent="Tail" instance=ExtResource("3_hpbar")]
+position = Vector2(-22, 34)
+size = Vector2(44, 5)

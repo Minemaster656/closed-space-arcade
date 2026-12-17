@@ -245,7 +245,7 @@ func _on_hit_resolved(event: Dictionary) -> void:
                 sound = AudioKeys.HIT_METAL
             if asteroid.type.collision_radius >= 35.0:
                 heavy = true
-    elif target is ShooterEnemy:
+    elif target is ShooterEnemy or target is SnakePart:
         tint = ENEMY_TINT
         sound = AudioKeys.HIT_METAL
         heavy = true
