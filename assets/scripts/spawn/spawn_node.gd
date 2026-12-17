@@ -2,7 +2,8 @@ extends Node2D
 class_name SpawnNode
 
 ## Узел структуры спавна. Держит либо одну definition, либо набор вариантов
-## definition: вес (SpawnVariant). definition — AsteroidType или EnemyType.
+## definition: вес (SpawnVariant). definition — AsteroidType, EnemyType или
+## SpawnGroup (взвешенный список обычного спавна локации).
 ##
 ## Такие узлы собираются в сцену-структуру (SpawnStructure) и задают, что
 ## именно появляется в каждой точке относительно начала структуры.
@@ -21,7 +22,7 @@ class_name SpawnNode
 @export var speed_override: float = 0.0
 
 
-func spawn() -> void:
+func spawn(hp_multiplier: float = 1.0, damage_multiplier: float = 1.0) -> void:
 	var def := _pick_definition()
 	if def == null:
 		return
@@ -30,7 +31,7 @@ func spawn() -> void:
 		dir = Vector2.DOWN
 	if spread_degrees > 0.0:
 		dir = dir.rotated(deg_to_rad(randf_range(-spread_degrees, spread_degrees)))
-	SpawnUtil.spawn(def, global_position, dir, speed_override)
+	SpawnUtil.spawn(def, global_position, dir, speed_override, hp_multiplier, damage_multiplier)
 
 
 func _pick_definition() -> Resource:
@@ -38,19 +39,4 @@ func _pick_definition() -> Resource:
 		return definition
 	if variants.is_empty():
 		return null
-
-	var total := 0.0
-	for variant in variants:
-		if variant != null and variant.definition != null:
-			total += maxf(0.0, variant.weight)
-	if total <= 0.0:
-		return null
-
-	var roll := randf() * total
-	for variant in variants:
-		if variant == null or variant.definition == null:
-			continue
-		roll -= maxf(0.0, variant.weight)
-		if roll <= 0.0:
-			return variant.definition
-	return null
+	return SpawnGroup.pick_from(variants)

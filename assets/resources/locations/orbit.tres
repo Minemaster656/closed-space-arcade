@@ -14,6 +14,204 @@
 [ext_resource type="Texture2D" uid="uid://01agrb0v6iey" path="res://assets/sprites/asteroids/asteroid_big_0.png" id="12_icon"]
 [ext_resource type="Resource" uid="uid://b5a1d0ub3ltx" path="res://assets/resources/locations/asteroid_belt.tres" id="13_belt"]
 
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/wall_window_1_center.tscn" id="30_s_wall1_center"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/wall_window_1_side.tscn" id="30_s_wall1_side"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/wall_window_2_symmetric.tscn" id="30_s_wall2_sym"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/wall_window_2_split.tscn" id="30_s_wall2_split"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/wedge_large.tscn" id="30_s_wedge_large"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/wedge_ice.tscn" id="30_s_wedge_ice"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/array_safe_lane_center.tscn" id="30_s_lane_center"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/array_safe_lane_side.tscn" id="30_s_lane_side"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/array_safe_curve_right.tscn" id="30_s_curve_right"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/array_safe_curve_left.tscn" id="30_s_curve_left"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/enemy_behind_large.tscn" id="30_s_enemy_large"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/enemy_behind_large_escort.tscn" id="30_s_enemy_escort"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/enemy_pair_behind_large.tscn" id="30_s_pair_large"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/enemy_pair_behind_large_wide.tscn" id="30_s_pair_wide"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/sparse_cluster_orbit_wide.tscn" id="30_s_sparse_wide"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/sparse_cluster_orbit_dense.tscn" id="30_s_sparse_dense"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/fantasy_ring_ambush_orbit.tscn" id="30_s_fantasy_ring"]
+[ext_resource type="PackedScene" path="res://assets/scenes/spawn/structures/fantasy_asteroid_face_orbit.tscn" id="30_s_fantasy_face"]
+
+[sub_resource type="Resource" id="SE_struct_wall1_center_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_wall1_center")
+weight = 0.06
+
+[sub_resource type="Resource" id="SE_struct_wall1_side_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_wall1_side")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_wall2_sym_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_wall2_sym")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_wall2_split_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_wall2_split")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_wedge_large_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_wedge_large")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_wedge_ice_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_wedge_ice")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_lane_center_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_lane_center")
+weight = 0.06
+
+[sub_resource type="Resource" id="SE_struct_lane_side_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_lane_side")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_curve_right_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_curve_right")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_curve_left_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_curve_left")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_enemy_large_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_enemy_large")
+weight = 0.07
+
+[sub_resource type="Resource" id="SE_struct_enemy_escort_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_enemy_escort")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_pair_large_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_pair_large")
+weight = 0.04
+
+[sub_resource type="Resource" id="SE_struct_pair_wide_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_pair_wide")
+weight = 0.03
+
+[sub_resource type="Resource" id="SE_struct_sparse_wide_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_sparse_wide")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_sparse_dense_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_sparse_dense")
+weight = 0.04
+
+[sub_resource type="Resource" id="SE_struct_fantasy_ring_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_fantasy_ring")
+weight = 0.03
+
+[sub_resource type="Resource" id="SE_struct_fantasy_face_w1"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_fantasy_face")
+weight = 0.03
+
+[sub_resource type="Resource" id="SE_struct_wall1_center_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_wall1_center")
+weight = 0.07
+
+[sub_resource type="Resource" id="SE_struct_wall1_side_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_wall1_side")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_wall2_sym_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_wall2_sym")
+weight = 0.06
+
+[sub_resource type="Resource" id="SE_struct_wall2_split_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_wall2_split")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_wedge_large_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_wedge_large")
+weight = 0.06
+
+[sub_resource type="Resource" id="SE_struct_wedge_ice_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_wedge_ice")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_lane_center_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_lane_center")
+weight = 0.07
+
+[sub_resource type="Resource" id="SE_struct_lane_side_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_lane_side")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_curve_right_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_curve_right")
+weight = 0.06
+
+[sub_resource type="Resource" id="SE_struct_curve_left_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_curve_left")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_enemy_large_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_enemy_large")
+weight = 0.08
+
+[sub_resource type="Resource" id="SE_struct_enemy_escort_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_enemy_escort")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_pair_large_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_pair_large")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_pair_wide_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_pair_wide")
+weight = 0.04
+
+[sub_resource type="Resource" id="SE_struct_sparse_wide_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_sparse_wide")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_sparse_dense_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_sparse_dense")
+weight = 0.05
+
+[sub_resource type="Resource" id="SE_struct_fantasy_ring_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_fantasy_ring")
+weight = 0.04
+
+[sub_resource type="Resource" id="SE_struct_fantasy_face_w2"]
+script = ExtResource("6_spawn_entry")
+spawn = ExtResource("30_s_fantasy_face")
+weight = 0.04
 [sub_resource type="Resource" id="Var_comet"]
 script = ExtResource("5_variant")
 definition = ExtResource("11_comet")
@@ -73,7 +271,7 @@ entries = Array[ExtResource("4_pool_entry")]([SubResource("PE_w1_start")])
 script = ExtResource("2_wave")
 start_pool = SubResource("Pool_w1_start")
 end_pool = SubResource("Pool_w1_end")
-entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_10"), SubResource("SE_medium_6"), SubResource("SE_ice_3"), SubResource("SE_shooter_2")])
+entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_10"), SubResource("SE_medium_6"), SubResource("SE_ice_3"), SubResource("SE_shooter_2"), SubResource("SE_struct_wall1_center_w1"), SubResource("SE_struct_wall1_side_w1"), SubResource("SE_struct_wall2_sym_w1"), SubResource("SE_struct_wall2_split_w1"), SubResource("SE_struct_wedge_large_w1"), SubResource("SE_struct_wedge_ice_w1"), SubResource("SE_struct_lane_center_w1"), SubResource("SE_struct_lane_side_w1"), SubResource("SE_struct_curve_right_w1"), SubResource("SE_struct_curve_left_w1"), SubResource("SE_struct_enemy_large_w1"), SubResource("SE_struct_enemy_escort_w1"), SubResource("SE_struct_pair_large_w1"), SubResource("SE_struct_pair_wide_w1"), SubResource("SE_struct_sparse_wide_w1"), SubResource("SE_struct_sparse_dense_w1"), SubResource("SE_struct_fantasy_ring_w1"), SubResource("SE_struct_fantasy_face_w1")])
 hp_multiplier = 2.0
 
 [sub_resource type="Resource" id="Pool_w2_end"]
@@ -126,7 +324,7 @@ entries = Array[ExtResource("4_pool_entry")]([SubResource("PE_w2_large"), SubRes
 script = ExtResource("2_wave")
 start_pool = SubResource("Pool_w2_start")
 end_pool = SubResource("Pool_w2_end")
-entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_14"), SubResource("SE_medium_4"), SubResource("SE_ice_4"), SubResource("SE_shooter_3")])
+entries = Array[ExtResource("6_spawn_entry")]([SubResource("SE_large_14"), SubResource("SE_medium_4"), SubResource("SE_ice_4"), SubResource("SE_shooter_3"), SubResource("SE_struct_wall1_center_w2"), SubResource("SE_struct_wall1_side_w2"), SubResource("SE_struct_wall2_sym_w2"), SubResource("SE_struct_wall2_split_w2"), SubResource("SE_struct_wedge_large_w2"), SubResource("SE_struct_wedge_ice_w2"), SubResource("SE_struct_lane_center_w2"), SubResource("SE_struct_lane_side_w2"), SubResource("SE_struct_curve_right_w2"), SubResource("SE_struct_curve_left_w2"), SubResource("SE_struct_enemy_large_w2"), SubResource("SE_struct_enemy_escort_w2"), SubResource("SE_struct_pair_large_w2"), SubResource("SE_struct_pair_wide_w2"), SubResource("SE_struct_sparse_wide_w2"), SubResource("SE_struct_sparse_dense_w2"), SubResource("SE_struct_fantasy_ring_w2"), SubResource("SE_struct_fantasy_face_w2")])
 hp_multiplier = 3.0
 
 [resource]

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/spawn/spawn_structure.gd" id="1_structure"]
+[ext_resource type="Script" path="res://assets/scripts/spawn/spawn_node.gd" id="2_node"]
+[ext_resource type="Resource" path="res://assets/resources/asteroids/medium.tres" id="3_medium"]
+[ext_resource type="Resource" path="res://assets/resources/asteroids/large.tres" id="4_large"]
+[ext_resource type="Resource" path="res://assets/resources/enemies/shooter.tres" id="5_shooter"]
+
+[node name="EnemyBehindLargeEscort" type="Node2D"]
+script = ExtResource("1_structure")
+half_width = 120.0
+
+[node name="Spawn01" type="Node2D" parent="."]
+position = Vector2(-92.0, 0.0)
+script = ExtResource("2_node")
+definition = ExtResource("3_medium")
+speed_override = 90.0
+
+[node name="Spawn02" type="Node2D" parent="."]
+position = Vector2(0.0, 0.0)
+script = ExtResource("2_node")
+definition = ExtResource("4_large")
+speed_override = 90.0
+
+[node name="Spawn03" type="Node2D" parent="."]
+position = Vector2(92.0, 0.0)
+script = ExtResource("2_node")
+definition = ExtResource("3_medium")
+speed_override = 90.0
+
+[node name="Spawn04" type="Node2D" parent="."]
+position = Vector2(0.0, -92.0)
+script = ExtResource("2_node")
+definition = ExtResource("5_shooter")
+speed_override = 90.0

@@ -1,12 +1,15 @@
 extends Object
 class_name SpawnUtil
 
-## Единая точка спавна объектов локации. Понимает три вида spawn-объектов:
-## AsteroidType, EnemyType и PackedScene со структурой спавна.
+## Единая точка спавна объектов локации. Понимает четыре вида spawn-объектов:
+## AsteroidType, EnemyType, PackedScene со структурой спавна и SpawnGroup
+## (взвешенный список обычного спавна локации).
 ## Используется и спавнером локации, и узлами SpawnNode внутри структур.
 
 const ASTEROID_POOL_PATH := "Managers/AsteroidPool"
 const ENEMY_POOL_PATH := "Managers/EnemyPool"
+## Защита от случайной рекурсии, если SpawnGroup ссылается сама на себя.
+const MAX_GROUP_DEPTH := 8
 
 
 ## Спавнит объект спавна в точке position. direction/speed учитываются только
@@ -35,6 +38,19 @@ static func spawn(
 	)
 
 
+## Разворачивает SpawnGroup в конкретный definition по весам.
+static func resolve_definition(spawn_object: Resource) -> Resource:
+	var current := spawn_object
+	var depth := 0
+	while current is SpawnGroup:
+		if depth >= MAX_GROUP_DEPTH:
+			push_error("SpawnUtil: слишком глубокая вложенность SpawnGroup")
+			return null
+		current = (current as SpawnGroup).pick()
+		depth += 1
+	return current
+
+
 static func spawn_with_pools(
 	spawn_object: Resource,
 	position: Vector2,
@@ -46,6 +62,10 @@ static func spawn_with_pools(
 	hp_multiplier: float = 1.0,
 	damage_multiplier: float = 1.0
 ) -> Node:
+	spawn_object = resolve_definition(spawn_object)
+	if spawn_object == null:
+		return null
+
 	if spawn_object is AsteroidType:
 		var asteroid_type := spawn_object as AsteroidType
 		if asteroid_pool == null:
@@ -73,7 +93,7 @@ static func spawn_with_pools(
 		var parent := host if host is Node else Utils.get_game_root()
 		(parent as Node).add_child(node)
 		if node is SpawnStructure:
-			(node as SpawnStructure).spawn(position)
+			(node as SpawnStructure).spawn(position, hp_multiplier, damage_multiplier)
 		else:
 			node.queue_free()
 		return node

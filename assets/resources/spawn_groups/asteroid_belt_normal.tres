@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/resources/spawn_group.gd" id="1_group"]
+[ext_resource type="Script" path="res://assets/scripts/resources/spawn_variant.gd" id="2_variant"]
+[ext_resource type="Resource" path="res://assets/resources/asteroids/large.tres" id="3_large"]
+[ext_resource type="Resource" path="res://assets/resources/asteroids/medium.tres" id="4_medium"]
+[ext_resource type="Resource" path="res://assets/resources/asteroids/ice.tres" id="5_ice"]
+[ext_resource type="Resource" path="res://assets/resources/asteroids/hard.tres" id="6_hard"]
+[ext_resource type="Resource" path="res://assets/resources/enemies/shooter.tres" id="7_shooter"]
+[ext_resource type="Resource" path="res://assets/resources/enemies/shielded_shooter.tres" id="8_shielded"]
+[ext_resource type="Resource" path="res://assets/resources/enemies/aimer.tres" id="9_aimer"]
+[ext_resource type="Resource" path="res://assets/resources/enemies/snake.tres" id="10_snake"]
+
+[sub_resource type="Resource" id="V_large"]
+script = ExtResource("2_variant")
+definition = ExtResource("3_large")
+weight = 11.0
+
+[sub_resource type="Resource" id="V_medium"]
+script = ExtResource("2_variant")
+definition = ExtResource("4_medium")
+weight = 5.5
+
+[sub_resource type="Resource" id="V_ice"]
+script = ExtResource("2_variant")
+definition = ExtResource("5_ice")
+weight = 2.5
+
+[sub_resource type="Resource" id="V_hard"]
+script = ExtResource("2_variant")
+definition = ExtResource("6_hard")
+weight = 2.0
+
+[sub_resource type="Resource" id="V_shooter"]
+script = ExtResource("2_variant")
+definition = ExtResource("7_shooter")
+weight = 1.8
+
+[sub_resource type="Resource" id="V_shielded"]
+script = ExtResource("2_variant")
+definition = ExtResource("8_shielded")
+weight = 2.7
+
+[sub_resource type="Resource" id="V_aimer"]
+script = ExtResource("2_variant")
+definition = ExtResource("9_aimer")
+weight = 0.9
+
+[sub_resource type="Resource" id="V_snake"]
+script = ExtResource("2_variant")
+definition = ExtResource("10_snake")
+weight = 0.5
+
+[resource]
+script = ExtResource("1_group")
+variants = Array[ExtResource("2_variant")]([SubResource("V_large"), SubResource("V_medium"), SubResource("V_ice"), SubResource("V_hard"), SubResource("V_shooter"), SubResource("V_shielded"), SubResource("V_aimer"), SubResource("V_snake")])
