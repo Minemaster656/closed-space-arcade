@@ -1,11 +1,11 @@
-[gd_resource type="Resource" script_class="SpawnGroup" format=3]
+[gd_resource type="Resource" script_class="SpawnGroup" format=3 uid="uid://w310fc021oup"]
 
-[ext_resource type="Script" path="res://assets/scripts/resources/spawn_group.gd" id="1_group"]
-[ext_resource type="Script" path="res://assets/scripts/resources/spawn_variant.gd" id="2_variant"]
-[ext_resource type="Resource" path="res://assets/resources/asteroids/large.tres" id="3_large"]
-[ext_resource type="Resource" path="res://assets/resources/asteroids/medium.tres" id="4_medium"]
-[ext_resource type="Resource" path="res://assets/resources/asteroids/ice.tres" id="5_ice"]
-[ext_resource type="Resource" path="res://assets/resources/enemies/shooter.tres" id="6_shooter"]
+[ext_resource type="Script" uid="uid://i83qno521lll" path="res://assets/scripts/resources/spawn_group.gd" id="1_group"]
+[ext_resource type="Script" uid="uid://dkjxtihwgwu8g" path="res://assets/scripts/resources/spawn_variant.gd" id="2_variant"]
+[ext_resource type="Resource" uid="uid://db4mlj1dmon0" path="res://assets/resources/asteroids/large.tres" id="3_large"]
+[ext_resource type="Resource" uid="uid://dqvyj84dgt41p" path="res://assets/resources/asteroids/medium.tres" id="4_medium"]
+[ext_resource type="Resource" uid="uid://6or38fycyiuj" path="res://assets/resources/asteroids/ice.tres" id="5_ice"]
+[ext_resource type="Resource" uid="uid://dfbu0i57ashgc" path="res://assets/resources/enemies/shooter.tres" id="6_shooter"]
 
 [sub_resource type="Resource" id="V_large"]
 script = ExtResource("2_variant")

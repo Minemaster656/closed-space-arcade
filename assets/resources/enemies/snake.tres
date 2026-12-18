@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="EnemyType" format=3]
+[gd_resource type="Resource" script_class="EnemyType" format=3 uid="uid://gcr40odaksv5"]
 
-[ext_resource type="Script" path="res://assets/scripts/resources/enemy_type.gd" id="1_enemy_type"]
+[ext_resource type="Script" uid="uid://dulb6my0d8gk1" path="res://assets/scripts/resources/enemy_type.gd" id="1_enemy_type"]
 [ext_resource type="PackedScene" path="res://assets/prefabs/snake_enemy.tscn" id="2_scene"]
-[ext_resource type="Script" path="res://assets/scripts/resources/collectable_drop.gd" id="3_drop_script"]
+[ext_resource type="Script" uid="uid://cypcn7kpejhbl" path="res://assets/scripts/resources/collectable_drop.gd" id="3_drop_script"]
 [ext_resource type="Resource" path="res://assets/resources/collectables/graphite.tres" id="4_graphite"]
 [ext_resource type="Resource" path="res://assets/resources/collectables/metal.tres" id="5_metal"]
 [ext_resource type="Resource" path="res://assets/resources/collectables/golden_sphere.tres" id="6_golden"]

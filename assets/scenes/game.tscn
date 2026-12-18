@@ -36,6 +36,7 @@
 [ext_resource type="Script" uid="uid://yqoo82t2tf2a" path="res://assets/scripts/ui/resource_bar.gd" id="40_resource_bar"]
 [ext_resource type="Script" uid="uid://bg6bv6l6a4tms" path="res://assets/scripts/managers/collectable_pool.gd" id="41_coll_pool"]
 [ext_resource type="PackedScene" path="res://assets/prefabs/collectable.tscn" id="42_collectable"]
+[ext_resource type="PackedScene" path="res://assets/prefabs/cooldown_hud.tscn" id="43_cooldown_hud"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_bg"]
 bg_color = Color(0.02, 0.03, 0.07, 0.65)
@@ -249,6 +250,8 @@ grow_vertical = 0
 [node name="BuffHud" parent="UI" unique_id=181100259 instance=ExtResource("26_buff_hud")]
 offset_top = 92.0
 offset_bottom = 572.0
+
+[node name="CooldownHud" parent="UI" unique_id=2026121901 instance=ExtResource("43_cooldown_hud")]
 
 [node name="PauseButton" type="Button" parent="UI" unique_id=1902384761]
 offset_left = 20.0

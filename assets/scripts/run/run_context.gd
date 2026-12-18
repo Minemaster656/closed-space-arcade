@@ -12,6 +12,7 @@ var card_pool: CardPool
 
 var stats: StatSheet = StatSheet.new()
 var buffs: BuffSystem
+var cooldowns: CooldownSystem
 var behavior_root: Node
 var progression: RunProgression
 var card_counts: Dictionary = {}
@@ -66,6 +67,11 @@ func setup(
 	buffs.name = "Buffs"
 	add_child(buffs)
 	buffs.setup(self)
+
+	cooldowns = CooldownSystem.new()
+	cooldowns.name = "Cooldowns"
+	add_child(cooldowns)
+	cooldowns.setup(self)
 
 	# Регенерация: +1 ХП за каждого убитого врага (не астероида) за уровень.
 	GameState.enemy_destroyed.connect(_on_enemy_destroyed)

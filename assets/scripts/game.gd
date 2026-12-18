@@ -26,6 +26,7 @@ extends Node2D
 @onready var xp_bar: RunXpBar = $UI/XPBar
 @onready var hp_bar: PlayerHpBar = $UI/PlayerHpBar
 @onready var buff_hud: BuffHud = $UI/BuffHud
+@onready var cooldown_hud: CooldownHud = $UI/CooldownHud
 @onready var pause_button: Button = $UI/PauseButton
 @onready var start_platform: ColorRect = $StartPlatform
 @onready var reward_overlay: RewardOverlay = $RewardOverlay
@@ -84,6 +85,7 @@ func _ready() -> void:
 		card_pool,
 		xp_bar,
 		buff_hud,
+		cooldown_hud,
 		GameState.meta
 	)
 	_run_context()

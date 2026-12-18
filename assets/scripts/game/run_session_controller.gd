@@ -46,6 +46,7 @@ func setup(
 	card_pool: CardPool,
 	xp_bar: RunXpBar,
 	buff_hud: BuffHud,
+	cooldown_hud: CooldownHud,
 	meta: MetaProgressionService
 ) -> void:
 	_host = host
@@ -68,6 +69,7 @@ func setup(
 	ChallengeSystem.start_run(run_context)
 	xp_bar.setup(run_context.progression)
 	buff_hud.setup(run_context.buffs)
+	cooldown_hud.setup(run_context.cooldowns)
 	comet_spawner.run_context = run_context
 
 	run_flow = RunFlow.new()
