@@ -13,6 +13,14 @@ class_name Bullet
 ## Сколько ещё целей пуля может пробить после текущей.
 @export var pierce: int = 0
 
+## Сколько ещё раз пуля может отскочить от цели. При наличии пробития
+## первый пробитый враг делит снаряд: оригинал летит дальше насквозь,
+## а отпрыгнувшая копия наследует оставшиеся отскоки.
+@export var ricochet: int = 0
+
+## Разброс направления отскока относительно противоположного курса, в градусах.
+@export_range(0.0, 45.0, 1.0) var ricochet_spread_degrees: float = 14.0
+
 ## Принадлежность снаряда: "player" или "enemy". Отражённая пуля меняет сторону.
 @export var team: String = "player"
 
@@ -20,6 +28,12 @@ class_name Bullet
 @export_range(0.0, 1.0, 0.01) var despawn_margin: float = 0.25
 
 signal disposed(who: Area2D)
+
+## Доля урона, которую сохраняет отпрыгнувшая копия.
+const RICOCHET_COPY_DAMAGE_RATIO: float = 0.5
+## Насколько сдвинуть копию назад от точки попадания, чтобы она не задела
+## цель повторно в кадре спавна.
+const RICOCHET_COPY_OFFSET: float = 12.0
 
 var _disposed: bool = false
 
@@ -35,6 +49,10 @@ func _process(delta: float) -> void:
 
 func reset_state() -> void:
 	_disposed = false
+	pierce = 0
+	ricochet = 0
+	damage = 1.0
+	team = "player"
 
 
 func _on_area_entered(area: Area2D) -> void:
@@ -66,8 +84,62 @@ func _on_area_entered(area: Area2D) -> void:
 
 	if pierce > 0:
 		pierce -= 1
+		# Первое пробитие при наличии отскоков делит снаряд: оригинал
+		# продолжает лететь насквозь, а отпрыгнувшая копия забирает
+		# оставшиеся отскоки. Дальнейшие пробития копий не создают.
+		if ricochet > 0:
+			_spawn_ricochet_copy()
+			ricochet = 0
 		return
+
+	if ricochet > 0:
+		ricochet -= 1
+		direction = _bounce_direction()
+		return
+
 	_dispose()
+
+
+## Направление отскока: противоположно текущему курсу с небольшим разбросом.
+func _bounce_direction() -> Vector2:
+	var base := -direction
+	if base == Vector2.ZERO:
+		base = Vector2.DOWN
+	var spread := deg_to_rad(randf_range(-ricochet_spread_degrees, ricochet_spread_degrees))
+	return base.rotated(spread).normalized()
+
+
+## Создаёт отпрыгнувшую копию с оставшимися отскоками, без пробития
+## и с половиной урона. Сама пуля больше отскакивать не будет.
+func _spawn_ricochet_copy() -> void:
+	var bullet_pool := _get_bullet_pool()
+	if bullet_pool == null:
+		return
+
+	var copy := bullet_pool.spawn(
+		global_position - direction * RICOCHET_COPY_OFFSET,
+		_bounce_direction()
+	)
+	if copy == null:
+		return
+
+	copy.speed = speed
+	copy.damage = damage * RICOCHET_COPY_DAMAGE_RATIO
+	copy.pierce = 0
+	copy.ricochet = maxi(ricochet - 1, 0)
+	copy.team = team
+
+
+## Пул, которому принадлежит пуля. В игре это родитель-пул; запасной
+## путь через Managers/BulletPool нужен, если пуля создана вне пула.
+func _get_bullet_pool() -> BulletPool:
+	var parent_pool := get_parent() as BulletPool
+	if parent_pool != null:
+		return parent_pool
+	var root := Utils.get_game_root()
+	if root == null:
+		return null
+	return root.get_node_or_null("Managers/BulletPool") as BulletPool
 
 
 func _check_out_of_screen() -> void:

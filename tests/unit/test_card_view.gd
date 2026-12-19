@@ -35,3 +35,22 @@ func test_category_styleboxes_are_not_shared_between_cards():
 	var defense_color := CardCategory.color(CardCategory.DEFENSE)
 	assert_almost_eq(attack_style.border_color.g, attack_color.g, 0.001, "attack card keeps attack color")
 	assert_almost_eq(defense_style.border_color.g, defense_color.g, 0.001, "defense card keeps defense color")
+
+
+class FakeRunContext:
+	extends Node
+
+	func get_card_count(_id: StringName) -> int:
+		return 2
+
+
+func test_setup_formats_next_stack_count_in_description():
+	var view := CardViewScene.instantiate() as CardView
+	add_child_autofree(view)
+	var card := CardDef.new()
+	card.id = CardIds.RICOCHET
+	card.description_key = "card_ricochet_desc"
+	var context := FakeRunContext.new()
+	add_child_autofree(context)
+	view.setup(card, context)
+	assert_eq(view._description.text, tr("card_ricochet_desc") % [3], "description shows the next stack count")

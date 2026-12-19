@@ -46,6 +46,7 @@ func test_game_stats_map_to_stable_names():
 	assert_eq(GameStats.stat(GameStats.Stat.SHOOT_COOLDOWN), &"shoot_cooldown")
 	assert_eq(GameStats.stat(GameStats.Stat.BULLET_SPEED), &"bullet_speed")
 	assert_eq(GameStats.stat(GameStats.Stat.BULLET_PIERCE), &"bullet_pierce")
+	assert_eq(GameStats.stat(GameStats.Stat.BULLET_RICOCHET), &"bullet_ricochet")
 	assert_eq(GameStats.stat(GameStats.Stat.HP), &"hp")
 	assert_eq(GameStats.stat(GameStats.Stat.MOVE_SPEED), &"move_speed")
 	assert_eq(GameStats.stat(GameStats.Stat.WORLD_SPEED), &"world_speed")
@@ -120,6 +121,24 @@ func test_card_pool_cards_have_known_categories():
 	assert_false(all_cards.is_empty(), "card pool is not empty")
 	for card in all_cards:
 		assert_true(CardCategory.ALL.has(card.category), "card %s has a known category" % card.id)
+
+
+func test_ricochet_card_is_in_comet_pool_and_stacks_five_times():
+	var pool: CardPool = load("res://assets/resources/cards/card_pool.tres")
+	assert_not_null(pool, "card pool resource loads")
+	var found: CardDef = null
+	for card in pool.comet_cards:
+		if card != null and card.id == CardIds.RICOCHET:
+			found = card
+			break
+	assert_not_null(found, "ricochet is a comet card")
+	if found == null:
+		return
+	assert_eq(found.max_stacks, 5, "at most five stacks")
+	assert_eq(found.modifiers.size(), 1, "one stat modifier")
+	if found.modifiers.size() == 1:
+		assert_eq(found.modifiers[0].stat, GameStats.stat(GameStats.Stat.BULLET_RICOCHET))
+		assert_almost_eq(found.modifiers[0].value, 1.0, 0.001)
 
 
 func test_card_and_audio_keys_are_unique_and_non_empty():

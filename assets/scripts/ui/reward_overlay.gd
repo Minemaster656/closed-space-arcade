@@ -38,7 +38,7 @@ func _ready() -> void:
     _update_pivot()
 
 
-func show_offers(offers: Array[CardDef]) -> void:
+func show_offers(offers: Array[CardDef], context: Node = null) -> void:
     _kill_tween()
     _closing = false
     _clear_cards()
@@ -52,7 +52,7 @@ func show_offers(offers: Array[CardDef]) -> void:
             continue
         var view := preload("res://assets/prefabs/card_view.tscn").instantiate() as CardView
         _cards.add_child(view)
-        view.setup(card)
+        view.setup(card, context)
         view.card_chosen.connect(_on_card_chosen)
         _prepare_card_animation(view, index)
         index += 1

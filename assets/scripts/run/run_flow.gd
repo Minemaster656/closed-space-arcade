@@ -113,7 +113,7 @@ func _show_next_offer() -> void:
 			continue
 		if _overlay == null:
 			break
-		_overlay.show_offers(offers)
+		_overlay.show_offers(offers, _context)
 		return
 
 	_finish_reward()

@@ -112,6 +112,8 @@ card_shield_generator_title,Shield generator,Генератор щита
 card_shield_generator_desc,+1% shield per kill. Stacks with upgrade.,+1% щита за убийство. Складывается с улучшением.
 card_reflective_shield_title,Reflective shield,Отражающий щит
 card_reflective_shield_desc,Shield reflects projectiles for 5s per stack every 60s.,Щит отражает снаряды 5с за стак каждые 60с.
+card_ricochet_title,Ricochet,Рикошет
+card_ricochet_desc,"Comet card: bullets bounce off enemies up to %d times.","Карта кометы: снаряды отскакивают от врагов до %d раз."
 card_category_attack,Attack,Атака
 card_category_defense,Defense,Защита
 card_category_utility,Utility,Утилиты

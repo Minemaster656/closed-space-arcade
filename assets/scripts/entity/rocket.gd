@@ -23,6 +23,7 @@ signal shield_reflective_changed(reflective: bool)
 @export var shoot_cooldown: float = 0.5
 @export var bullet_speed: float = 900.0
 @export var bullet_pierce: int = 0
+@export var bullet_ricochet: int = 0
 @export var auto_shoot: bool = true
 
 @export_group("Movement")
@@ -240,6 +241,7 @@ func _shoot() -> void:
         bullet.speed = bullet_speed * spec.speed_multiplier
         bullet.damage = damage * spec.damage_multiplier
         bullet.pierce = bullet_pierce + spec.pierce_bonus
+        bullet.ricochet = bullet_ricochet
         GameState.shot_fired.emit({
             "rocket": self,
             "bullet": bullet,
@@ -326,6 +328,7 @@ func _try_reflect_enemy_bullet(enemy_bullet: EnemyBullet) -> bool:
         reflected.speed = maxf(bullet_speed, 700.0)
         reflected.damage = maxf(enemy_bullet.damage, 10.0)
         reflected.pierce = bullet_pierce
+        reflected.ricochet = bullet_ricochet
         GameState.shot_fired.emit({
             "rocket": self,
             "bullet": reflected,

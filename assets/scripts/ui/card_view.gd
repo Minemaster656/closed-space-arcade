@@ -34,13 +34,18 @@ func _ready() -> void:
 	_update_responsive_scale()
 
 
-func setup(def: CardDef) -> void:
+func setup(def: CardDef, context: Node = null) -> void:
 	card = def
 	if def == null:
 		return
 
 	_title.text = tr(def.title_key) if not def.title_key.is_empty() else ""
-	_description.text = tr(def.description_key) if not def.description_key.is_empty() else ""
+	var description := tr(def.description_key) if not def.description_key.is_empty() else ""
+	# Карточки с числовым порогом (например, рикошет) показывают значение,
+	# которое даст следующий стак.
+	if context != null and description.contains("%d") and context.has_method("get_card_count"):
+		description = description % [int(context.get_card_count(def.id)) + 1]
+	_description.text = description
 	_icon.texture = def.icon
 	_icon.visible = def.icon != null
 	_apply_category(def.category)

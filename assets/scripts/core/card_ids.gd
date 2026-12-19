@@ -17,6 +17,7 @@ const OVERCHARGE: StringName = &"overcharge"
 const PIERCE_UP: StringName = &"pierce_up"
 const PROJECTILE_SPEED_UP: StringName = &"projectile_speed_up"
 const REFLECTIVE_SHIELD: StringName = &"reflective_shield"
+const RICOCHET: StringName = &"ricochet"
 const SHIELD_GENERATOR: StringName = &"shield_generator"
 
 const ALL: Array[StringName] = [
@@ -33,5 +34,6 @@ const ALL: Array[StringName] = [
 	PIERCE_UP,
 	PROJECTILE_SPEED_UP,
 	REFLECTIVE_SHIELD,
+	RICOCHET,
 	SHIELD_GENERATOR,
 ]
