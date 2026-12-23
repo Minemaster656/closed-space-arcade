@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="AsteroidType" format=3 uid="uid://dxut6n6frhrtr"]
 
 [ext_resource type="Script" uid="uid://fpfwvm4d1oyk" path="res://assets/scripts/resources/asteroid_type.gd" id="1"]
+[ext_resource type="Script" uid="uid://cypcn7kpejhbl" path="res://assets/scripts/resources/collectable_drop.gd" id="1_uyb0j"]
 
 [resource]
 script = ExtResource("1")

@@ -1,14 +1,14 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://yt0ltbvyf7mq"]
 
-[ext_resource type="Script" path="res://assets/scripts/entity/nebula.gd" id="1_nebula"]
+[ext_resource type="Script" uid="uid://db1vwmqlftuwp" path="res://assets/scripts/entity/nebula.gd" id="1_nebula"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_nebula"]
 radius = 65.0
 
-[node name="Nebula" type="Area2D"]
+[node name="Nebula" type="Area2D" unique_id=1648123907]
 script = ExtResource("1_nebula")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=646216568]
 shape = SubResource("CircleShape2D_nebula")
 
-[node name="Dust" type="Node2D" parent="."]
+[node name="Dust" type="Node2D" parent="." unique_id=836124591]

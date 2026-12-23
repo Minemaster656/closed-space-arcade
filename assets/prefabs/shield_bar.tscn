@@ -1,17 +1,17 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cbr2jd2mnngtu"]
 
-[ext_resource type="Script" path="res://assets/scripts/components/shield_bar.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://c6ly58ewcigia" path="res://assets/scripts/components/shield_bar.gd" id="1_script"]
 
-[node name="ShieldBar" type="Node2D"]
+[node name="ShieldBar" type="Node2D" unique_id=185025396]
 script = ExtResource("1_script")
 
-[node name="BG" type="ColorRect" parent="."]
+[node name="BG" type="ColorRect" parent="." unique_id=1547685358]
 offset_right = 96.0
 offset_bottom = 5.0
 mouse_filter = 2
 color = Color(0.02, 0.03, 0.07, 0.72)
 
-[node name="Fill" type="ColorRect" parent="."]
+[node name="Fill" type="ColorRect" parent="." unique_id=542370663]
 offset_right = 96.0
 offset_bottom = 5.0
 mouse_filter = 2

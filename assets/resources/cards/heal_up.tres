@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="CardDef" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="CardDef" format=3 uid="uid://dqda1we6tw5bt"]
 
-[ext_resource type="Script" path="res://assets/scripts/resources/card_def.gd" id="1_def"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/upgrades/heal_oneshot.png" id="2_icon"]
-[ext_resource type="PackedScene" path="res://assets/prefabs/behaviors/heal_behavior.tscn" id="3_behavior"]
+[ext_resource type="Script" uid="uid://bde7qmmyh0v0n" path="res://assets/scripts/resources/card_def.gd" id="1_def"]
+[ext_resource type="Texture2D" uid="uid://dhewoaxwqqojw" path="res://assets/sprites/ui/upgrades/heal_oneshot.png" id="2_icon"]
+[ext_resource type="PackedScene" uid="uid://ca6o4t1dkfnsa" path="res://assets/prefabs/behaviors/heal_behavior.tscn" id="3_behavior"]
+[ext_resource type="Script" uid="uid://dml3uf3cb6buv" path="res://assets/scripts/resources/stat_modifier.gd" id="3_x52hu"]
 
 [resource]
 script = ExtResource("1_def")
@@ -11,9 +12,7 @@ title_key = "card_heal_title"
 description_key = "card_heal_desc"
 icon = ExtResource("2_icon")
 category = &"defense"
-rarity = &"common"
 weight = 0.8
 repeat_falloff = 0.7
-max_stacks = 0
 tags = Array[StringName]([&"heal"])
 behaviors = Array[PackedScene]([ExtResource("3_behavior")])

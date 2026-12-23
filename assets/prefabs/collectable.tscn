@@ -1,17 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://3m2gm3jipbaj"]
 
-[ext_resource type="Script" path="res://assets/scripts/entity/collectable.gd" id="1_coll"]
+[ext_resource type="Script" uid="uid://bwefnnaibbdre" path="res://assets/scripts/entity/collectable.gd" id="1_coll"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_coll"]
 resource_local_to_scene = true
 radius = 16.0
 
-[node name="Collectable" type="Area2D" groups=["collectable"]]
+[node name="Collectable" type="Area2D" unique_id=460016374 groups=["collectable"]]
 z_index = 6
 monitoring = false
 script = ExtResource("1_coll")
 
-[node name="Sprite" type="Sprite2D" parent="."]
+[node name="Sprite" type="Sprite2D" parent="." unique_id=463005206]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1038431627]
 shape = SubResource("CircleShape2D_coll")

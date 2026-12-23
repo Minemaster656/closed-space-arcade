@@ -1,24 +1,23 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://x7nwovd6qh0t"]
 
-[ext_resource type="Script" path="res://assets/scripts/spawn/spawn_structure.gd" id="1_structure"]
-[ext_resource type="Script" path="res://assets/scripts/spawn/spawn_node.gd" id="2_node"]
-[ext_resource type="Resource" path="res://assets/resources/asteroids/large.tres" id="3_large"]
-[ext_resource type="Resource" path="res://assets/resources/enemies/shooter.tres" id="4_shooter"]
+[ext_resource type="Script" uid="uid://b0hmbio3bfc28" path="res://assets/scripts/spawn/spawn_structure.gd" id="1_structure"]
+[ext_resource type="Script" uid="uid://sr8nd0f4lk3d" path="res://assets/scripts/spawn/spawn_node.gd" id="2_node"]
+[ext_resource type="Resource" uid="uid://db4mlj1dmon0" path="res://assets/resources/asteroids/large.tres" id="3_large"]
+[ext_resource type="Resource" uid="uid://dfbu0i57ashgc" path="res://assets/resources/enemies/shooter.tres" id="4_shooter"]
 
-[node name="EnemyBehindAsteroids" type="Node2D"]
+[node name="EnemyBehindAsteroids" type="Node2D" unique_id=953871936]
 script = ExtResource("1_structure")
 
-[node name="AsteroidFront" type="Node2D" parent="."]
-position = Vector2(0, 0)
+[node name="AsteroidFront" type="Node2D" parent="." unique_id=218319003]
 script = ExtResource("2_node")
 definition = ExtResource("3_large")
 
-[node name="AsteroidBack" type="Node2D" parent="."]
+[node name="AsteroidBack" type="Node2D" parent="." unique_id=1227816840]
 position = Vector2(0, -90)
 script = ExtResource("2_node")
 definition = ExtResource("3_large")
 
-[node name="Enemy" type="Node2D" parent="."]
+[node name="Enemy" type="Node2D" parent="." unique_id=1386933254]
 position = Vector2(0, -190)
 script = ExtResource("2_node")
 definition = ExtResource("4_shooter")

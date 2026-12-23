@@ -1,24 +1,24 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://bvng2w4jnmqws"]
 
-[ext_resource type="Script" path="res://assets/scripts/components/hp_bar.gd" id="1_hp"]
+[ext_resource type="Script" uid="uid://bcqlrabs5lc1b" path="res://assets/scripts/components/hp_bar.gd" id="1_hp"]
 
-[node name="HPBar" type="Node2D"]
+[node name="HPBar" type="Node2D" unique_id=2036491864]
 script = ExtResource("1_hp")
 
-[node name="BG" type="ColorRect" parent="."]
+[node name="BG" type="ColorRect" parent="." unique_id=1843273563]
 offset_left = -1.0
 offset_top = -1.0
 offset_right = 97.0
 offset_bottom = 9.0
 color = Color(1, 1, 1, 0.4392157)
 
-[node name="White" type="ColorRect" parent="."]
+[node name="White" type="ColorRect" parent="." unique_id=180122147]
 offset_left = 1.0
 offset_top = 1.0
 offset_right = 95.0
 offset_bottom = 7.0
 color = Color(1, 1, 1, 0.62352943)
 
-[node name="Fill" type="ColorRect" parent="."]
+[node name="Fill" type="ColorRect" parent="." unique_id=1605104215]
 offset_right = 96.0
 offset_bottom = 8.0

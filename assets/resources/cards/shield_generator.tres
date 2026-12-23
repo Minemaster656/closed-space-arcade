@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="CardDef" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="CardDef" format=3 uid="uid://cl8cykdlvkp7q"]
 
-[ext_resource type="Script" path="res://assets/scripts/resources/card_def.gd" id="1_def"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/shiled.png" id="2_icon"]
+[ext_resource type="Script" uid="uid://bde7qmmyh0v0n" path="res://assets/scripts/resources/card_def.gd" id="1_def"]
+[ext_resource type="Texture2D" uid="uid://x8v4l8jbm2kn" path="res://assets/sprites/ui/shiled.png" id="2_icon"]
+[ext_resource type="Script" uid="uid://dml3uf3cb6buv" path="res://assets/scripts/resources/stat_modifier.gd" id="2_xfat6"]
 
 [resource]
 script = ExtResource("1_def")
@@ -9,8 +10,8 @@ id = &"shield_generator"
 title_key = "card_shield_generator_title"
 description_key = "card_shield_generator_desc"
 icon = ExtResource("2_icon")
-category = &"defense"
 rarity = &"rare"
+category = &"defense"
 weight = 0.7
 repeat_falloff = 0.7
 max_stacks = 5

@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="BuffDef" load_steps=4 format=3]
+[gd_resource type="Resource" script_class="BuffDef" format=3 uid="uid://bec0ivdr8ebfw"]
 
-[ext_resource type="Script" path="res://assets/scripts/resources/buff_def.gd" id="1_def"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/reflective_shield.png" id="2_icon"]
-[ext_resource type="PackedScene" path="res://assets/prefabs/buffs/reflective_shield_handler.tscn" id="3_handler"]
+[ext_resource type="Script" uid="uid://durwxwaunrxw" path="res://assets/scripts/resources/buff_def.gd" id="1_def"]
+[ext_resource type="Texture2D" uid="uid://crirrxolv23go" path="res://assets/sprites/ui/reflective_shield.png" id="2_icon"]
+[ext_resource type="PackedScene" uid="uid://csi83bdjkrvjo" path="res://assets/prefabs/buffs/reflective_shield_handler.tscn" id="3_handler"]
+[ext_resource type="Script" uid="uid://dml3uf3cb6buv" path="res://assets/scripts/resources/stat_modifier.gd" id="3_nqw5v"]
 
 [resource]
 script = ExtResource("1_def")

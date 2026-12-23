@@ -1,6 +1,6 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://bd5frbiubohd6"]
 
-[ext_resource type="Script" path="res://assets/scripts/ui/xp_bar.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://ds354kloo8o4p" path="res://assets/scripts/ui/xp_bar.gd" id="1_script"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
 bg_color = Color(0.02, 0.03, 0.07, 0.65)
@@ -21,14 +21,14 @@ corner_radius_top_right = 4
 corner_radius_bottom_right = 4
 corner_radius_bottom_left = 4
 
-[node name="XpBar" type="Control"]
+[node name="XpBar" type="Control" unique_id=2093592184]
 custom_minimum_size = Vector2(620, 18)
 layout_mode = 3
 anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("1_script")
 
-[node name="Bar" type="ProgressBar" parent="."]
+[node name="Bar" type="ProgressBar" parent="." unique_id=986703451]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -41,16 +41,14 @@ theme_override_styles/fill = SubResource("StyleBoxFlat_fill")
 max_value = 1.0
 show_percentage = false
 
-[node name="Level" type="Label" parent="."]
+[node name="Level" type="Label" parent="." unique_id=407503403]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -110.0
 offset_top = -20.0
-offset_bottom = 0.0
 grow_horizontal = 0
 theme_override_colors/font_color = Color(0.75, 0.9, 1, 0.9)
 theme_override_font_sizes/font_size = 16
-text = ""
 horizontal_alignment = 2

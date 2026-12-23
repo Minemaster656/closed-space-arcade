@@ -4,9 +4,9 @@
 [ext_resource type="PackedScene" uid="uid://4xweel8in5xt" path="res://assets/prefabs/shooter_enemy.tscn" id="2_scene"]
 [ext_resource type="Texture2D" uid="uid://c11uinamg42y6" path="res://assets/sprites/enemies/shielded_shooter.png" id="3_texture"]
 [ext_resource type="Script" uid="uid://cypcn7kpejhbl" path="res://assets/scripts/resources/collectable_drop.gd" id="4_drop_script"]
-[ext_resource type="Resource" path="res://assets/resources/collectables/graphite.tres" id="5_graphite"]
-[ext_resource type="Resource" path="res://assets/resources/collectables/metal.tres" id="6_metal"]
-[ext_resource type="Resource" path="res://assets/resources/collectables/golden_sphere.tres" id="7_golden"]
+[ext_resource type="Resource" uid="uid://78ncl8c1f57p" path="res://assets/resources/collectables/graphite.tres" id="5_graphite"]
+[ext_resource type="Resource" uid="uid://doordd22wqf5g" path="res://assets/resources/collectables/metal.tres" id="6_metal"]
+[ext_resource type="Resource" uid="uid://dhnxq8x06nufx" path="res://assets/resources/collectables/golden_sphere.tres" id="7_golden"]
 
 [sub_resource type="Resource" id="Resource_graphite_drop"]
 script = ExtResource("4_drop_script")

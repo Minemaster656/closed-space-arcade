@@ -1,9 +1,9 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://dgtnedua03t7o"]
 
-[ext_resource type="Script" path="res://assets/scripts/ui/cooldown_hud.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://degqi72snkt37" path="res://assets/scripts/ui/cooldown_hud.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://assets/prefabs/cooldown_icon.tscn" id="2_icon"]
 
-[node name="CooldownHud" type="Control"]
+[node name="CooldownHud" type="Control" unique_id=1300374415]
 layout_mode = 3
 anchors_preset = 0
 offset_left = 20.0
@@ -14,7 +14,7 @@ mouse_filter = 2
 script = ExtResource("1_script")
 icon_scene = ExtResource("2_icon")
 
-[node name="List" type="VBoxContainer" parent="."]
+[node name="List" type="VBoxContainer" parent="." unique_id=879058831]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

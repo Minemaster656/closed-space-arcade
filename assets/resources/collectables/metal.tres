@@ -1,7 +1,7 @@
-[gd_resource type="Resource" script_class="CollectableResource" format=3]
+[gd_resource type="Resource" script_class="CollectableResource" format=3 uid="uid://doordd22wqf5g"]
 
-[ext_resource type="Script" path="res://assets/scripts/resources/collectable_resource.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/asteroids/metal_small.png" id="2_tex"]
+[ext_resource type="Script" uid="uid://e0gbqh33i4ko" path="res://assets/scripts/resources/collectable_resource.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c3o7cadsqgn4g" path="res://assets/sprites/asteroids/metal_small.png" id="2_tex"]
 
 [resource]
 script = ExtResource("1_script")
@@ -9,4 +9,3 @@ id = &"metal"
 name_key = "resource_metal_name"
 texture = ExtResource("2_tex")
 world_scale = 1.5
-value = 1

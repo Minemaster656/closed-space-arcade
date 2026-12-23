@@ -19,12 +19,10 @@ texture = ExtResource("2_ansim")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=584631850]
 shape = SubResource("CircleShape2D_ast")
 
-[node name="HPBar" parent="." instance=ExtResource("3_hpbar")]
+[node name="HPBar" parent="." unique_id=1555355169 instance=ExtResource("3_hpbar")]
 position = Vector2(-48, 26)
 flash_duration = 0.2
 fill_duration = 1.0
 
-[node name="Shield" parent="." instance=ExtResource("4_shield")]
-bar_offset = Vector2(-48, 17)
-bar_size = Vector2(96, 5)
+[node name="Shield" parent="." unique_id=995865013 instance=ExtResource("4_shield")]
 glow_radius = 30.0

@@ -1,7 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://ca6o4t1dkfnsa"]
 
-[ext_resource type="Script" path="res://assets/scripts/cards/heal_behavior.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://5d13e2waaq7q" path="res://assets/scripts/cards/heal_behavior.gd" id="1_script"]
 
-[node name="HealBehavior" type="Node"]
+[node name="HealBehavior" type="Node" unique_id=108956415]
 script = ExtResource("1_script")
-fraction = 0.1

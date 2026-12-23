@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://d1xnngbgkep5l"]
 
-[ext_resource type="Script" path="res://assets/scripts/buffs/slow_buff_handler.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://cuntcrw2qn4nf" path="res://assets/scripts/buffs/slow_buff_handler.gd" id="1_script"]
 
-[node name="SlowBuffHandler" type="Node"]
+[node name="SlowBuffHandler" type="Node" unique_id=706658203]
 script = ExtResource("1_script")

@@ -1,8 +1,8 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene format=3 uid="uid://dsgx7eemgsb4d"]
 
-[ext_resource type="Script" path="res://assets/scripts/ui/pause_overlay.gd" id="1_overlay"]
-[ext_resource type="Shader" path="res://assets/shaders/pause_fx.gdshader" id="2_fx"]
-[ext_resource type="Script" path="res://assets/scripts/components/juicy_button.gd" id="3_juicy"]
+[ext_resource type="Script" uid="uid://d2e2ftl7w4vf" path="res://assets/scripts/ui/pause_overlay.gd" id="1_overlay"]
+[ext_resource type="Shader" uid="uid://dm3rptufb1o7s" path="res://assets/shaders/pause_fx.gdshader" id="2_fx"]
+[ext_resource type="Script" uid="uid://f0xd2gobp401" path="res://assets/scripts/components/juicy_button.gd" id="3_juicy"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_pause"]
 shader = ExtResource("2_fx")
@@ -15,6 +15,10 @@ shader_parameter/darken_strength = 0.28
 shader_parameter/tint = Color(0.55, 0.68, 0.9, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+content_margin_left = 36.0
+content_margin_top = 28.0
+content_margin_right = 36.0
+content_margin_bottom = 30.0
 bg_color = Color(0.04, 0.06, 0.12, 0.72)
 border_width_left = 2
 border_width_top = 2
@@ -25,17 +29,13 @@ corner_radius_top_left = 18
 corner_radius_top_right = 18
 corner_radius_bottom_right = 18
 corner_radius_bottom_left = 18
-content_margin_left = 36.0
-content_margin_top = 28.0
-content_margin_right = 36.0
-content_margin_bottom = 30.0
 
-[node name="PauseOverlay" type="CanvasLayer"]
+[node name="PauseOverlay" type="CanvasLayer" unique_id=212797952]
 process_mode = 3
 layer = 40
 script = ExtResource("1_overlay")
 
-[node name="Root" type="Control" parent="."]
+[node name="Root" type="Control" parent="." unique_id=346470603]
 visible = false
 layout_mode = 3
 anchors_preset = 15
@@ -43,9 +43,8 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 0
 
-[node name="Fx" type="ColorRect" parent="Root"]
+[node name="Fx" type="ColorRect" parent="Root" unique_id=576927389]
 material = SubResource("ShaderMaterial_pause")
 layout_mode = 1
 anchors_preset = 15
@@ -54,28 +53,26 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(1, 1, 1, 1)
 
-[node name="Center" type="CenterContainer" parent="Root"]
+[node name="Center" type="CenterContainer" parent="Root" unique_id=781125169]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 1
 
-[node name="Panel" type="PanelContainer" parent="Root/Center"]
+[node name="Panel" type="PanelContainer" parent="Root/Center" unique_id=906586637]
 layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel"]
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel" unique_id=1008168110]
 layout_mode = 2
 theme_override_constants/separation = 28
 alignment = 1
 
-[node name="Title" type="Label" parent="Root/Center/Panel/VBox"]
+[node name="Title" type="Label" parent="Root/Center/Panel/VBox" unique_id=1806778663]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.95, 1, 1)
 theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.08, 1)
@@ -84,7 +81,7 @@ theme_override_font_sizes/font_size = 64
 text = "ui_paused"
 horizontal_alignment = 1
 
-[node name="ResumeButton" type="Button" parent="Root/Center/Panel/VBox"]
+[node name="ResumeButton" type="Button" parent="Root/Center/Panel/VBox" unique_id=606105289]
 custom_minimum_size = Vector2(300, 76)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.92, 0.98, 1, 1)
@@ -92,12 +89,12 @@ theme_override_font_sizes/font_size = 30
 text = "ui_resume"
 script = ExtResource("3_juicy")
 
-[node name="AudioRow" type="HBoxContainer" parent="Root/Center/Panel/VBox"]
+[node name="AudioRow" type="HBoxContainer" parent="Root/Center/Panel/VBox" unique_id=1763379600]
 layout_mode = 2
 theme_override_constants/separation = 16
 alignment = 1
 
-[node name="MusicButton" type="Button" parent="Root/Center/Panel/VBox/AudioRow"]
+[node name="MusicButton" type="Button" parent="Root/Center/Panel/VBox/AudioRow" unique_id=192587668]
 custom_minimum_size = Vector2(142, 56)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.9, 0.98, 1)
@@ -105,7 +102,7 @@ theme_override_font_sizes/font_size = 20
 text = "ui_music_on"
 script = ExtResource("3_juicy")
 
-[node name="SfxButton" type="Button" parent="Root/Center/Panel/VBox/AudioRow"]
+[node name="SfxButton" type="Button" parent="Root/Center/Panel/VBox/AudioRow" unique_id=1304062552]
 custom_minimum_size = Vector2(142, 56)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.8, 0.9, 0.98, 1)
@@ -113,7 +110,7 @@ theme_override_font_sizes/font_size = 20
 text = "ui_sfx_on"
 script = ExtResource("3_juicy")
 
-[node name="ShopButton" type="Button" parent="Root/Center/Panel/VBox"]
+[node name="ShopButton" type="Button" parent="Root/Center/Panel/VBox" unique_id=587885090]
 custom_minimum_size = Vector2(300, 64)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.78, 0.88, 0.95, 1)
@@ -121,7 +118,7 @@ theme_override_font_sizes/font_size = 24
 text = "ui_exit_shop"
 script = ExtResource("3_juicy")
 
-[node name="ConfirmCenter" type="CenterContainer" parent="Root"]
+[node name="ConfirmCenter" type="CenterContainer" parent="Root" unique_id=1297697791]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -129,19 +126,18 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 1
 
-[node name="ConfirmPanel" type="PanelContainer" parent="Root/ConfirmCenter"]
+[node name="ConfirmPanel" type="PanelContainer" parent="Root/ConfirmCenter" unique_id=572834126]
 custom_minimum_size = Vector2(520, 0)
 layout_mode = 2
 mouse_filter = 1
 theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
 
-[node name="VBox" type="VBoxContainer" parent="Root/ConfirmCenter/ConfirmPanel"]
+[node name="VBox" type="VBoxContainer" parent="Root/ConfirmCenter/ConfirmPanel" unique_id=409186278]
 layout_mode = 2
 theme_override_constants/separation = 20
 
-[node name="Title" type="Label" parent="Root/ConfirmCenter/ConfirmPanel/VBox"]
+[node name="Title" type="Label" parent="Root/ConfirmCenter/ConfirmPanel/VBox" unique_id=121555722]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.95, 1, 1)
 theme_override_colors/font_outline_color = Color(0.02, 0.03, 0.08, 1)
@@ -150,7 +146,7 @@ theme_override_font_sizes/font_size = 36
 text = "ui_exit_shop_title"
 horizontal_alignment = 1
 
-[node name="Text" type="Label" parent="Root/ConfirmCenter/ConfirmPanel/VBox"]
+[node name="Text" type="Label" parent="Root/ConfirmCenter/ConfirmPanel/VBox" unique_id=1415898039]
 custom_minimum_size = Vector2(440, 0)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.9, 0.96, 1)
@@ -159,12 +155,12 @@ text = "ui_exit_shop_text"
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="Buttons" type="HBoxContainer" parent="Root/ConfirmCenter/ConfirmPanel/VBox"]
+[node name="Buttons" type="HBoxContainer" parent="Root/ConfirmCenter/ConfirmPanel/VBox" unique_id=1361854908]
 layout_mode = 2
 theme_override_constants/separation = 24
 alignment = 1
 
-[node name="CancelButton" type="Button" parent="Root/ConfirmCenter/ConfirmPanel/VBox/Buttons"]
+[node name="CancelButton" type="Button" parent="Root/ConfirmCenter/ConfirmPanel/VBox/Buttons" unique_id=1303980521]
 custom_minimum_size = Vector2(170, 64)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.92, 0.98, 1)
@@ -172,7 +168,7 @@ theme_override_font_sizes/font_size = 24
 text = "ui_cancel"
 script = ExtResource("3_juicy")
 
-[node name="ConfirmButton" type="Button" parent="Root/ConfirmCenter/ConfirmPanel/VBox/Buttons"]
+[node name="ConfirmButton" type="Button" parent="Root/ConfirmCenter/ConfirmPanel/VBox/Buttons" unique_id=447115337]
 custom_minimum_size = Vector2(170, 64)
 layout_mode = 2
 theme_override_colors/font_color = Color(1, 0.82, 0.78, 1)

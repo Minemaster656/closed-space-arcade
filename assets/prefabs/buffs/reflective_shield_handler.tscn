@@ -1,6 +1,6 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://csi83bdjkrvjo"]
 
-[ext_resource type="Script" path="res://assets/scripts/buffs/reflective_shield_handler.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dh26j6tfkqms4" path="res://assets/scripts/buffs/reflective_shield_handler.gd" id="1_script"]
 
-[node name="ReflectiveShieldHandler" type="Node"]
+[node name="ReflectiveShieldHandler" type="Node" unique_id=1924371479]
 script = ExtResource("1_script")

@@ -1,12 +1,10 @@
-[gd_resource type="Resource" script_class="CollectableResource" format=3]
+[gd_resource type="Resource" script_class="CollectableResource" format=3 uid="uid://dhnxq8x06nufx"]
 
-[ext_resource type="Script" path="res://assets/scripts/resources/collectable_resource.gd" id="1_script"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/golden_sphere.png" id="2_tex"]
+[ext_resource type="Script" uid="uid://e0gbqh33i4ko" path="res://assets/scripts/resources/collectable_resource.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://sqmexy1vmtv6" path="res://assets/sprites/ui/golden_sphere.png" id="2_tex"]
 
 [resource]
 script = ExtResource("1_script")
 id = &"golden_sphere"
 name_key = "resource_golden_sphere_name"
 texture = ExtResource("2_tex")
-world_scale = 0.75
-value = 1

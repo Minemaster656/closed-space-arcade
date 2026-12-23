@@ -1,8 +1,9 @@
-[gd_resource type="Resource" script_class="CardDef" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="CardDef" format=3 uid="uid://w3bsnknb4qt1"]
 
-[ext_resource type="Script" path="res://assets/scripts/resources/card_def.gd" id="1_def"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/upgrades/heal_oneshot.png" id="2_icon"]
-[ext_resource type="PackedScene" path="res://assets/prefabs/behaviors/heal_comet_behavior.tscn" id="3_behavior"]
+[ext_resource type="Script" uid="uid://bde7qmmyh0v0n" path="res://assets/scripts/resources/card_def.gd" id="1_def"]
+[ext_resource type="Texture2D" uid="uid://dhewoaxwqqojw" path="res://assets/sprites/ui/upgrades/heal_oneshot.png" id="2_icon"]
+[ext_resource type="PackedScene" uid="uid://btp713gd4sw6o" path="res://assets/prefabs/behaviors/heal_comet_behavior.tscn" id="3_behavior"]
+[ext_resource type="Script" uid="uid://dml3uf3cb6buv" path="res://assets/scripts/resources/stat_modifier.gd" id="3_pem8s"]
 
 [resource]
 script = ExtResource("1_def")
@@ -10,8 +11,8 @@ id = &"heal_comet"
 title_key = "card_heal_comet_title"
 description_key = "card_heal_comet_desc"
 icon = ExtResource("2_icon")
-category = &"defense"
 rarity = &"rare"
+category = &"defense"
 max_stacks = 1
 tags = Array[StringName]([&"heal", &"comet"])
 behaviors = Array[PackedScene]([ExtResource("3_behavior")])

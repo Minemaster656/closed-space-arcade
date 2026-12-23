@@ -1,14 +1,11 @@
-[gd_resource type="Resource" script_class="ShipDef" load_steps=3 format=3]
+[gd_resource type="Resource" script_class="ShipDef" format=3 uid="uid://bqw3o0crk54kc"]
 
-[ext_resource type="Script" path="res://assets/scripts/resources/ship_def.gd" id="1_ship"]
-[ext_resource type="PackedScene" path="res://assets/scenes/ships/tin_can_visual.tscn" id="2_visual"]
+[ext_resource type="Script" uid="uid://ce54yqj4ut4e8" path="res://assets/scripts/resources/ship_def.gd" id="1_ship"]
+[ext_resource type="PackedScene" uid="uid://4sa2mle1efp1" path="res://assets/scenes/ships/tin_can_visual.tscn" id="2_visual"]
 
 [resource]
 script = ExtResource("1_ship")
 id = &"tin_can"
 title_key = "ship_tin_can_title"
 description_key = "ship_tin_can_desc"
-order = 0
-unlocked_by_default = true
 visual_scene = ExtResource("2_visual")
-preview_scale = 3.0

@@ -1,7 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://cxwt5vbf7fedb"]
 
-[ext_resource type="Script" path="res://assets/scripts/cards/multishot_behavior.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bxxr3eulx7tch" path="res://assets/scripts/cards/multishot_behavior.gd" id="1_script"]
 
-[node name="MultishotBehavior" type="Node"]
+[node name="MultishotBehavior" type="Node" unique_id=1355259890]
 script = ExtResource("1_script")
 behavior_id = &"multishot"

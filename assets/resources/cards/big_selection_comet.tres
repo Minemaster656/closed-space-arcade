@@ -1,7 +1,8 @@
-[gd_resource type="Resource" script_class="CardDef" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="CardDef" format=3 uid="uid://carhnlth63mn5"]
 
-[ext_resource type="Script" path="res://assets/scripts/resources/card_def.gd" id="1_def"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/upgrades/more_choices.png" id="2_icon"]
+[ext_resource type="Script" uid="uid://bde7qmmyh0v0n" path="res://assets/scripts/resources/card_def.gd" id="1_def"]
+[ext_resource type="Script" uid="uid://dml3uf3cb6buv" path="res://assets/scripts/resources/stat_modifier.gd" id="2_0mnq0"]
+[ext_resource type="Texture2D" uid="uid://di86lmdby7am4" path="res://assets/sprites/ui/upgrades/more_choices.png" id="2_icon"]
 
 [resource]
 script = ExtResource("1_def")
@@ -9,8 +10,8 @@ id = &"big_selection_comet"
 title_key = "card_big_selection_title"
 description_key = "card_big_selection_desc"
 icon = ExtResource("2_icon")
-category = &"utility"
 rarity = &"rare"
+category = &"utility"
 weight = 0.9
 repeat_falloff = 0.8
 max_stacks = 4

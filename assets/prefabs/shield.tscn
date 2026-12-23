@@ -1,8 +1,8 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene format=3 uid="uid://c5cvaqg3qwwre"]
 
-[ext_resource type="Script" path="res://assets/scripts/components/shield.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dlcl6gl1hfis6" path="res://assets/scripts/components/shield.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://assets/prefabs/shield_bar.tscn" id="2_bar"]
-[ext_resource type="Shader" path="res://assets/shaders/shield_glow.gdshader" id="3_shader"]
+[ext_resource type="Shader" uid="uid://diyweim6hlk84" path="res://assets/shaders/shield_glow.gdshader" id="3_shader"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_shield"]
 shader = ExtResource("3_shader")
@@ -13,15 +13,19 @@ shader_parameter/rim_end = 0.96
 shader_parameter/inner_alpha = 0.1
 shader_parameter/pulse_speed = 2.0
 shader_parameter/pulse_strength = 0.12
+shader_parameter/sway_speed = 1.6
+shader_parameter/sway_amount = 0.025
+shader_parameter/sway_scale = 2.5
+shader_parameter/color_distort = 0.15
 
-[node name="Shield" type="Node2D"]
+[node name="Shield" type="Node2D" unique_id=319759954]
 script = ExtResource("1_script")
 
-[node name="Glow" type="ColorRect" parent="."]
+[node name="Glow" type="ColorRect" parent="." unique_id=442194355]
 z_index = -1
+material = SubResource("ShaderMaterial_shield")
 offset_right = 72.0
 offset_bottom = 72.0
 mouse_filter = 2
-material = SubResource("ShaderMaterial_shield")
 
-[node name="Bar" parent="." instance=ExtResource("2_bar")]
+[node name="Bar" parent="." unique_id=932080841 instance=ExtResource("2_bar")]

@@ -1,7 +1,7 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://brbhwk4ahl78x"]
 
-[ext_resource type="Script" path="res://assets/scripts/app_frame.gd" id="1_app"]
-[ext_resource type="Shader" path="res://assets/shaders/bar_bg.gdshader" id="3_bg"]
+[ext_resource type="Script" uid="uid://c0nxq1ikpo4dg" path="res://assets/scripts/app_frame.gd" id="1_app"]
+[ext_resource type="Shader" uid="uid://bliwbbvv4xhau" path="res://assets/shaders/bar_bg.gdshader" id="3_bg"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_bg"]
 shader = ExtResource("3_bg")
@@ -11,7 +11,7 @@ shader_parameter/extra_zoom = 1.3
 shader_parameter/darken = 0.55
 shader_parameter/saturation = 0.8
 
-[node name="App" type="Control"]
+[node name="App" type="Control" unique_id=877097800]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -20,7 +20,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_app")
 
-[node name="Backdrop" type="TextureRect" parent="."]
+[node name="Backdrop" type="TextureRect" parent="." unique_id=921974316]
 material = SubResource("ShaderMaterial_bg")
 layout_mode = 1
 anchors_preset = 15
@@ -30,15 +30,14 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
-stretch_mode = 0
 
-[node name="GameContainer" type="SubViewportContainer" parent="."]
+[node name="GameContainer" type="SubViewportContainer" parent="." unique_id=631996453]
 layout_mode = 0
 offset_right = 720.0
 offset_bottom = 1280.0
 stretch = true
 
-[node name="GameViewport" type="SubViewport" parent="GameContainer"]
+[node name="GameViewport" type="SubViewport" parent="GameContainer" unique_id=870082984]
 handle_input_locally = false
 audio_listener_enable_2d = true
 size = Vector2i(720, 1280)
@@ -46,14 +45,13 @@ size_2d_override = Vector2i(720, 1280)
 size_2d_override_stretch = true
 render_target_update_mode = 4
 
-[node name="BlurViewport" type="SubViewport" parent="."]
-size = Vector2i(270, 480)
+[node name="BlurViewport" type="SubViewport" parent="." unique_id=1929401147]
 disable_3d = true
+size = Vector2i(270, 480)
 render_target_update_mode = 4
 
-[node name="BlurRect" type="TextureRect" parent="BlurViewport"]
+[node name="BlurRect" type="TextureRect" parent="BlurViewport" unique_id=597750169]
 offset_right = 270.0
 offset_bottom = 480.0
 mouse_filter = 2
 expand_mode = 1
-stretch_mode = 0

@@ -1,9 +1,10 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene format=3 uid="uid://djopr0io5hxo"]
 
-[ext_resource type="Script" path="res://assets/scripts/ui/cooldown_icon.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bwuqsky83d1iw" path="res://assets/scripts/ui/cooldown_icon.gd" id="1_script"]
 
-[node name="CooldownIcon" type="Control"]
+[node name="CooldownIcon" type="Control" unique_id=1350898592]
 custom_minimum_size = Vector2(56, 56)
-layout_mode = 2
+layout_mode = 3
+anchors_preset = 0
 mouse_filter = 2
 script = ExtResource("1_script")

@@ -1,6 +1,6 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene format=3 uid="uid://di866fq407tvm"]
 
-[ext_resource type="Script" path="res://assets/scripts/ships/rocket_visual.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dnv0s6be27reh" path="res://assets/scripts/ships/rocket_visual.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://1yhxt7follnw" path="res://assets/sprites/rocket/rocket_body.png" id="2_body"]
 [ext_resource type="Texture2D" uid="uid://b5uqi6i6h514r" path="res://assets/sprites/rocket/rocket_illuminator.png" id="3_illuminator"]
 [ext_resource type="Texture2D" uid="uid://cpeoycey03xyj" path="res://assets/sprites/rocket/rocket_parts_white.png" id="4_parts"]
@@ -47,32 +47,32 @@ turbulence_noise_scale = 3.97
 radius = 14.0
 height = 70.0
 
-[node name="RocketVisual" type="Node2D"]
+[node name="RocketVisual" type="Node2D" unique_id=830336703]
 script = ExtResource("1_script")
 
-[node name="RocketBody" type="Sprite2D" parent="." groups=["lego-break"]]
+[node name="RocketBody" type="Sprite2D" parent="." unique_id=73989384 groups=["lego-break"]]
 texture = ExtResource("2_body")
 
-[node name="RocketIlluminator" type="Sprite2D" parent="." groups=["lego-break"]]
+[node name="RocketIlluminator" type="Sprite2D" parent="." unique_id=84534289 groups=["lego-break"]]
 modulate = Color(0.83383757, 0.4976669, 0.6872924, 1)
 texture = ExtResource("3_illuminator")
 
-[node name="RocketPartsWhite" type="Sprite2D" parent="." groups=["lego-break"]]
+[node name="RocketPartsWhite" type="Sprite2D" parent="." unique_id=1026116129 groups=["lego-break"]]
 modulate = Color(0.9373738, 0.3587074, 0.46902663, 1)
 texture = ExtResource("4_parts")
 
-[node name="Flame" type="GPUParticles2D" parent="."]
+[node name="Flame" type="GPUParticles2D" parent="." unique_id=299500680]
 position = Vector2(0, 49)
 amount = 21
 texture = ExtResource("5_fire")
 lifetime = 1.6700000000000002
 process_material = SubResource("ParticleProcessMaterial_flame")
 
-[node name="ShootPoint" type="Node2D" parent="."]
+[node name="ShootPoint" type="Node2D" parent="." unique_id=1524067214]
 position = Vector2(0, -63)
 
-[node name="Hurtbox" type="Area2D" parent="."]
+[node name="Hurtbox" type="Area2D" parent="." unique_id=557498492]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=1706398775]
 position = Vector2(0, 4)
 shape = SubResource("CapsuleShape2D_hurtbox")

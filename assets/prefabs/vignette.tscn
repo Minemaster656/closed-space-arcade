@@ -1,6 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://b5xj8vry0ieb6"]
 
-[ext_resource type="Shader" path="res://assets/shaders/vignette.gdshader" id="1_vignette"]
+[ext_resource type="Shader" uid="uid://d2njywm5mlua8" path="res://assets/shaders/vignette.gdshader" id="1_vignette"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
 shader = ExtResource("1_vignette")
@@ -9,13 +9,11 @@ shader_parameter/inner_radius = 0.4
 shader_parameter/outer_radius = 1.0
 shader_parameter/vignette_color = Color(0.015, 0.02, 0.045, 1)
 
-[node name="Vignette" type="ColorRect"]
+[node name="Vignette" type="ColorRect" unique_id=1841175617]
 material = SubResource("ShaderMaterial_vignette")
-layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(1, 1, 1, 1)

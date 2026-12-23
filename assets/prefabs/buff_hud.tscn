@@ -1,10 +1,10 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://biy8pl3hf5m3u"]
 
-[ext_resource type="Script" path="res://assets/scripts/ui/buff_hud.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dgper51deka2o" path="res://assets/scripts/ui/buff_hud.gd" id="1_script"]
 [ext_resource type="PackedScene" path="res://assets/prefabs/buff_icon.tscn" id="2_icon"]
-[ext_resource type="Script" path="res://assets/scripts/ui/challenge_counter.gd" id="3_counter"]
+[ext_resource type="Script" uid="uid://rghbqglpdrff" path="res://assets/scripts/ui/challenge_counter.gd" id="3_counter"]
 
-[node name="BuffHud" type="Control"]
+[node name="BuffHud" type="Control" unique_id=195797482]
 layout_mode = 3
 anchors_preset = 1
 anchor_left = 1.0
@@ -18,21 +18,18 @@ mouse_filter = 2
 script = ExtResource("1_script")
 icon_scene = ExtResource("2_icon")
 
-[node name="ChallengeCounter" type="Control" parent="."]
+[node name="ChallengeCounter" type="Control" parent="." unique_id=871623709]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-anchor_bottom = 0.0
 offset_left = -44.0
-offset_top = 0.0
-offset_right = 0.0
 offset_bottom = 44.0
 grow_horizontal = 0
 mouse_filter = 2
 script = ExtResource("3_counter")
 
-[node name="List" type="VBoxContainer" parent="."]
+[node name="List" type="VBoxContainer" parent="." unique_id=1665512966]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

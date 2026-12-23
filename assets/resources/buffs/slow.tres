@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://durwxwaunrxw" path="res://assets/scripts/resources/buff_def.gd" id="1_def"]
 [ext_resource type="Texture2D" uid="uid://c4hc6l3upa30l" path="res://assets/sprites/asteroids/asteroid_ice.png" id="2_icon"]
 [ext_resource type="Script" uid="uid://dml3uf3cb6buv" path="res://assets/scripts/resources/stat_modifier.gd" id="3_mod"]
-[ext_resource type="PackedScene" path="res://assets/prefabs/buffs/slow_buff_handler.tscn" id="4_handler"]
+[ext_resource type="PackedScene" uid="uid://d1xnngbgkep5l" path="res://assets/prefabs/buffs/slow_buff_handler.tscn" id="4_handler"]
 
 [sub_resource type="Resource" id="StatModifier_slow"]
 script = ExtResource("3_mod")

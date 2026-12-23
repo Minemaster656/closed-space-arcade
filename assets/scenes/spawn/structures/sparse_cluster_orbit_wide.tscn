@@ -1,69 +1,69 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dq6yo4c0sqvgo"]
 
-[ext_resource type="Script" path="res://assets/scripts/spawn/spawn_structure.gd" id="1_structure"]
-[ext_resource type="Script" path="res://assets/scripts/spawn/spawn_node.gd" id="2_node"]
-[ext_resource type="Resource" path="res://assets/resources/spawn_groups/orbit_normal.tres" id="3_orbit_group"]
+[ext_resource type="Script" uid="uid://b0hmbio3bfc28" path="res://assets/scripts/spawn/spawn_structure.gd" id="1_structure"]
+[ext_resource type="Script" uid="uid://sr8nd0f4lk3d" path="res://assets/scripts/spawn/spawn_node.gd" id="2_node"]
+[ext_resource type="Resource" uid="uid://w310fc021oup" path="res://assets/resources/spawn_groups/orbit_normal.tres" id="3_orbit_group"]
 
-[node name="SparseClusterOrbitWide" type="Node2D"]
+[node name="SparseClusterOrbitWide" type="Node2D" unique_id=164171090]
 script = ExtResource("1_structure")
 half_width = 300.0
 
-[node name="Spawn01" type="Node2D" parent="."]
-position = Vector2(-240.0, 0.0)
+[node name="Spawn01" type="Node2D" parent="." unique_id=1374342817]
+position = Vector2(-240, 0)
 script = ExtResource("2_node")
 definition = ExtResource("3_orbit_group")
 speed_override = 90.0
 
-[node name="Spawn02" type="Node2D" parent="."]
-position = Vector2(-150.0, -70.0)
+[node name="Spawn02" type="Node2D" parent="." unique_id=79100450]
+position = Vector2(-150, -70)
 script = ExtResource("2_node")
 definition = ExtResource("3_orbit_group")
 speed_override = 90.0
 
-[node name="Spawn03" type="Node2D" parent="."]
-position = Vector2(-60.0, -20.0)
+[node name="Spawn03" type="Node2D" parent="." unique_id=1326239706]
+position = Vector2(-60, -20)
 script = ExtResource("2_node")
 definition = ExtResource("3_orbit_group")
 speed_override = 90.0
 
-[node name="Spawn04" type="Node2D" parent="."]
-position = Vector2(30.0, -110.0)
+[node name="Spawn04" type="Node2D" parent="." unique_id=866115635]
+position = Vector2(30, -110)
 script = ExtResource("2_node")
 definition = ExtResource("3_orbit_group")
 speed_override = 90.0
 
-[node name="Spawn05" type="Node2D" parent="."]
-position = Vector2(140.0, -40.0)
+[node name="Spawn05" type="Node2D" parent="." unique_id=209113514]
+position = Vector2(140, -40)
 script = ExtResource("2_node")
 definition = ExtResource("3_orbit_group")
 speed_override = 90.0
 
-[node name="Spawn06" type="Node2D" parent="."]
-position = Vector2(230.0, -120.0)
+[node name="Spawn06" type="Node2D" parent="." unique_id=1210917932]
+position = Vector2(230, -120)
 script = ExtResource("2_node")
 definition = ExtResource("3_orbit_group")
 speed_override = 90.0
 
-[node name="Spawn07" type="Node2D" parent="."]
-position = Vector2(-200.0, -190.0)
+[node name="Spawn07" type="Node2D" parent="." unique_id=1639718182]
+position = Vector2(-200, -190)
 script = ExtResource("2_node")
 definition = ExtResource("3_orbit_group")
 speed_override = 90.0
 
-[node name="Spawn08" type="Node2D" parent="."]
-position = Vector2(-80.0, -230.0)
+[node name="Spawn08" type="Node2D" parent="." unique_id=675409586]
+position = Vector2(-80, -230)
 script = ExtResource("2_node")
 definition = ExtResource("3_orbit_group")
 speed_override = 90.0
 
-[node name="Spawn09" type="Node2D" parent="."]
-position = Vector2(70.0, -200.0)
+[node name="Spawn09" type="Node2D" parent="." unique_id=62274979]
+position = Vector2(70, -200)
 script = ExtResource("2_node")
 definition = ExtResource("3_orbit_group")
 speed_override = 90.0
 
-[node name="Spawn10" type="Node2D" parent="."]
-position = Vector2(180.0, -270.0)
+[node name="Spawn10" type="Node2D" parent="." unique_id=944857082]
+position = Vector2(180, -270)
 script = ExtResource("2_node")
 definition = ExtResource("3_orbit_group")
 speed_override = 90.0
