@@ -39,6 +39,17 @@ func test_golden_spheres_buy_points_and_roundtrip():
 	assert_eq(restored.golden_spheres, 7, "golden spheres survive save roundtrip")
 
 
+func test_golden_spheres_can_be_spent():
+	var progress := _new_progress()
+	progress.add_golden_spheres(5)
+	assert_false(progress.spend_golden_spheres(0), "non-positive spend rejected")
+	assert_false(progress.spend_golden_spheres(-2), "negative spend rejected")
+	assert_false(progress.spend_golden_spheres(6), "not enough spheres rejected")
+	assert_eq(progress.golden_spheres, 5, "failed spend leaves balance untouched")
+	assert_true(progress.spend_golden_spheres(2), "spend succeeds with enough spheres")
+	assert_eq(progress.golden_spheres, 3, "balance decreases by spent amount")
+
+
 func test_graphite_lives_in_run_snapshot_only():
 	var runs := _new_runs()
 	var service := _new_run_service(runs)

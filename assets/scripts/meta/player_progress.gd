@@ -78,6 +78,17 @@ func add_golden_spheres(amount: int = 1) -> void:
     save_queued.emit()
 
 
+## Списать золотые сферы (реролл карточек, покупки). Возвращает false, если не хватает.
+func spend_golden_spheres(amount: int, request_save: bool = true) -> bool:
+    if amount <= 0 or golden_spheres < amount:
+        return false
+    golden_spheres -= amount
+    golden_spheres_changed.emit(golden_spheres)
+    if request_save:
+        save_requested.emit(false)
+    return true
+
+
 func reset_metal() -> void:
     metal = 0
     _metal_fraction = 0.0

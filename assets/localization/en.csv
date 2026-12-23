@@ -84,6 +84,10 @@ challenge_more_enemies_desc,Twice as many enemies.,Врагов вдвое бо�
 challenge_more_enemies_bonus,No bonus,Без бонуса
 ui_comet_hint,Collect the comet!,Собери комету!
 ui_reward_title,Choose a card,Выбери карточку
+ui_reward_skip,Skip (+%d graphite),Пропустить (+%d графита)
+ui_reward_reroll,Reroll (%d),Реролл (%d)
+ui_reward_reroll_tip,Get new cards for golden spheres,Получить новые карточки за золотые сферы
+ui_reward_reroll_no_spheres,Not enough golden spheres,Недостаточно золотых сфер
 card_laser_title,Laser,Лазер
 card_laser_desc,"Rare comet card. Prototype: effect is not implemented yet.","Редкая карта кометы. Прототип: эффект пока не реализован."
 card_multishot_title,Multishot,Мультивыстрел

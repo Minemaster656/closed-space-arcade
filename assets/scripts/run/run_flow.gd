@@ -9,6 +9,12 @@ class_name RunFlow
 enum State { PLAYING, SLOWING, REWARD, DEAD }
 
 const SLOW_DURATION: float = 0.45
+## Пропуск карточки даёт графит. За первую локацию (7 выборов до 8 уровня)
+## это 35 графита против примерно 50, нафармленных в бою.
+const SKIP_GRAPHITE: int = 5
+## Первый реролл в рамках одного предложения стоит 2 сферы, каждый следующий +1.
+const REROLL_BASE_COST: int = 2
+const REROLL_COST_STEP: int = 1
 
 var state: int = State.PLAYING
 
@@ -18,6 +24,9 @@ var _location_overlay: LocationOverlay
 var _card_pool: CardPool
 var _reward_queue: Array[StringName] = []
 var _reward_active: bool = false
+var _current_source: StringName = &""
+var _current_offer_count: int = 0
+var _reroll_count: int = 0
 
 
 func _ready() -> void:
@@ -32,6 +41,8 @@ func setup(context: RunContext, overlay: RewardOverlay, location_overlay: Locati
 
 	if _overlay != null:
 		_overlay.card_selected.connect(_on_card_selected)
+		_overlay.skip_requested.connect(_on_skip_requested)
+		_overlay.reroll_requested.connect(_on_reroll_requested)
 		_overlay.closed.connect(_on_overlay_closed)
 	if _location_overlay != null:
 		_location_overlay.location_selected.connect(_on_location_selected)
@@ -61,6 +72,9 @@ func on_run_dead() -> void:
 	state = State.DEAD
 	_reward_queue.clear()
 	_reward_active = false
+	_current_source = &""
+	_current_offer_count = 0
+	_reroll_count = 0
 	if _overlay != null:
 		_overlay.abort()
 	if _location_overlay != null:
@@ -106,14 +120,21 @@ func _show_next_offer() -> void:
 				continue
 			if _location_overlay == null:
 				break
+			_current_source = &""
+			_current_offer_count = 0
+			_reroll_count = 0
 			_location_overlay.show_offers(locations)
 			return
-		var offers := _pick_offers(source)
+		var offers := _pick_offers(source, _roll_offer_count())
 		if offers.is_empty():
 			continue
 		if _overlay == null:
 			break
+		_current_source = source
+		_current_offer_count = offers.size()
+		_reroll_count = 0
 		_overlay.show_offers(offers, _context)
+		_refresh_reward_actions()
 		return
 
 	_finish_reward()
@@ -127,8 +148,48 @@ func get_context() -> RunContext:
 	return _context
 
 
+func get_reroll_cost() -> int:
+	return REROLL_BASE_COST + _reroll_count * REROLL_COST_STEP
+
+
+func can_reroll() -> bool:
+	if state != State.REWARD or _overlay == null or _current_source == &"":
+		return false
+	return GameState.golden_spheres >= get_reroll_cost()
+
+
+func can_skip() -> bool:
+	return state == State.REWARD and _current_source != RewardSource.COMET
+
+
 func _on_card_selected(card: CardDef) -> void:
 	SelectCardCommand.new(self, card).execute()
+
+
+func _on_reroll_requested() -> void:
+	if not can_reroll():
+		return
+	var offers := _pick_offers(_current_source, _current_offer_count)
+	if offers.is_empty():
+		return
+	if not GameState.spend_golden_spheres(get_reroll_cost()):
+		return
+	_reroll_count += 1
+	_current_offer_count = offers.size()
+	_overlay.refresh_offers(offers, _context)
+	_refresh_reward_actions()
+
+
+func _on_skip_requested() -> void:
+	if not can_skip():
+		return
+	GameState.add_graphite(SKIP_GRAPHITE)
+
+
+func _refresh_reward_actions() -> void:
+	if _overlay == null:
+		return
+	_overlay.configure_actions(get_reroll_cost(), can_reroll(), SKIP_GRAPHITE, can_skip())
 
 
 func _on_overlay_closed() -> void:
@@ -160,6 +221,9 @@ func _on_location_overlay_closed() -> void:
 
 func _finish_reward() -> void:
 	_reward_active = false
+	_current_source = &""
+	_current_offer_count = 0
+	_reroll_count = 0
 	if state == State.DEAD:
 		return
 	state = State.PLAYING
@@ -185,9 +249,7 @@ func _restore_play() -> void:
 		_context.asteroid_spawner.enabled = true
 
 
-func _pick_offers(source: StringName) -> Array[CardDef]:
-	if _card_pool == null:
-		return []
+func _roll_offer_count() -> int:
 	# Всегда 2 карточки. Бонус «большого выбора» может добавить третью:
 	# целые сотни шанса — гарантия, остаток — вероятность.
 	var count := 2
@@ -198,6 +260,12 @@ func _pick_offers(source: StringName) -> Array[CardDef]:
 	var remainder := chance - float(guaranteed)
 	if guaranteed > 0 or randf() < remainder:
 		count += 1
+	return count
+
+
+func _pick_offers(source: StringName, count: int) -> Array[CardDef]:
+	if _card_pool == null:
+		return []
 	return _card_pool.pick_offers(count, _context, source)
 
 

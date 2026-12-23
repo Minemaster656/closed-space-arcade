@@ -2,6 +2,9 @@
 
 [ext_resource type="Script" uid="uid://h1yth1x0lg0u" path="res://assets/scripts/ui/reward_overlay.gd" id="1_overlay"]
 [ext_resource type="Shader" uid="uid://dm3rptufb1o7s" path="res://assets/shaders/pause_fx.gdshader" id="2_fx"]
+[ext_resource type="Script" uid="uid://f0xd2gobp401" path="res://assets/scripts/components/juicy_button.gd" id="3_juicy"]
+[ext_resource type="Texture2D" uid="uid://vpsg3kgb2lus" path="res://assets/sprites/asteroids/graphite.png" id="4_graphite"]
+[ext_resource type="Texture2D" uid="uid://sqmexy1vmtv6" path="res://assets/sprites/ui/golden_sphere.png" id="5_golden"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_reward"]
 shader = ExtResource("2_fx")
@@ -28,6 +31,54 @@ corner_radius_top_left = 20
 corner_radius_top_right = 20
 corner_radius_bottom_right = 20
 corner_radius_bottom_left = 20
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_action_normal"]
+bg_color = Color(0.07, 0.11, 0.2, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.35, 0.72, 1, 0.6)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_action_hover"]
+bg_color = Color(0.1, 0.17, 0.3, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.5, 0.85, 1, 0.95)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_action_pressed"]
+bg_color = Color(0.04, 0.07, 0.14, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.75, 0.92, 1, 1)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_action_disabled"]
+bg_color = Color(0.07, 0.08, 0.11, 0.7)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.2, 0.22, 0.28, 0.7)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_right = 12
+corner_radius_bottom_left = 12
 
 [node name="RewardOverlay" type="CanvasLayer" unique_id=623576590]
 process_mode = 3
@@ -93,3 +144,38 @@ layout_mode = 2
 theme_override_constants/h_separation = 16
 theme_override_constants/v_separation = 16
 alignment = 1
+
+[node name="Actions" type="HBoxContainer" parent="Root/Center/Panel/Margin/VBox" unique_id=610482913]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="SkipButton" type="Button" parent="Root/Center/Panel/Margin/VBox/Actions" unique_id=740391256]
+custom_minimum_size = Vector2(232, 58)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.78, 1, 1)
+theme_override_colors/font_disabled_color = Color(0.5, 0.5, 0.56, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBox_action_normal")
+theme_override_styles/hover = SubResource("StyleBox_action_hover")
+theme_override_styles/pressed = SubResource("StyleBox_action_pressed")
+theme_override_styles/disabled = SubResource("StyleBox_action_disabled")
+text = "ui_reward_skip"
+icon = ExtResource("4_graphite")
+icon_max_width = 28
+script = ExtResource("3_juicy")
+
+[node name="RerollButton" type="Button" parent="Root/Center/Panel/Margin/VBox/Actions" unique_id=284719603]
+custom_minimum_size = Vector2(232, 58)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
+theme_override_colors/font_disabled_color = Color(0.5, 0.5, 0.56, 1)
+theme_override_font_sizes/font_size = 22
+theme_override_styles/normal = SubResource("StyleBox_action_normal")
+theme_override_styles/hover = SubResource("StyleBox_action_hover")
+theme_override_styles/pressed = SubResource("StyleBox_action_pressed")
+theme_override_styles/disabled = SubResource("StyleBox_action_disabled")
+text = "ui_reward_reroll"
+icon = ExtResource("5_golden")
+icon_max_width = 28
+script = ExtResource("3_juicy")

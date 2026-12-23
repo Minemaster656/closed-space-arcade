@@ -213,6 +213,10 @@ func add_golden_spheres(amount: int = 1) -> void:
         progress.add_golden_spheres(amount)
 
 
+func spend_golden_spheres(amount: int) -> bool:
+    return progress != null and progress.spend_golden_spheres(amount)
+
+
 func reset_metal() -> void:
     if progress != null:
         progress.reset_metal()

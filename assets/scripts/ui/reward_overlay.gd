@@ -5,6 +5,8 @@ class_name RewardOverlay
 ## открывается уже после get_tree().paused = true.
 
 signal card_selected(card: CardDef)
+signal skip_requested
+signal reroll_requested
 signal closed
 
 const FX_IN: float = 0.3
@@ -21,9 +23,12 @@ const SCREEN_MARGIN: float = 16.0
 @onready var _margin: MarginContainer = $Root/Center/Panel/Margin
 @onready var _title: Label = $Root/Center/Panel/Margin/VBox/Title
 @onready var _cards: HFlowContainer = $Root/Center/Panel/Margin/VBox/Cards
+@onready var _skip_button: Button = $Root/Center/Panel/Margin/VBox/Actions/SkipButton
+@onready var _reroll_button: Button = $Root/Center/Panel/Margin/VBox/Actions/RerollButton
 
 var _tween: Tween
 var _closing: bool = false
+var _skip_allowed: bool = true
 var _intensity: float = 0.0
 
 
@@ -33,6 +38,8 @@ func _ready() -> void:
     _root.visible = false
     _set_intensity(0.0)
     _title.text = tr("ui_reward_title")
+    _skip_button.pressed.connect(_on_skip_pressed)
+    _reroll_button.pressed.connect(_on_reroll_pressed)
     _panel.resized.connect(_update_pivot)
     _root.resized.connect(_update_cards_row_width)
     _update_pivot()
@@ -45,17 +52,7 @@ func show_offers(offers: Array[CardDef], context: Node = null) -> void:
     _root.visible = true
     _title.text = tr("ui_reward_title")
     _set_intensity(0.0)
-
-    var index := 0
-    for card in offers:
-        if card == null:
-            continue
-        var view := preload("res://assets/prefabs/card_view.tscn").instantiate() as CardView
-        _cards.add_child(view)
-        view.setup(card, context)
-        view.card_chosen.connect(_on_card_chosen)
-        _prepare_card_animation(view, index)
-        index += 1
+    _populate_offers(offers, context)
 
     _update_cards_row_width()
     _update_pivot()
@@ -67,6 +64,32 @@ func show_offers(offers: Array[CardDef], context: Node = null) -> void:
     _tween.tween_method(_set_intensity, 0.0, 1.0, FX_IN)
     _tween.tween_property(_panel, "scale", Vector2.ONE, CONTENT_IN) \
         .set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+## Обновляет карточки после реролла, не закрывая и не пересоздавая панель.
+func refresh_offers(offers: Array[CardDef], context: Node = null) -> void:
+    _kill_tween()
+    _closing = false
+    _panel.modulate.a = 1.0
+    _panel.scale = Vector2.ONE
+    _set_intensity(1.0)
+    _clear_cards()
+    _populate_offers(offers, context)
+    _update_cards_row_width()
+    _update_pivot()
+
+
+## Настраивает нижние кнопки: цену реролла, доступность и награду за пропуск.
+func configure_actions(reroll_cost: int, can_reroll: bool, skip_graphite: int, allow_skip: bool = true) -> void:
+    _reroll_button.text = tr("ui_reward_reroll") % maxi(reroll_cost, 0)
+    _skip_button.text = tr("ui_reward_skip") % maxi(skip_graphite, 0)
+    _reroll_button.disabled = not can_reroll
+    _reroll_button.tooltip_text = "" if can_reroll else tr("ui_reward_reroll_no_spheres")
+    _skip_allowed = allow_skip
+    _skip_button.visible = allow_skip
+    _skip_button.disabled = not allow_skip
+    if can_reroll:
+        _reroll_button.tooltip_text = tr("ui_reward_reroll_tip")
 
 
 func close() -> void:
@@ -81,6 +104,19 @@ func abort() -> void:
     _closing = false
     _root.visible = false
     _set_intensity(0.0)
+
+
+func _populate_offers(offers: Array[CardDef], context: Node) -> void:
+    var index := 0
+    for card in offers:
+        if card == null:
+            continue
+        var view := preload("res://assets/prefabs/card_view.tscn").instantiate() as CardView
+        _cards.add_child(view)
+        view.setup(card, context)
+        view.card_chosen.connect(_on_card_chosen)
+        _prepare_card_animation(view, index)
+        index += 1
 
 
 func _prepare_card_animation(view: CardView, index: int) -> void:
@@ -98,9 +134,24 @@ func _on_card_chosen(card: CardDef) -> void:
     if _closing:
         return
     _closing = true
-    _disable_cards()
+    _disable_controls()
     card_selected.emit(card)
     _animate_close()
+
+
+func _on_skip_pressed() -> void:
+    if _closing or not _skip_allowed:
+        return
+    _closing = true
+    _disable_controls()
+    skip_requested.emit()
+    _animate_close()
+
+
+func _on_reroll_pressed() -> void:
+    if _closing:
+        return
+    reroll_requested.emit()
 
 
 func _animate_close() -> void:
@@ -126,11 +177,13 @@ func _clear_cards() -> void:
         child.queue_free()
 
 
-func _disable_cards() -> void:
+func _disable_controls() -> void:
     for child in _cards.get_children():
         var view := child as CardView
         if view != null:
             view.disabled = true
+    _skip_button.disabled = true
+    _reroll_button.disabled = true
 
 
 func _set_intensity(value: float) -> void:

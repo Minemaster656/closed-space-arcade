@@ -116,6 +116,10 @@ func can_afford_point() -> bool:
 	return _progress != null and _progress.can_buy_upgrade_point()
 
 
+func spend_golden_spheres(amount: int) -> bool:
+	return _progress != null and _progress.spend_golden_spheres(amount)
+
+
 ## Смена челленджей запрещена, пока существует незавершённый забег.
 func can_change_challenges() -> bool:
 	return _runs == null or not _runs.has_run()

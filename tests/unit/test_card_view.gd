@@ -54,3 +54,22 @@ func test_setup_formats_next_stack_count_in_description():
 	add_child_autofree(context)
 	view.setup(card, context)
 	assert_eq(view._description.text, tr("card_ricochet_desc") % [3], "description shows the next stack count")
+
+
+func test_reward_overlay_actions_show_cost_and_skip_reward():
+	var overlay := preload("res://assets/prefabs/reward_overlay.tscn").instantiate() as RewardOverlay
+	add_child_autofree(overlay)
+	overlay.configure_actions(2, true, 5)
+	assert_eq(overlay._reroll_button.text, tr("ui_reward_reroll") % 2, "reroll shows current cost")
+	assert_eq(overlay._skip_button.text, tr("ui_reward_skip") % 5, "skip shows graphite reward")
+	assert_false(overlay._reroll_button.disabled, "reroll enabled when affordable")
+	overlay.configure_actions(3, false, 5)
+	assert_true(overlay._reroll_button.disabled, "reroll disabled when not affordable")
+	assert_eq(overlay._reroll_button.text, tr("ui_reward_reroll") % 3, "reroll cost updates after price growth")
+	overlay.configure_actions(2, true, 5, false)
+	assert_false(overlay._skip_button.visible, "skip hidden for comet offers")
+	assert_true(overlay._skip_button.disabled, "skip disabled for comet offers")
+	var emitted := []
+	overlay.skip_requested.connect(func(): emitted.append(true))
+	overlay._on_skip_pressed()
+	assert_eq(emitted.size(), 0, "hidden skip does not emit skip_requested")
