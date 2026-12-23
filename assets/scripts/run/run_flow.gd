@@ -9,9 +9,11 @@ class_name RunFlow
 enum State { PLAYING, SLOWING, REWARD, DEAD }
 
 const SLOW_DURATION: float = 0.45
-## Пропуск карточки даёт графит. За первую локацию (7 выборов до 8 уровня)
-## это 35 графита против примерно 50, нафармленных в бою.
-const SKIP_GRAPHITE: int = 5
+## Пропуск карточки даёт процент от опыта, нужного для следующего уровня:
+## с ростом уровня награда растёт вместе с кривой XP. За первую локацию
+## (выборы со 2 по 8 уровень) суммарно выходит около 49 графита против
+## примерно 50, нафармленных в бою.
+const SKIP_GRAPHITE_XP_PERCENT: float = 0.1
 ## Первый реролл в рамках одного предложения стоит 2 сферы, каждый следующий +1.
 const REROLL_BASE_COST: int = 2
 const REROLL_COST_STEP: int = 1
@@ -152,6 +154,13 @@ func get_reroll_cost() -> int:
 	return REROLL_BASE_COST + _reroll_count * REROLL_COST_STEP
 
 
+func get_skip_graphite() -> int:
+	var xp_needed := 0
+	if _context != null and _context.progression != null:
+		xp_needed = _context.progression.xp_to_next
+	return maxi(1, int(round(float(xp_needed) * SKIP_GRAPHITE_XP_PERCENT)))
+
+
 func can_reroll() -> bool:
 	if state != State.REWARD or _overlay == null or _current_source == &"":
 		return false
@@ -183,13 +192,13 @@ func _on_reroll_requested() -> void:
 func _on_skip_requested() -> void:
 	if not can_skip():
 		return
-	GameState.add_graphite(SKIP_GRAPHITE)
+	GameState.add_graphite(get_skip_graphite())
 
 
 func _refresh_reward_actions() -> void:
 	if _overlay == null:
 		return
-	_overlay.configure_actions(get_reroll_cost(), can_reroll(), SKIP_GRAPHITE, can_skip())
+	_overlay.configure_actions(get_reroll_cost(), can_reroll(), get_skip_graphite(), can_skip())
 
 
 func _on_overlay_closed() -> void:
