@@ -210,6 +210,10 @@ func is_damageable() -> bool:
     return not _dead and type != null and type.damageable
 
 
+func get_max_hp() -> float:
+    return _max_hp
+
+
 
 func is_harmful() -> bool:
     return not _dead and type != null and type.harmful

@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/cards/damaging_fire_behavior.gd" id="1_script"]
+
+[node name="DamagingFireBehavior" type="Node"]
+script = ExtResource("1_script")
+behavior_id = &"damaging_fire"

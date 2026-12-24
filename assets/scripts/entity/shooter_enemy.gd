@@ -147,6 +147,10 @@ func is_dead() -> bool:
 	return _dead
 
 
+func get_max_hp() -> float:
+	return _max_hp
+
+
 ## Внешнее замедление/ускорение (например, туманность). 1.0 — обычная скорость.
 func set_nebula_speed_mult(multiplier: float) -> void:
 	_nebula_speed_mult = clampf(multiplier, 0.0, 1.0)

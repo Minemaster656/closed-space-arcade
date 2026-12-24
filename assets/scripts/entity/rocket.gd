@@ -44,6 +44,7 @@ signal shield_reflective_changed(reflective: bool)
 
 var _shoot_point: Node2D
 var _hurtbox: Area2D
+var _ship_visual: ShipVisual
 
 var hp: float = 100.0
 var _shoot_timer: float = 0.0
@@ -96,12 +97,18 @@ func _bind_existing_visual() -> void:
 
 
 func _bind_ship_nodes(visual: ShipVisual) -> void:
+    _ship_visual = visual
     _shoot_point = visual.get_shoot_point()
     _hurtbox = visual.get_hurtbox()
     if _shoot_point == null:
         push_warning("Rocket: у корабля %s нет ShootPoint" % visual.name)
     if _hurtbox == null:
         push_warning("Rocket: у корабля %s нет Hurtbox" % visual.name)
+
+
+## Текущий визуал корабля (вместе с его скиновыми зонами вроде FireCone).
+func get_ship_visual() -> ShipVisual:
+    return _ship_visual
 
 
 func _process(delta: float) -> void:

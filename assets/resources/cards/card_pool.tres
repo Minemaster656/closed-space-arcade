@@ -17,8 +17,10 @@
 [ext_resource type="Resource" path="res://assets/resources/cards/reflective_shield.tres" id="15_reflective_shield"]
 [ext_resource type="Resource" uid="uid://bb1pdvsphcxel" path="res://assets/resources/cards/move_speed_up.tres" id="16_move_speed"]
 [ext_resource type="Resource" uid="uid://bcbxgbngsyg7k" path="res://assets/resources/cards/ricochet.tres" id="17_ricochet"]
+[ext_resource type="Resource" path="res://assets/resources/cards/damaging_fire.tres" id="18_damaging_fire"]
+[ext_resource type="Resource" path="res://assets/resources/cards/rockets.tres" id="19_rockets"]
 
 [resource]
 script = ExtResource("1_pool")
-cards = Array[ExtResource("2_card_def")]([ExtResource("3_multishot"), ExtResource("4_damage"), ExtResource("5_fire_rate"), ExtResource("6_pierce"), ExtResource("7_speed"), ExtResource("8_heal"), ExtResource("9_max_hp"), ExtResource("14_shield_gen"), ExtResource("16_move_speed")])
+cards = Array[ExtResource("2_card_def")]([ExtResource("3_multishot"), ExtResource("4_damage"), ExtResource("5_fire_rate"), ExtResource("6_pierce"), ExtResource("7_speed"), ExtResource("8_heal"), ExtResource("9_max_hp"), ExtResource("14_shield_gen"), ExtResource("16_move_speed"), ExtResource("18_damaging_fire"), ExtResource("19_rockets")])
 comet_cards = Array[ExtResource("2_card_def")]([ExtResource("10_laser"), ExtResource("11_overcharge"), ExtResource("12_heal_comet"), ExtResource("13_big_selection"), ExtResource("15_reflective_shield"), ExtResource("17_ricochet")])

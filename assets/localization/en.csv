@@ -118,6 +118,10 @@ card_reflective_shield_title,Reflective shield,Отражающий щит
 card_reflective_shield_desc,Shield reflects projectiles for 5s per stack every 60s.,Щит отражает снаряды 5с за стак каждые 60с.
 card_ricochet_title,Ricochet,Рикошет
 card_ricochet_desc,"Comet card: bullets bounce off enemies up to %d times.","Карта кометы: снаряды отскакивают от врагов до %d раз."
+card_damaging_fire_title,Scorching Flame,Раскалённое пламя
+card_damaging_fire_desc,Burning fire behind the ship damages enemies and asteroids.,Огонь за кораблём наносит урон врагам и астероидам.
+card_rockets_title,Missiles,Ракеты
+card_rockets_desc,"Every 5s launches homing missiles: one per stack. Missiles deal double damage to asteroids.","Раз в 5с запускает самонаводящиеся ракеты: по одной за стак. По астероидам ракеты наносят двойной урон."
 card_category_attack,Attack,Атака
 card_category_defense,Defense,Защита
 card_category_utility,Utility,Утилиты

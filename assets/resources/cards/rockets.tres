@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardDef" format=3]
+
+[ext_resource type="Script" path="res://assets/scripts/resources/card_def.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://assets/sprites/ui/upgrades/rockets.png" id="2_icon"]
+[ext_resource type="PackedScene" path="res://assets/prefabs/behaviors/rockets_behavior.tscn" id="3_behavior"]
+
+[resource]
+script = ExtResource("1_def")
+id = &"rockets"
+title_key = "card_rockets_title"
+description_key = "card_rockets_desc"
+icon = ExtResource("2_icon")
+category = &"attack"
+weight = 0.9
+repeat_falloff = 0.65
+max_stacks = 3
+tags = Array[StringName]([&"rocket", &"projectile", &"weapon"])
+behaviors = Array[PackedScene]([ExtResource("3_behavior")])

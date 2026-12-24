@@ -54,3 +54,11 @@ position = Vector2(3.5527137e-15, -26.25)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hurtbox" unique_id=997207966]
 shape = SubResource("CapsuleShape2D_hurtbox")
+
+[node name="FireCone" type="Area2D" parent="." unique_id=1883100003]
+position = Vector2(0, 20)
+monitoring = false
+monitorable = false
+
+[node name="FireShape" type="CollisionPolygon2D" parent="FireCone" unique_id=1883100004]
+polygon = PackedVector2Array(0, 0, -28, 70, 28, 70)

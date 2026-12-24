@@ -10,6 +10,7 @@ extends Node2D
 
 const SHOOT_POINT_NAME: StringName = &"ShootPoint"
 const HURTBOX_NAME: StringName = &"Hurtbox"
+const FIRE_CONE_NAME: StringName = &"FireCone"
 
 var _idle_tween: Tween
 var _locked: bool = false
@@ -23,6 +24,12 @@ func get_shoot_point() -> Node2D:
 ## Область получения урона/подбора. Должна быть в сцене корабля.
 func get_hurtbox() -> Area2D:
 	return get_node_or_null(NodePath(HURTBOX_NAME)) as Area2D
+
+
+## Триггер огненного конуса за кораблём. Необязателен: у скина может не быть
+## карточки огня, тогда просто вернёт null.
+func get_fire_cone() -> Area2D:
+	return get_node_or_null(NodePath(FIRE_CONE_NAME)) as Area2D
 
 
 ## Мягкое покачивание на витрине верфи. В бою не запускается.

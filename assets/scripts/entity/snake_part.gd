@@ -86,6 +86,10 @@ func is_dead() -> bool:
 	return _dead
 
 
+func get_max_hp() -> float:
+	return _max_hp
+
+
 func take_damage(amount: float) -> void:
 	if not is_active() or amount <= 0.0:
 		return
