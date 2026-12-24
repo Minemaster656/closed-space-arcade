@@ -15,6 +15,10 @@ const CONTENT_IN: float = 0.32
 const CARD_STAGGER: float = 0.06
 ## Отступ панели от краёв экрана, когда карточки не влезают в один ряд.
 const SCREEN_MARGIN: float = 16.0
+const SKIP_FONT_COLOR: Color = Color(0.82, 0.78, 1, 1)
+const REROLL_FONT_COLOR: Color = Color(1, 0.88, 0.55, 1)
+const DISABLED_FONT_COLOR: Color = Color(0.5, 0.5, 0.56, 1)
+const DISABLED_ICON_TINT: Color = Color(1, 1, 1, 0.45)
 
 @onready var _root: Control = $Root
 @onready var _fx: ColorRect = $Root/Fx
@@ -24,7 +28,12 @@ const SCREEN_MARGIN: float = 16.0
 @onready var _title: Label = $Root/Center/Panel/Margin/VBox/Title
 @onready var _cards: HFlowContainer = $Root/Center/Panel/Margin/VBox/Cards
 @onready var _skip_button: Button = $Root/Center/Panel/Margin/VBox/Actions/SkipButton
+@onready var _skip_prefix: Label = $Root/Center/Panel/Margin/VBox/Actions/SkipButton/Content/Prefix
+@onready var _skip_suffix: Label = $Root/Center/Panel/Margin/VBox/Actions/SkipButton/Content/Suffix
+@onready var _skip_icon: TextureRect = $Root/Center/Panel/Margin/VBox/Actions/SkipButton/Content/Icon
 @onready var _reroll_button: Button = $Root/Center/Panel/Margin/VBox/Actions/RerollButton
+@onready var _reroll_label: Label = $Root/Center/Panel/Margin/VBox/Actions/RerollButton/Content/Cost
+@onready var _reroll_icon: TextureRect = $Root/Center/Panel/Margin/VBox/Actions/RerollButton/Content/Icon
 
 var _tween: Tween
 var _closing: bool = false
@@ -81,15 +90,23 @@ func refresh_offers(offers: Array[CardDef], context: Node = null) -> void:
 
 ## Настраивает нижние кнопки: цену реролла, доступность и награду за пропуск.
 func configure_actions(reroll_cost: int, can_reroll: bool, skip_graphite: int, allow_skip: bool = true) -> void:
-    _reroll_button.text = tr("ui_reward_reroll") % maxi(reroll_cost, 0)
-    _skip_button.text = tr("ui_reward_skip") % maxi(skip_graphite, 0)
+    _reroll_label.text = tr("ui_reward_reroll") % maxi(reroll_cost, 0)
+    _skip_prefix.text = tr("ui_reward_skip") % maxi(skip_graphite, 0)
     _reroll_button.disabled = not can_reroll
-    _reroll_button.tooltip_text = "" if can_reroll else tr("ui_reward_reroll_no_spheres")
+    _reroll_label.add_theme_color_override(
+        "font_color", REROLL_FONT_COLOR if can_reroll else DISABLED_FONT_COLOR
+    )
+    _reroll_icon.modulate = Color.WHITE if can_reroll else DISABLED_ICON_TINT
+    _reroll_button.tooltip_text = (
+        tr("ui_reward_reroll_tip") if can_reroll else tr("ui_reward_reroll_no_spheres")
+    )
     _skip_allowed = allow_skip
     _skip_button.visible = allow_skip
     _skip_button.disabled = not allow_skip
-    if can_reroll:
-        _reroll_button.tooltip_text = tr("ui_reward_reroll_tip")
+    var skip_color := SKIP_FONT_COLOR if allow_skip else DISABLED_FONT_COLOR
+    _skip_prefix.add_theme_color_override("font_color", skip_color)
+    _skip_suffix.add_theme_color_override("font_color", skip_color)
+    _skip_icon.modulate = Color.WHITE if allow_skip else DISABLED_ICON_TINT
 
 
 func close() -> void:

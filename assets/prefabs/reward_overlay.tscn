@@ -153,29 +153,81 @@ alignment = 1
 [node name="SkipButton" type="Button" parent="Root/Center/Panel/Margin/VBox/Actions" unique_id=740391256]
 custom_minimum_size = Vector2(232, 58)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.78, 1, 1)
-theme_override_colors/font_disabled_color = Color(0.5, 0.5, 0.56, 1)
-theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBox_action_normal")
 theme_override_styles/hover = SubResource("StyleBox_action_hover")
 theme_override_styles/pressed = SubResource("StyleBox_action_pressed")
 theme_override_styles/disabled = SubResource("StyleBox_action_disabled")
-text = "ui_reward_skip"
-icon = ExtResource("4_graphite")
-icon_max_width = 28
 script = ExtResource("3_juicy")
+
+[node name="Content" type="HBoxContainer" parent="Root/Center/Panel/Margin/VBox/Actions/SkipButton" unique_id=740391257]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Prefix" type="Label" parent="Root/Center/Panel/Margin/VBox/Actions/SkipButton/Content" unique_id=740391258]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.82, 0.78, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = "ui_reward_skip"
+vertical_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/Center/Panel/Margin/VBox/Actions/SkipButton/Content" unique_id=740391259]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_graphite")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Suffix" type="Label" parent="Root/Center/Panel/Margin/VBox/Actions/SkipButton/Content" unique_id=740391260]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.82, 0.78, 1, 1)
+theme_override_font_sizes/font_size = 22
+text = ")"
+vertical_alignment = 1
 
 [node name="RerollButton" type="Button" parent="Root/Center/Panel/Margin/VBox/Actions" unique_id=284719603]
 custom_minimum_size = Vector2(232, 58)
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
-theme_override_colors/font_disabled_color = Color(0.5, 0.5, 0.56, 1)
-theme_override_font_sizes/font_size = 22
 theme_override_styles/normal = SubResource("StyleBox_action_normal")
 theme_override_styles/hover = SubResource("StyleBox_action_hover")
 theme_override_styles/pressed = SubResource("StyleBox_action_pressed")
 theme_override_styles/disabled = SubResource("StyleBox_action_disabled")
-text = "ui_reward_reroll"
-icon = ExtResource("5_golden")
-icon_max_width = 28
 script = ExtResource("3_juicy")
+
+[node name="Content" type="HBoxContainer" parent="Root/Center/Panel/Margin/VBox/Actions/RerollButton" unique_id=284719604]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="Cost" type="Label" parent="Root/Center/Panel/Margin/VBox/Actions/RerollButton/Content" unique_id=284719605]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(1, 0.88, 0.55, 1)
+theme_override_font_sizes/font_size = 22
+text = "ui_reward_reroll"
+vertical_alignment = 1
+
+[node name="Icon" type="TextureRect" parent="Root/Center/Panel/Margin/VBox/Actions/RerollButton/Content" unique_id=284719606]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5_golden")
+expand_mode = 1
+stretch_mode = 5
